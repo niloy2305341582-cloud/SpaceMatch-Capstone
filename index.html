@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceMatch | Find your right space</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><span class="mark">S</span> space<span>match</span></div>
+  <p class="side-label">WORKSPACE</p>
+  <button class="nav active" data-view="explore">⌕ &nbsp; Explore spaces</button>
+  <button class="nav" data-view="bookings">▣ &nbsp; My bookings <b id="bookingCount">0</b></button>
+  <button class="nav" data-view="owner">⌂ &nbsp; Owner dashboard</button>
+  <div class="side-bottom"><div class="tip"><b>✦ Smart matching</b><p>Tell us what you need. SpaceMatch ranks spaces by fit.</p></div><div class="user"><span>AZ</span><div><b>Demo User</b><small>Renter account</small></div></div></div>
+</aside>
+<main>
+<header><span>Marketplace / <b id="crumb">Explore spaces</b></span><label class="demo">● DEMO ENVIRONMENT</label></header>
+<section class="view active" id="explore">
+  <div class="hero"><div class="hero-copy"><small>✦ THE SMARTER WAY TO FIND A SPACE</small><h1>Find the right space.<br><em>Make room</em> for your idea.</h1><p>Discover commercial and temporary spaces that fit your location, budget, business and needs.</p><button class="primary" id="jump">Find my space →</button></div><div class="hero-art"><div class="orbit"></div><div class="building"><i></i><i></i><i></i><i></i><b></b></div><span class="float-tag">✦ Smart match</span></div></div>
+  <div class="stats"><div><strong id="spaceCount">6</strong><small>Available spaces</small></div><div><strong>4</strong><small>Popular locations</small></div><div><strong>AI</strong><small>Smart recommendations</small></div></div>
+  <section class="panel" id="search">
+    <div class="panel-head"><div><small>PERSONALIZED DISCOVERY</small><h2>What kind of space do you need?</h2></div><span>01 &nbsp; YOUR REQUIREMENTS</span></div>
+    <div class="filters">
+      <label>Preferred location<select id="location"><option value="">Any location</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label>
+      <label>Business type<select id="business"><option value="">Any business</option><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label>
+      <label>Maximum monthly rent (৳)<input id="budget" type="number" value="15000" placeholder="15000"></label>
+      <label>Required size (sq ft)<input id="size" type="number" value="120" placeholder="120"></label>
+    </div>
+    <div class="facilities"><b>Must-have facilities</b><label><input type="checkbox" value="Electricity" checked> ⚡ Electricity</label><label><input type="checkbox" value="Water"> ◉ Water</label><label><input type="checkbox" value="Parking"> ▤ Parking</label><label><input type="checkbox" value="Washroom"> ♧ Washroom</label><button class="primary" id="recommend">✦ Get AI recommendations</button></div>
+    <p class="note">Demo uses transparent weighted matching on sample listings. This is not a trained ML model yet.</p>
+  </section>
+  <div class="results-head"><div><small>CURATED FOR YOUR NEEDS</small><h2>Recommended spaces</h2><p id="resultSummary">Spaces ranked by how well they match your requirements.</p></div><label>Sort by <select id="sort"><option value="match">Best match</option><option value="rent">Lowest rent</option><option value="size">Size</option></select></label></div>
+  <div class="results"><div class="cards" id="cards"></div><aside class="explain"><div class="ex-icon">✦</div><h3>How matching works</h3><p>SpaceMatch compares your needs with each available listing and gives a compatibility score.</p><div class="weight">Location fit <b>25%</b><i><u style="width:25%"></u></i></div><div class="weight">Budget fit <b>25%</b><i><u style="width:25%"></u></i></div><div class="weight">Business fit <b>20%</b><i><u style="width:20%"></u></i></div><div class="weight">Size fit <b>15%</b><i><u style="width:15%"></u></i></div><div class="weight">Facilities <b>15%</b><i><u style="width:15%"></u></i></div><small>Unavailable spaces are excluded before ranking.</small></aside></div>
+</section>
+<section class="view" id="bookings"><div class="page-head"><div><small>RENTER WORKSPACE</small><h1>My booking requests</h1><p>Track the spaces you have requested.</p></div><button class="outline" data-go="explore">Explore spaces</button></div><div id="bookingList"></div></section>
+<section class="view" id="owner"><div class="page-head"><div><small>SPACE OWNER WORKSPACE</small><h1>Owner dashboard</h1><p>Manage your listings and reach the right renters.</p></div><button class="primary" id="addOpen">＋ Add a space</button></div><div class="owner-stats"><div><strong id="mineCount">0</strong><small>Your listings</small></div><div><strong id="requestCount">0</strong><small>Booking requests</small></div><div><strong>Active</strong><small>Listing status</small></div></div><div class="panel"><h2>Your space listings</h2><div id="ownerList"></div></div></section>
+<footer>© 2026 SpaceMatch <span>Prototype · Sample data · Not a live rental service</span></footer>
+</main></div>
+<div class="backdrop" id="detailModal"><div class="modal"><button class="x" data-close="detailModal">×</button><div id="detail"></div></div></div>
+<div class="backdrop" id="addModal"><div class="modal"><button class="x" data-close="addModal">×</button><small>OWNER TOOLS</small><h2>Add a new space</h2><p>Enter the basic information for your commercial space.</p><form id="addForm">
+<label>Space name<input name="name" required placeholder="e.g. Uttara Corner Shop"></label>
+<div class="two"><label>Location<select name="location" required><option value="">Select area</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label><label>Business suitability<select name="business"><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label></div>
+<div class="two"><label>Monthly rent (৳)<input name="rent" type="number" min="1" required></label><label>Size (sq ft)<input name="size" type="number" min="1" required></label></div>
+<label>Facilities (comma separated)<input name="facilities" placeholder="Electricity, Water, Washroom"></label><label>Description<textarea name="description" rows="3"></textarea></label><button class="primary wide">Publish demo listing →</button></form></div></div>
+<div id="toast"></div><script src="app.js"></script>
+</body></html>
