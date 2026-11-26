@@ -416,4 +416,640 @@ header b {
 .facilities {
   display: flex;
   align-items: center;
-  gap: 1
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.facilities > b {
+  font-size: 10px;
+  color: #76827a;
+}
+
+.facilities label {
+  font-size: 10px;
+  color: #66756b;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 7px 9px;
+}
+
+.facilities input {
+  accent-color: var(--green);
+}
+
+.facilities .primary {
+  margin: 0 0 0 auto;
+}
+
+.note {
+  font-size: 9px;
+  color: #a1aaa4;
+  margin: 12px 0 0;
+}
+
+/* =========================================
+   6. Results & Property Cards
+   ========================================= */
+.results-head {
+  margin: 29px 0 14px;
+}
+
+.results-head h2 {
+  font-size: 20px;
+}
+
+.results-head p {
+  font-size: 10px;
+  color: #919c94;
+}
+
+.results-head > label {
+  font-size: 10px;
+  color: #87938a;
+}
+
+.results-head select {
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 7px;
+  background: white;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 15px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px #243b2c12;
+}
+
+/* Card Visual Variants */
+.visual {
+  height: 125px;
+  position: relative;
+  background: linear-gradient(135deg, #dce9e0, #eff3ed);
+  overflow: hidden;
+}
+
+.visual:before {
+  content: '';
+  position: absolute;
+  left: 23%;
+  bottom: 0;
+  width: 55%;
+  height: 78px;
+  background: #7d9e86;
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 -6px #668a72;
+}
+
+.visual:after {
+  content: '';
+  position: absolute;
+  left: 29%;
+  bottom: 35px;
+  width: 20px;
+  height: 25px;
+  background: #e2eee4;
+  box-shadow: 38px 0 #e2eee4, 76px 0 #e2eee4;
+}
+
+.visual.v2 {
+  background: linear-gradient(135deg, #f0e6da, #faf3eb);
+}
+
+.visual.v2:before {
+  background: #b28e6c;
+  box-shadow: 0 -6px #997856;
+}
+
+.visual.v3 {
+  background: linear-gradient(135deg, #e8e4f3, #f5f2f9);
+}
+
+.visual.v3:before {
+  background: #8d86b2;
+  box-shadow: 0 -6px #77709d;
+}
+
+.visual.v4 {
+  background: linear-gradient(135deg, #dcecf0, #f2f8f8);
+}
+
+.visual.v4:before {
+  background: #6d9ca7;
+  box-shadow: 0 -6px #5d8994;
+}
+
+.visual.v5 {
+  background: linear-gradient(135deg, #f3e8df, #fbf4ed);
+}
+
+.visual.v5:before {
+  background: #b18b6b;
+  box-shadow: 0 -6px #967555;
+}
+
+.visual.v6 {
+  background: linear-gradient(135deg, #e7efdf, #f6f8f1);
+}
+
+.visual.v6:before {
+  background: #829d70;
+  box-shadow: 0 -6px #6e895c;
+}
+
+.visual > span {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  background: #ffffffdf;
+  padding: 6px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  color: #557261;
+}
+
+.visual b {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 10px;
+  background: #fff;
+  padding: 7px 9px;
+  border-radius: 8px;
+  color: #367a59;
+  font-size: 11px;
+}
+
+.card-body {
+  padding: 13px;
+}
+
+.card h3 {
+  font: 700 13px Manrope;
+  margin: 0;
+}
+
+.loc {
+  font-size: 10px;
+  color: #929d95;
+  margin: 6px 0 10px;
+}
+
+.meta {
+  font-size: 9px;
+  color: #78847c;
+  border-top: 1px solid #f0f2f0;
+  border-bottom: 1px solid #f0f2f0;
+  padding: 8px 0;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.price {
+  font: 800 14px Manrope;
+  color: #34513f;
+}
+
+.price small {
+  font: 400 9px 'DM Sans';
+  color: #98a29b;
+}
+
+.price-row span {
+  font-size: 9px;
+  color: #3d795c;
+  font-weight: 700;
+}
+
+/* =========================================
+   7. Explain Sidebar & Weights
+   ========================================= */
+.explain {
+  background: #eff5f0;
+  border: 1px solid #e5eee7;
+  border-radius: 11px;
+  padding: 16px;
+  height: max-content;
+}
+
+.explain .ex-icon {
+  background: #dcece1;
+  color: #3c805e;
+  border-radius: 8px;
+  padding: 8px;
+  width: max-content;
+}
+
+.explain h3 {
+  font: 700 13px Manrope;
+}
+
+.explain p,
+.explain > small {
+  font-size: 10px;
+  color: #839087;
+  line-height: 1.55;
+}
+
+.weight {
+  font-size: 9px;
+  color: #718078;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+}
+
+.weight b {
+  color: #4f7059;
+}
+
+.weight i {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: #dce8df;
+  border-radius: 5px;
+}
+
+.weight u {
+  display: block;
+  height: 4px;
+  background: #78a98b;
+  border-radius: 5px;
+}
+
+/* =========================================
+   8. Sub-pages, Bookings & Owner Table
+   ========================================= */
+.page-head {
+  margin: 12px 0 23px;
+}
+
+.page-head h1 {
+  font: 800 27px Manrope;
+  margin: 7px 0;
+}
+
+.outline {
+  background: white;
+  border: 1px solid #dce6df;
+  color: #47755e;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 11px;
+}
+
+.booking {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.booking small {
+  color: #89958d;
+}
+
+.status {
+  background: #fff3e5;
+  color: #a97532;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 9px;
+}
+
+.empty {
+  background: #fff;
+  border: 1px dashed #dce5df;
+  border-radius: 12px;
+  text-align: center;
+  padding: 45px;
+  color: #87938c;
+}
+
+.owner-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.owner-table td,
+.owner-table th {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.owner-table th {
+  font-size: 9px;
+  color: #98a29b;
+}
+
+.available {
+  color: #3b805c;
+  background: #edf6f0;
+  padding: 5px 8px;
+  border-radius: 15px;
+}
+
+footer {
+  padding: 20px 38px;
+  color: #a0aaa3;
+  font-size: 9px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* =========================================
+   9. Modals & Toast Notifications
+   ========================================= */
+.backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #15241dcc;
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.backdrop.show {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 26px;
+  width: min(550px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  position: relative;
+}
+
+.modal h2 {
+  font: 800 21px Manrope;
+  margin: 8px 0;
+}
+
+.modal p {
+  font-size: 11px;
+  color: #89948d;
+}
+
+.x {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  border: 0;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 19px;
+}
+
+.modal form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.wide {
+  width: 100%;
+}
+
+.detail-stats {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.detail-stats div {
+  background: #f3f7f3;
+  padding: 12px;
+  border-radius: 8px;
+  flex: 1;
+}
+
+.detail-stats small {
+  display: block;
+  color: #89958d;
+  font-size: 9px;
+}
+
+.detail-stats b {
+  display: block;
+  margin-top: 5px;
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.tags span {
+  background: #edf5ef;
+  color: #568065;
+  padding: 6px 9px;
+  border-radius: 15px;
+  font-size: 9px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  background: #243d31;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  transition: 0.2s;
+  z-index: 9;
+  font-size: 11px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* =========================================
+   10. Responsive Media Queries
+   ========================================= */
+@media (max-width: 950px) {
+  .results {
+    grid-template-columns: 1fr;
+  }
+
+  .explain {
+    display: none;
+  }
+
+  .hero-art {
+    opacity: 0.35;
+  }
+
+  .view {
+    padding: 22px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .sidebar {
+    width: 62px;
+    padding: 18px 6px;
+  }
+
+  .brand {
+    font-size: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  .brand .mark {
+    margin: 0;
+  }
+
+  .side-label,
+  .nav:not(.active),
+  .side-bottom {
+    display: none;
+  }
+
+  .nav {
+    font-size: 0;
+    text-align: center;
+    padding: 13px 0;
+  }
+
+  .nav.active {
+    font-size: 0;
+  }
+
+  .nav b {
+    display: none;
+  }
+
+  header {
+    padding: 0 14px;
+  }
+
+  .view {
+    padding: 15px;
+  }
+
+  .hero {
+    padding: 25px;
+    min-height: 270px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .hero-art {
+    right: -20%;
+    opacity: 0.2;
+  }
+
+  .stats {
+    gap: 6px;
+  }
+
+  .stats > div {
+    padding: 10px;
+  }
+
+  .stats strong {
+    font-size: 15px;
+  }
+
+  .stats small {
+    font-size: 8px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .panel-head > span {
+    display: none;
+  }
+
+  .filters {
+    gap: 8px;
+  }
+
+  .facilities .primary {
+    width: 100%;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .results-head {
+    align-items: start;
+  }
+
+  .page-head {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .two {
+    grid-template-columns: 1fr;
+  }
+
+  footer {
+    padding: 18px 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
