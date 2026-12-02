@@ -24,10 +24,10 @@
     <div class="filters">
       <label>Preferred location<select id="location"><option value="">Any location</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label>
       <label>Business type<select id="business"><option value="">Any business</option><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label>
-      <label>Maximum monthly rent (৳)<input id="budget" type="number" value="15000" placeholder="15000"></label>
-      <label>Required size (sq ft)<input id="size" type="number" value="120" placeholder="120"></label>
+      <label>Maximum monthly rent (৳)<input id="budget" type="number" min="0" placeholder="e.g. 15000"></label>
+      <label>Required size (sq ft)<input id="size" type="number" min="0" placeholder="e.g. 120"></label>
     </div>
-    <div class="facilities"><b>Must-have facilities</b><label><input type="checkbox" value="Electricity" checked> ⚡ Electricity</label><label><input type="checkbox" value="Water"> ◉ Water</label><label><input type="checkbox" value="Parking"> ▤ Parking</label><label><input type="checkbox" value="Washroom"> ♧ Washroom</label><button class="primary" id="recommend">✦ Get AI recommendations</button></div>
+    <div class="facilities"><b>Must-have facilities</b><label><input type="checkbox" value="Electricity"> ⚡ Electricity</label><label><input type="checkbox" value="Water"> ◉ Water</label><label><input type="checkbox" value="Parking"> ▤ Parking</label><label><input type="checkbox" value="Washroom"> ♧ Washroom</label><button class="primary" id="recommend">✦ Get AI recommendations</button></div>
     <p class="note">Demo uses transparent weighted matching on sample listings. This is not a trained ML model yet.</p>
   </section>
   <div class="results-head"><div><small>CURATED FOR YOUR NEEDS</small><h2>Recommended spaces</h2><p id="resultSummary">Spaces ranked by how well they match your requirements.</p></div><label>Sort by <select id="sort"><option value="match">Best match</option><option value="rent">Lowest rent</option><option value="size">Size</option></select></label></div>
