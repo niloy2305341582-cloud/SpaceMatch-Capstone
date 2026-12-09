@@ -39,13 +39,69 @@ function flagsHtml(a){return a.length?`<div class="flags">${a.map(x=>`<span clas
 function requirements(){return {location:$('location').value,business:$('business').value,budget:+$('budget').value||0,size:+$('size').value||0,fac:[...document.querySelectorAll('.facilities input:checked')].map(x=>x.value)}}
 function score(s,r){let l=r.location?(s.location===r.location?1:.25):1,b=r.budget?Math.max(0,Math.min(1,1-Math.max(0,s.rent-r.budget)/r.budget)):1,t=r.business?(s.business===r.business?1:.35):1,z=r.size?Math.max(0,1-Math.abs(s.size-r.size)/Math.max(s.size,r.size)):1,f=r.fac.length?r.fac.filter(x=>s.facilities.includes(x)).length/r.fac.length:1;return Math.round((l*.25+b*.25+t*.20+z*.15+f*.15)*100)}
 function render(){req=requirements();let active=hasReq(req),list=spaces.filter(isListed).map(s=>({...s,match:score(s,req),issues:issues(s,req)}));let sort=$('sort').value;if(sort==='rent')list.sort((a,b)=>a.rent-b.rent);else if(sort==='size')list.sort((a,b)=>a.size-b.size);else list.sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);
-$('cards').innerHTML=list.map(s=>`<article class="card" data-id="${s.id}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active?`<b>${s.match}% match</b>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · Available now</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}</div>${flagsHtml(s.issues)}<div class="price-row"><div class="price">${money(s.rent)} <small>/ month</small></div><span>View details →</span></div></div></article>`).join('');
-const avail=spaces.filter(isListed).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;renderOwner();renderBookings()}
-function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent={explore:'Explore spaces',bookings:'My bookings',owner:'Owner dashboard',profile:'My profile'}[name];if(name==='bookings')markSeen();if(name==='profile')renderProfile();window.scrollTo(0,0)}
+$('cards').innerHTML=list.map(s=>`<article class="card" data-id="${s.id}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active?`<b>${s.match}% match</b>`:''}${cmpBtn(s.id)}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · Available now</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}</div>${flagsHtml(s.issues)}<div class="price-row"><div class="price">${money(s.rent)} <small>/ month</small></div><span>View details →</span></div></div></article>`).join('');
+const avail=spaces.filter(isListed).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;renderOwner();renderBookings();pruneCompare()}
+function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent={explore:'Explore spaces',bookings:'My bookings',owner:'Owner dashboard',profile:'My profile'}[name];if(name==='bookings')markSeen();if(name==='profile')renderProfile();updateTray();window.scrollTo(0,0)}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{render();toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
 ['location','business','budget','size'].forEach(id=>$(id).onchange=render);document.querySelectorAll('.facilities input').forEach(x=>x.onchange=render);
 document.querySelectorAll('.backdrop').forEach(x=>x.onclick=e=>{if(e.target===x)x.classList.remove('show')});
+
+
+/* ---------- 2d. Compare spaces ----------
+   Pick up to 3 listings from the cards (or the details window).
+   A tray at the bottom shows the picks; "Compare" opens a side-by-side
+   table with rent, size, rent per sq ft, facilities and match score.
+   The best value in each row is highlighted. Picks are kept on reload. */
+const CMP_MAX=3;
+let cmp=load('sm_compare',[]).filter(id=>spaces.some(s=>s.id===id));
+const saveCmp=()=>{try{localStorage.setItem('sm_compare',JSON.stringify(cmp))}catch(e){}};
+function cmpBtn(id,big){const on=cmp.includes(id);return `<button type="button" class="cmp-btn${big?' big':''}${on?' on':''}" data-cmp="${id}" aria-pressed="${on}" title="${on?'Remove from compare':'Add to compare'}">${on?'✓ Comparing':'＋ Compare'}</button>`}
+function toggleCompare(id){const i=cmp.indexOf(id);
+  if(i>-1)cmp.splice(i,1);
+  else{if(cmp.length>=CMP_MAX)return toast(`You can compare up to ${CMP_MAX} spaces. Remove one first.`);cmp.push(id)}
+  saveCmp();syncCompare();
+  if(i===-1&&cmp.length===1)toast('Added to compare. Pick one or two more spaces.')}
+// Booked, paused or deleted spaces leave the comparison
+function pruneCompare(){const n=cmp.length;cmp=cmp.filter(id=>{const s=spaces.find(x=>x.id===id);return s&&isListed(s)});if(cmp.length!==n)saveCmp();syncCompare()}
+function syncCompare(){document.querySelectorAll('[data-cmp]').forEach(b=>{const id=+b.dataset.cmp||b.dataset.cmp,on=cmp.includes(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Remove from compare':'Add to compare';b.textContent=on?'✓ Comparing':'＋ Compare'});updateTray();if($('cmpModal').classList.contains('show')){if(cmp.length<2)$('cmpModal').classList.remove('show');else renderCompare()}}
+function updateTray(){const t=$('cmpTray'),show=cmp.length>0&&$('explore').classList.contains('active')&&root.dataset.screen==='app';t.hidden=!show;document.body.classList.toggle('has-tray',show);if(!show)return;
+  const picks=cmp.map(id=>spaces.find(s=>s.id===id));
+  $('cmpSlots').innerHTML=picks.map(s=>`<span class="cmp-chip"><i class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></i><b>${safe(s.name)}</b><button type="button" data-uncmp="${s.id}" aria-label="Remove ${safe(s.name)}">×</button></span>`).join('')+Array.from({length:CMP_MAX-picks.length},()=>'<span class="cmp-chip empty">Add a space</span>').join('');
+  $('cmpCount').textContent=`${cmp.length} of ${CMP_MAX} selected`;$('cmpGo').disabled=cmp.length<2;$('cmpGo').textContent=cmp.length<2?'Pick 1 more':`Compare ${cmp.length} spaces →`}
+function renderCompare(){const list=cmp.map(id=>spaces.find(s=>s.id===id)).filter(Boolean),active=hasReq(req);
+  const rows=list.map(s=>({s,match:score(s,req),per:s.rent/s.size,iss:issues(s,req)}));
+  // index of the best value (only when values differ)
+  const best=(vals,low)=>{const t=low?Math.min(...vals):Math.max(...vals);return vals.every(v=>v===t)?-1:vals.indexOf(t)};
+  const bRent=best(rows.map(r=>r.s.rent),1),bSize=best(rows.map(r=>r.s.size)),bPer=best(rows.map(r=>Math.round(r.per*10)),1),bMatch=active?best(rows.map(r=>r.match)):-1,bFac=best(rows.map(r=>r.s.facilities.filter(f=>FACS.includes(f)).length));
+  const cell=(i,b,html)=>`<td class="${i===b?'best':''}">${html}${i===b?'<em class="best-tag">Best</em>':''}</td>`;
+  const row=(label,fn,cls='')=>`<tr class="${cls}"><th scope="row">${label}</th>${rows.map(fn).join('')}</tr>`;
+  let h=`<table class="cmp-table" style="min-width:${(innerWidth<700?100:160)+170*rows.length}px"><thead><tr><th scope="col"><span class="sr">Space</span></th>${rows.map(({s})=>`<th scope="col"><div class="cmp-head"><button type="button" class="cmp-rm" data-uncmp="${s.id}" aria-label="Remove ${safe(s.name)}">×</button><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span></div><b>${safe(s.name)}</b><small>⌖ ${safe(s.location)}</small></div></th>`).join('')}</tr></thead><tbody>`;
+  if(active)h+=row('Match score',(r,i)=>cell(i,bMatch,`<span class="cmp-score" style="--p:${r.match}">${r.match}%</span>`),'hl');
+  h+=row('Monthly rent',(r,i)=>cell(i,bRent,`<strong>${money(r.s.rent)}</strong>`));
+  h+=row('Size',(r,i)=>cell(i,bSize,`${r.s.size} sq ft`));
+  h+=row('Rent per sq ft',(r,i)=>cell(i,bPer,`${money(Math.round(r.per))}`));
+  h+=row('Business type',r=>`<td>${safe(r.s.business)}</td>`);
+  h+=row('Facilities',(r,i)=>cell(i,bFac,`${r.s.facilities.filter(f=>FACS.includes(f)).length} of ${FACS.length}`));
+  FACS.forEach(f=>{h+=row(`<span class="cmp-sub">${f}</span>`,r=>`<td>${r.s.facilities.includes(f)?'<span class="yes" aria-label="Yes">✓</span>':'<span class="no-f" aria-label="No">✕</span>'}</td>`,'sub')});
+  if(active)h+=row('Your requirements',r=>`<td>${r.iss.length?r.iss.map(x=>`<span class="flag">${safe(x)}</span>`).join(''):'<span class="fit-ok">✓ Fits</span>'}</td>`);
+  h+=row('Listed by',r=>`<td>${safe(r.s.ownerName||r.s.owner)}</td>`);
+  h+=`<tr class="act"><th scope="row"></th>${rows.map(({s})=>`<td><button type="button" class="outline" data-cmp-open="${s.id}">View details</button></td>`).join('')}</tr></tbody></table>`;
+  $('cmpTable').innerHTML=h;
+  // Plain-language summary
+  const nm=i=>`<b>${safe(rows[i].s.name)}</b>`,notes=[];
+  if(bMatch>-1)notes.push(`${nm(bMatch)} is the best match for your requirements (${rows[bMatch].match}%).`);
+  if(bRent>-1)notes.push(`${nm(bRent)} has the lowest rent, ${money(Math.abs(Math.max(...rows.map(r=>r.s.rent))-rows[bRent].s.rent))} a month less than the most expensive.`);
+  if(bPer>-1&&bPer!==bRent)notes.push(`${nm(bPer)} gives the most space for the money.`);
+  if(bSize>-1)notes.push(`${nm(bSize)} is the largest at ${rows[bSize].s.size} sq ft.`);
+  if(!active)notes.push('Add your requirements in the search to see match scores here.');
+  $('cmpSummary').innerHTML=notes.map(n=>`<li>${n}</li>`).join('')}
+function openCompare(){if(cmp.length<2)return toast('Pick at least 2 spaces to compare.');req=requirements();renderCompare();$('cmpModal').classList.add('show')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cmp]');if(a){e.preventDefault();toggleCompare(+a.dataset.cmp||a.dataset.cmp);return}
+  const r=e.target.closest('[data-uncmp]');if(r){toggleCompare(+r.dataset.uncmp||r.dataset.uncmp);return}
+  const o=e.target.closest('[data-cmp-open]');if(o){$('cmpModal').classList.remove('show');openDetail(spaces.find(x=>x.id==o.dataset.cmpOpen))}});
+$('cmpGo').onclick=openCompare;
+$('cmpClear').onclick=()=>{cmp=[];saveCmp();syncCompare();toast('Comparison cleared.')};
 
 /* ---------- 2b. Booking flow (FR 19–21) ----------
    Renter sends a request (start date, duration, message)
@@ -91,9 +147,9 @@ else action=`<button class="primary" id="bookNow" type="button">Request this spa
   <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
 </form>`;
 const ph=s.photos||[],gallery=ph.length?`<div class="gal"><div class="gal-main" id="galMain" style="background-image:url(${ph[0]})"></div>${ph.length>1?`<div class="gal-thumbs">${ph.map((p,i)=>`<button type="button" class="gal-t${i?'':' on'}" data-gal="${i}" style="background-image:url(${p})" aria-label="Show photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div>`;
-$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${action}`;
+$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${isListed(s)?`<div class="cmp-detail">${cmpBtn(s.id,true)}</div>`:''}${action}`;
 $('detailModal').classList.add('show')}
-$('cards').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
+$('cards').onclick=e=>{if(e.target.closest('[data-cmp]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
 $('detail').addEventListener('click',e=>{
   if(e.target.id==='bookNow'){const f=$('reqForm');e.target.hidden=true;f.hidden=false;if(!f.start.value)f.start.value=inDaysISO(7);f.scrollIntoView({block:'nearest',behavior:'smooth'})}
   if(e.target.id==='reqBack'){$('reqForm').hidden=true;$('bookNow').hidden=false}
@@ -300,7 +356,7 @@ pwF.onsubmit=e=>{e.preventDefault();const f=pwF,box=$('pfPwErr');box.hidden=true
    #/app     the marketplace (needs an account)
    Browser back/forward works between them. */
 function setAuthMode(mode){const card=$('authCard'),signup=mode==='signup';card.dataset.mode=mode;$('loginForm').hidden=signup;$('signupForm').hidden=!signup;$('tabLogin').setAttribute('aria-selected',String(!signup));$('tabSignup').setAttribute('aria-selected',String(signup));$('authTitle').textContent=signup?'Create your account':'Welcome back';$('authSub').textContent=signup?'Start finding, or listing, the right space in seconds.':'Log in to continue to SpaceMatch.';$('authSwitch').innerHTML=signup?'Already have an account? <button class="link" type="button" data-route="#/login">Log in</button>':'New to SpaceMatch? <button class="link" type="button" data-route="#/signup">Create an account</button>';authError('');document.title=(signup?'Sign up':'Log in')+' | SpaceMatch'}
-function showScreen(name){const prev=root.getAttribute('data-screen');root.setAttribute('data-screen',name);if(prev!==name)window.scrollTo(0,0);if(name==='landing'){document.title='SpaceMatch | The right space, the right match';const l=$('landing');if(prev!==name||!l.classList.contains('play')){l.classList.remove('play');void l.offsetWidth;l.classList.add('play')}}if(name==='app')document.title='SpaceMatch | Marketplace';if(name==='auth')setTimeout(()=>{const f=$(($('authCard').dataset.mode==='signup')?'signupForm':'loginForm');if(f&&!('ontouchstart' in window))f.querySelector('input').focus({preventScroll:true})},50)}
+function showScreen(name){const prev=root.getAttribute('data-screen');root.setAttribute('data-screen',name);updateTray();if(prev!==name)window.scrollTo(0,0);if(name==='landing'){document.title='SpaceMatch | The right space, the right match';const l=$('landing');if(prev!==name||!l.classList.contains('play')){l.classList.remove('play');void l.offsetWidth;l.classList.add('play')}}if(name==='app')document.title='SpaceMatch | Marketplace';if(name==='auth')setTimeout(()=>{const f=$(($('authCard').dataset.mode==='signup')?'signupForm':'loginForm');if(f&&!('ontouchstart' in window))f.querySelector('input').focus({preventScroll:true})},50)}
 function route(){let h=location.hash||'';if(h.indexOf('#/')!==0)h=current?'#/app':'#/';if(h==='#/login'||h==='#/signup'){if(current)return go('#/app',true);setAuthMode(h==='#/signup'?'signup':'login');return showScreen('auth')}if(h==='#/app'){if(!current)return go('#/login',true);return showScreen('app')}showScreen('landing')}
 function go(h,replace){if(replace){history.replaceState(null,'',h);route()}else if(location.hash===h)route();else location.hash=h}
 window.addEventListener('hashchange',route);
