@@ -498,6 +498,12 @@
   <div class="stats"><div><strong id="spaceCount">6</strong><small>Available spaces</small></div><div><strong>4</strong><small>Popular locations</small></div><div><strong>AI</strong><small>Smart recommendations</small></div></div>
   <section class="panel" id="search">
     <div class="panel-head"><div><small>PERSONALIZED DISCOVERY</small><h2>What kind of space do you need?</h2></div><span>01 &nbsp; YOUR REQUIREMENTS</span></div>
+    <form class="nl-search" id="nlForm" role="search" autocomplete="off">
+      <label class="nl-box"><span class="nl-icon" aria-hidden="true">✦</span><span class="sr">Describe the space you need</span><input id="nlInput" type="search" maxlength="200" placeholder="Describe what you need, e.g. a food stall in Uttara under 15k with electricity"><button class="primary" type="submit">Search</button></label>
+      <div class="nl-try"><span>Try:</span><button type="button" data-nl="Food stall in Uttara under 15k with electricity">Food stall in Uttara under 15k with electricity</button><button type="button" data-nl="Mirpur e 12 hajar er moddhe dokan, pani lagbe">Mirpur e 12 hajar er moddhe dokan, pani lagbe</button><button type="button" data-nl="মোহাম্মদপুরে সেলুন, ওয়াশরুম সহ">মোহাম্মদপুরে সেলুন, ওয়াশরুম সহ</button></div>
+      <div class="nl-result" id="nlResult" aria-live="polite" hidden></div>
+    </form>
+    <div class="or-line"><span>or set your requirements manually</span></div>
     <div class="filters">
       <label>Preferred location<select id="location"><option value="">Any location</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label>
       <label>Business type<select id="business"><option value="">Any business</option><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label>
@@ -505,7 +511,7 @@
       <label>Required size (sq ft)<input id="size" type="number" min="0" placeholder="e.g. 120"></label>
     </div>
     <div class="facilities"><b>Must-have facilities</b><label><input type="checkbox" value="Electricity"> ⚡ Electricity</label><label><input type="checkbox" value="Water"> ◉ Water</label><label><input type="checkbox" value="Parking"> ▤ Parking</label><label><input type="checkbox" value="Washroom"> ♧ Washroom</label><button class="primary" id="recommend">✦ Get AI recommendations</button></div>
-    <p class="note">Demo uses transparent weighted matching on sample listings. This is not a trained ML model yet.</p>
+    <p class="note">Smart search understands English, Banglish and Bangla using built-in language rules, and ranking uses transparent weighted matching. Neither is a trained ML model yet.</p>
   </section>
   <div class="results-head"><div><small>CURATED FOR YOUR NEEDS</small><h2>Recommended spaces</h2><p id="resultSummary">Spaces ranked by how well they match your requirements.</p></div><div class="rh-tools"><button class="fit-switch" id="strictToggle" type="button" role="switch" aria-checked="false" title="Hide spaces that don't meet every requirement"><i aria-hidden="true"></i><span>Exact matches only</span></button><label>Sort by <select id="sort"><option value="match">Best match</option><option value="rent">Lowest rent</option><option value="size">Largest size</option></select></label></div></div>
   <div class="active-filters" id="activeFilters" hidden></div>
