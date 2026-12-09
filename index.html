@@ -470,7 +470,7 @@
   <button class="nav active" data-view="explore">⌕ &nbsp; Explore spaces</button>
   <button class="nav" data-view="bookings">▣ &nbsp; My bookings <b id="bookingCount">0</b></button>
   <button class="nav" data-view="owner">⌂ &nbsp; Owner dashboard <b id="ownerNavCount" class="alert" hidden>0</b></button>
-  <div class="side-bottom"><div class="tip"><b>✦ Smart matching</b><p>Tell us what you need. SpaceMatch ranks spaces by fit.</p></div><div class="user"><span id="sideAvatar">DU</span><div><b id="sideName">Demo User</b><small id="sideRole">Renter account</small></div><button class="icon-btn" id="sideLogout" type="button" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
+  <div class="side-bottom"><div class="tip"><b>✦ Smart matching</b><p>Tell us what you need. SpaceMatch ranks spaces by fit.</p></div><div class="user"><button class="user-link" type="button" data-go="profile" title="My profile"><span id="sideAvatar">DU</span><div><b id="sideName">Demo User</b><small id="sideRole">Renter account</small></div></button><button class="icon-btn" id="sideLogout" type="button" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 </aside>
 <main>
 <header><div class="header-left"><button class="m-brand" id="mBrandBtn" type="button" data-route="#/" aria-label="Go to SpaceMatch home page"><span class="mark">S</span></button><span>Marketplace / <b id="crumb">Explore spaces</b></span></div>
@@ -485,6 +485,7 @@
       <button class="acct-btn" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"><span class="avatar" id="hdrAvatar">DU</span></button>
       <div class="acct-menu" id="acctMenu" role="menu" hidden>
         <div class="acct-head"><b id="menuName">Demo User</b><small id="menuEmail"></small><span class="role-pill" id="menuRole">Renter account</span></div>
+        <button type="button" role="menuitem" data-go="profile">👤 &nbsp;My profile</button>
         <button type="button" role="menuitem" data-route="#/">⌂ &nbsp;Home page</button>
         <button type="button" role="menuitem" id="resetDemo">↺ &nbsp;Reset demo data</button>
         <button type="button" role="menuitem" class="danger" id="logoutBtn">⎋ &nbsp;Log out</button>
@@ -529,6 +530,49 @@
     <div id="reqList"></div>
   </div>
   <div class="panel"><h2>Your space listings</h2><div id="ownerList"></div></div>
+</section>
+<section class="view" id="profile">
+  <div class="page-head"><div><small>ACCOUNT</small><h1>My profile</h1><p>Manage your personal details and password.</p></div></div>
+  <div class="pf-grid">
+    <aside class="pf-card">
+      <div class="pf-cover" aria-hidden="true"></div>
+      <span class="pf-av" id="pfAvatar">DU</span>
+      <h2 id="pfName">Demo User</h2>
+      <p id="pfEmail"></p>
+      <span class="role-pill" id="pfRole">Renter account</span>
+      <div class="pf-stats" id="pfStats"></div>
+      <dl class="pf-meta">
+        <div><dt>Member since</dt><dd id="pfSince">—</dd></div>
+        <div><dt>Phone</dt><dd id="pfPhoneShow">Not added</dd></div>
+        <div><dt>Business</dt><dd id="pfBizShow">Not added</dd></div>
+      </dl>
+      <p class="pf-note">Demo account · saved in this browser only</p>
+    </aside>
+    <div class="pf-forms">
+      <form class="panel pf-form" id="pfDetails" novalidate>
+        <div class="pf-form-head"><h2>Personal details</h2><p>This is how owners and renters see you on SpaceMatch.</p></div>
+        <div class="two">
+          <label class="field">Full name<input name="name" maxlength="60" autocomplete="name" required></label>
+          <label class="field"><span>Phone <em class="opt">optional</em></span><input name="phone" type="tel" inputmode="tel" maxlength="16" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
+        </div>
+        <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Business name <em class="opt">optional</em></span><input name="business" maxlength="60" placeholder="e.g. Rahman Tea Corner"></label>
+        <p class="req-err" id="pfDetailsErr" role="alert" hidden></p>
+        <div class="pf-actions"><button class="outline" type="reset">Discard</button><button class="primary" type="submit" id="pfDetailsSave" disabled>Save changes</button></div>
+      </form>
+      <form class="panel pf-form" id="pfPassword" novalidate>
+        <div class="pf-form-head"><h2>Change password</h2><p>Use at least 6 characters. You'll stay logged in on this device.</p></div>
+        <label class="field">Current password<span class="pw-wrap"><input name="current" type="password" autocomplete="current-password" required><button class="eye" type="button" aria-label="Show password">👁</button></span></label>
+        <div class="two">
+          <label class="field">New password<span class="pw-wrap"><input name="next" type="password" autocomplete="new-password" required><button class="eye" type="button" aria-label="Show password">👁</button></span></label>
+          <label class="field">Confirm new password<span class="pw-wrap"><input name="confirm" type="password" autocomplete="new-password" required><button class="eye" type="button" aria-label="Show password">👁</button></span></label>
+        </div>
+        <div class="pw-meter" id="pwMeter" data-level="0"><span class="pw-bars"><i></i><i></i><i></i><i></i></span><small id="pwLabel">Enter a new password</small></div>
+        <p class="req-err" id="pfPwErr" role="alert" hidden></p>
+        <div class="pf-actions"><button class="primary" type="submit">Update password</button></div>
+      </form>
+    </div>
+  </div>
 </section>
 <footer>© 2026 SpaceMatch <span>Prototype · Sample data · Not a live rental service</span></footer>
 </main></div>
