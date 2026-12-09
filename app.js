@@ -32,10 +32,37 @@ $('addOpen').onclick=()=>$('addModal').classList.add('show');$('addForm').onsubm
 document.body.addEventListener('click',e=>{let x=e.target.closest('[data-close]');if(x)$(x.dataset.close).classList.remove('show');let g=e.target.closest('[data-go]');if(g)view(g.dataset.go)});document.querySelectorAll('.backdrop').forEach(x=>x.onclick=e=>{if(e.target===x)x.classList.remove('show')});
 /* ---------- Light / Dark theme ---------- */
 const root=document.documentElement;
-function applyTheme(t,persist){root.setAttribute('data-theme',t);const b=$('themeToggle'),dark=t==='dark',label=dark?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-checked',String(dark));b.setAttribute('aria-label',label);b.title=label;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0a0f1e':'#f5f6f8';if(persist){try{localStorage.setItem('sm_theme',t)}catch(e){}}}
-$('themeToggle').onclick=()=>{root.classList.add('theme-anim');applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark',true);setTimeout(()=>root.classList.remove('theme-anim'),350)};
+function applyTheme(t,persist){root.setAttribute('data-theme',t);const dark=t==='dark',label=dark?'Switch to light mode':'Switch to dark mode';document.querySelectorAll('.theme-toggle').forEach(b=>{b.setAttribute('aria-checked',String(dark));b.setAttribute('aria-label',label);b.title=label});const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0a0f1e':'#f5f6f8';if(persist){try{localStorage.setItem('sm_theme',t)}catch(e){}}}
+function toggleTheme(){root.classList.add('theme-anim');applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark',true);setTimeout(()=>root.classList.remove('theme-anim'),350)}
+document.querySelectorAll('.theme-toggle').forEach(b=>b.onclick=toggleTheme);
 applyTheme(root.getAttribute('data-theme')==='dark'?'dark':'light',false);
 // Follow the device setting until the user picks a theme themselves
 try{const mq=matchMedia('(prefers-color-scheme: dark)'),follow=e=>{let saved=null;try{saved=localStorage.getItem('sm_theme')}catch(_){}if(!saved)applyTheme(e.matches?'dark':'light',false)};mq.addEventListener?mq.addEventListener('change',follow):mq.addListener(follow)}catch(e){}
+
+/* ---------- 3D overview (click the brand name) ---------- */
+const CITY=[
+{x:30,y:30,w:80,d:70,h:120,c:'blue',tag:'98% match',accent:true},
+{x:140,y:30,w:60,d:55,h:70,c:'orange'},
+{x:230,y:25,w:80,d:90,h:160,c:'purple',tag:'৳12,000 / month'},
+{x:30,y:140,w:60,d:70,h:60,c:'green'},
+{x:120,y:125,w:85,d:80,h:95,c:'pink'},
+{x:235,y:150,w:75,d:60,h:50,c:'orange'},
+{x:25,y:245,w:90,d:65,h:40,c:'purple'},
+{x:140,y:235,w:60,d:75,h:135,c:'green',tag:'⚡ Electricity'},
+{x:225,y:245,w:85,d:65,h:80,c:'blue'}];
+$('city').innerHTML=CITY.map((b,i)=>`<div class="box c-${b.c}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--h:${b.h}px;--i:${i}"><i class="f-top"></i><i class="f-front"></i><i class="f-back"></i><i class="f-left"></i><i class="f-right"></i>${b.tag?`<div class="tag3d${b.accent?' accent':''}"><span>${b.tag}</span></div>`:''}</div>`).join('');
+const intro=$('intro'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;let introFocus=null;
+function openIntro(){introFocus=document.activeElement;$('iSpaces').textContent=spaces.filter(s=>s.available!==false).length;intro.hidden=false;intro.scrollTop=0;document.body.style.overflow='hidden';intro.classList.remove('play');void intro.offsetWidth;requestAnimationFrame(()=>{intro.classList.add('show','play')});setTimeout(()=>$('introClose').focus({preventScroll:true}),60)}
+function closeIntro(){intro.classList.remove('show');document.body.style.overflow='';setTimeout(()=>{if(!intro.classList.contains('show'))intro.hidden=true},360);if(introFocus&&introFocus.focus)introFocus.focus({preventScroll:true})}
+// First visit: show the overview automatically once
+let introSeen=false;try{introSeen=localStorage.getItem('sm_intro_seen')==='1'}catch(e){}
+if(!introSeen){setTimeout(openIntro,400);try{localStorage.setItem('sm_intro_seen','1')}catch(e){}}
+$('brandBtn').onclick=openIntro;$('mBrandBtn').onclick=openIntro;$('introClose').onclick=closeIntro;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.hidden)closeIntro()});
+$('introFeaturesBtn').onclick=()=>$('introFeatures').scrollIntoView({behavior:reduceMotion?'auto':'smooth'});
+intro.addEventListener('click',e=>{const g=e.target.closest('[data-intro-go]');if(!g)return;const go=g.dataset.introGo;if(go==='theme'){toggleTheme();return}closeIntro();if(go==='bookings'||go==='owner'){view(go);window.scrollTo(0,0);return}view('explore');setTimeout(()=>{if(go==='search')$('search').scrollIntoView({behavior:'smooth'});else if(go==='results')document.querySelector('.results-head').scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'})},120)});
+// Mouse parallax: tilt the 3D city a little toward the pointer
+if(!reduceMotion){const world=$('world');$('introHero').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;world.style.setProperty('--rx',(58-y*12).toFixed(2)+'deg');world.style.setProperty('--rz',(-45+x*18).toFixed(2)+'deg')});$('introHero').addEventListener('pointerleave',()=>{world.style.setProperty('--rx','58deg');world.style.setProperty('--rz','-45deg')});
+document.querySelectorAll('.f-card').forEach(c=>{c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--tx',((x-.5)*8).toFixed(2)+'deg');c.style.setProperty('--ty',((.5-y)*8).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')});c.addEventListener('pointerleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg')})})}
 
 render();
