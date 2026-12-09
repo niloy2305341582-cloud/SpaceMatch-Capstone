@@ -36,7 +36,7 @@ function myBookings(){return bookings.filter(b=>!b.userId||(current&&b.userId===
 function myListings(){return spaces.filter(s=>s.owner==='You'&&(!s.ownerId||(current&&s.ownerId===current.id)))}
 function render(){req=requirements();let active=hasReq(req),list=spaces.filter(s=>s.available!==false).map(s=>({...s,match:score(s,req),issues:issues(s,req)}));let sort=$('sort').value;if(sort==='rent')list.sort((a,b)=>a.rent-b.rent);else if(sort==='size')list.sort((a,b)=>a.size-b.size);else list.sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);
 $('cards').innerHTML=list.map(s=>`<article class="card" data-id="${s.id}"><div class="visual ${s.v||'v6'}"><span>${safe(s.business)}</span>${active?`<b>${s.match}% match</b>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · Available now</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}</div>${flagsHtml(s.issues)}<div class="price-row"><div class="price">${money(s.rent)} <small>/ month</small></div><span>View details →</span></div></div></article>`).join('');
-const avail=spaces.filter(s=>s.available!==false).length;$('spaceCount').textContent=avail;$('iSpaces').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;renderOwner();renderBookings()}
+const avail=spaces.filter(s=>s.available!==false).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;renderOwner();renderBookings()}
 function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent=name==='explore'?'Explore spaces':name==='bookings'?'My bookings':'Owner dashboard'}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{render();toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
@@ -115,17 +115,39 @@ const CITY=[
 document.querySelectorAll('.city').forEach(el=>{const tags=el.dataset.tags==='1';el.innerHTML=CITY.map((b,i)=>`<div class="box c-${b.c}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--h:${b.h}px;--i:${i}"><i class="f-top"></i><i class="f-front"></i><i class="f-back"></i><i class="f-left"></i><i class="f-right"></i>${tags&&b.tag?`<div class="tag3d${b.accent?' accent':''}"><span>${b.tag}</span></div>`:''}</div>`).join('')});
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hero=$('landingHero');
-if(!reduceMotion){const world=$('landingWorld');hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;world.style.setProperty('--rx',(58-(y-.5)*12).toFixed(2)+'deg');world.style.setProperty('--rz',(-45+(x-.5)*18).toFixed(2)+'deg');hero.style.setProperty('--sx',(x*100).toFixed(1)+'%');hero.style.setProperty('--sy',(y*100).toFixed(1)+'%')});hero.addEventListener('pointerleave',()=>{world.style.setProperty('--rx','58deg');world.style.setProperty('--rz','-45deg')});
-// Bento cards tilt toward the pointer
-document.querySelectorAll('.bento-card').forEach(c=>{c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--tx',((x-.5)*6).toFixed(2)+'deg');c.style.setProperty('--ty',((.5-y)*6).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')});c.addEventListener('pointerleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg')})})}
+// Hero title words animate in one after another
+document.querySelectorAll('.lp-w').forEach((w,i)=>w.style.setProperty('--i',i));
+if(!reduceMotion){
+  // Soft spotlight follows the pointer in the hero
+  hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--sx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');hero.style.setProperty('--sy',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')});
+  // 3D city in the market section tilts toward the pointer
+  const world=$('landingWorld'),mk=$('marketVis');mk.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=mk.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;world.style.setProperty('--rx',(58-y*12).toFixed(2)+'deg');world.style.setProperty('--rz',(-45+x*18).toFixed(2)+'deg')});mk.addEventListener('pointerleave',()=>{world.style.setProperty('--rx','58deg');world.style.setProperty('--rz','-45deg')});
+  // Feature cards tilt and glow under the pointer
+  document.querySelectorAll('.lp-bc').forEach(c=>{c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--tx',((x-.5)*6).toFixed(2)+'deg');c.style.setProperty('--ty',((.5-y)*6).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')});c.addEventListener('pointerleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg')})});
+  // Product mockup: tilted at first, flattens as it scrolls into view
+  const stage=$('lpStage');let ticking=false;const tilt=()=>{ticking=false;if(root.getAttribute('data-screen')!=='landing')return;const r=stage.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh-r.top)/(vh*0.85)));stage.style.setProperty('--tilt',(18*(1-p)).toFixed(2)+'deg')};addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(tilt)}},{passive:true});tilt();
+} else $('lpStage').style.setProperty('--tilt','0deg');
 
-/* ---------- 7. Landing: AI search typing (example query from the proposal) ---------- */
+/* ---------- 7. Landing: AI search typing ---------- */
 const QUERIES=[
-{q:'A small food stall in Uttara within ৳15,000 with electricity',chips:['📍 Uttara','🏪 Food Stall','৳ ≤ 15,000','⚡ Electricity']},
-{q:'Retail shop in Mirpur under ৳12,000, around 100 sq ft',chips:['📍 Mirpur','🛍 Retail Shop','৳ ≤ 12,000','▦ ~100 sq ft']},
-{q:'Salon space in Mohammadpur with water and a washroom',chips:['📍 Mohammadpur','💇 Salon','◉ Water','♧ Washroom']}];
+{q:'A food stall in Uttara, around 140 sq ft, under ৳15,000 with electricity',chips:['📍 Uttara','🏪 Food Stall','▦ ~140 sq ft','৳ ≤ 15,000','⚡ Electricity']},
+{q:'Retail shop in Mirpur under ৳12,000 with water',chips:['📍 Mirpur','🛍️ Retail Shop','৳ ≤ 12,000','◉ Water']},
+{q:'Salon space in Mohammadpur with a washroom',chips:['📍 Mohammadpur','💇 Salon','♧ Washroom']}];
 if(!reduceMotion){const typed=$('typed'),chips=$('typedChips');let qi=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-(async function loop(){while(true){const {q,chips:c}=QUERIES[qi];chips.innerHTML='';typed.textContent='';for(const ch of q){while(root.getAttribute('data-screen')!=='landing'||document.hidden)await sleep(500);typed.textContent+=ch;await sleep(38+Math.random()*40)}await sleep(350);for(const t of c){const s=document.createElement('span');s.textContent=t;chips.appendChild(s);await sleep(260)}await sleep(3200);qi=(qi+1)%QUERIES.length}})()}
+(async function loop(){while(true){const {q,chips:c}=QUERIES[qi];chips.innerHTML='';typed.textContent='';for(const ch of q){while(root.getAttribute('data-screen')!=='landing'||document.hidden)await sleep(500);typed.textContent+=ch;await sleep(34+Math.random()*36)}await sleep(300);for(const t of c){const s=document.createElement('span');s.textContent=t;chips.appendChild(s);await sleep(220)}await sleep(3400);qi=(qi+1)%QUERIES.length}})()}
+else $('typedChips').innerHTML=QUERIES[0].chips.map(c=>`<span>${c}</span>`).join('');
+
+/* ---------- Landing: "How it works" follows your scroll ---------- */
+const steps=[...document.querySelectorAll('.lp-step')],panels=[...document.querySelectorAll('.lp-panel')];
+// On small screens each step shows its own copy of the picture
+steps.forEach((st,i)=>{const slot=st.querySelector('.lp-step-vis'),p=panels[i];if(slot&&p){const c=p.cloneNode(true);c.classList.add('is-active');slot.appendChild(c)}});
+function setStep(i){steps.forEach((s,k)=>s.classList.toggle('is-active',k===i));panels.forEach((p,k)=>p.classList.toggle('is-active',k===i))}
+if('IntersectionObserver' in window){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setStep(+e.target.dataset.step)}),{rootMargin:'-45% 0px -45% 0px'});steps.forEach(s=>so.observe(s))}
+
+/* ---------- Landing: renter / owner tabs ---------- */
+function setAud(k){const box=document.querySelector('.lp-aud');box.dataset.aud=k;box.querySelectorAll('[data-aud]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.aud===k)));box.querySelectorAll('.lp-aud-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.audp===k))}
+document.querySelectorAll('.lp-tabs [data-aud]').forEach(b=>b.onclick=()=>setAud(b.dataset.aud));
+document.querySelectorAll('[data-aud-go]').forEach(b=>b.addEventListener('click',()=>setAud(b.dataset.audGo)));
 
 /* ---------- 8. Landing: live demo matcher (same score() as the app) ---------- */
 function runDemo(){const f=$('demoForm'),r={location:f.location.value,business:f.business.value,budget:+f.budget.value,size:+f.size.value,fac:[...f.querySelectorAll('input[name=fac]:checked')].map(x=>x.value)};$('demoBudgetOut').textContent=money(r.budget);$('demoSizeOut').textContent=r.size+' sq ft';const list=spaces.filter(s=>s.available!==false).map(s=>({...s,match:score(s,r),issues:issues(s,r)})).sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);const fit=list.filter(s=>!s.issues.length).length;$('demoSummary').textContent=`${fit} of ${list.length} spaces fit · ranked by compatibility`;$('demoList').innerHTML=list.slice(0,3).map((s,i)=>`<li class="lp-res${i===0&&!s.issues.length?' top':''}"><span class="lp-rank">${i+1}</span><span class="lp-ring" style="--p:${s.match}"><b>${s.match}%</b></span><div class="lp-res-name"><b>${safe(s.name)}</b><small>${safe(s.location)} · ${safe(s.business)} · ${s.size} sq ft</small>${flagsHtml(s.issues)}</div><strong>${money(s.rent)}</strong></li>`).join('')}
