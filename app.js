@@ -7,20 +7,22 @@
 
 /* ---------- 1. Data & helpers ---------- */
 const seed=[
-{id:1,name:'Uttara Corner Food Stall',location:'Uttara',rent:12000,size:120,business:'Food Stall',facilities:['Electricity','Water','Washroom'],owner:'Demo Owner',desc:'A compact street-facing commercial unit with good pedestrian access. Suitable for a small food stall or takeaway counter.',v:'v1'},
-{id:2,name:'Mirpur Market Retail Unit',location:'Mirpur',rent:10000,size:100,business:'Retail Shop',facilities:['Electricity','Water'],owner:'Demo Owner',desc:'A practical retail unit inside a busy local market. Suitable for small retail and daily-use products.',v:'v2'},
-{id:3,name:'Dhanmondi Food Kiosk',location:'Dhanmondi',rent:18000,size:150,business:'Food Stall',facilities:['Water','Washroom','Parking'],owner:'Demo Owner',desc:'A larger kiosk-style space in a busy commercial area. Electricity is not included in this sample listing.',v:'v3'},
-{id:4,name:'Uttara Mini Retail Space',location:'Uttara',rent:14000,size:140,business:'Retail Shop',facilities:['Electricity','Water','Parking'],owner:'Demo Owner',desc:'A bright, flexible retail space with parking access and basic facilities.',v:'v4'},
-{id:5,name:'Banani Compact Business Kiosk',location:'Banani',rent:15000,size:110,business:'Kiosk',facilities:['Electricity','Washroom'],owner:'Demo Owner',desc:'A small kiosk for a service counter, accessories, or compact business concept.',v:'v5'},
-{id:6,name:'Mohammadpur Studio Shop',location:'Mohammadpur',rent:9000,size:90,business:'Salon',facilities:['Electricity','Water','Washroom'],owner:'Demo Owner',desc:'An affordable small unit for a compact salon or personal-care service.',v:'v6'}];
+{id:1,name:'Uttara Corner Food Stall',location:'Uttara',rent:12000,size:120,business:'Food Stall',facilities:['Electricity','Water','Washroom'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A compact street-facing commercial unit with good pedestrian access. Suitable for a small food stall or takeaway counter.',v:'v1'},
+{id:2,name:'Mirpur Market Retail Unit',location:'Mirpur',rent:10000,size:100,business:'Retail Shop',facilities:['Electricity','Water'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A practical retail unit inside a busy local market. Suitable for small retail and daily-use products.',v:'v2'},
+{id:3,name:'Dhanmondi Food Kiosk',location:'Dhanmondi',rent:18000,size:150,business:'Food Stall',facilities:['Water','Washroom','Parking'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A larger kiosk-style space in a busy commercial area. Electricity is not included in this sample listing.',v:'v3'},
+{id:4,name:'Uttara Mini Retail Space',location:'Uttara',rent:14000,size:140,business:'Retail Shop',facilities:['Electricity','Water','Parking'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A bright, flexible retail space with parking access and basic facilities.',v:'v4'},
+{id:5,name:'Banani Compact Business Kiosk',location:'Banani',rent:15000,size:110,business:'Kiosk',facilities:['Electricity','Washroom'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A small kiosk for a service counter, accessories, or compact business concept.',v:'v5'},
+{id:6,name:'Mohammadpur Studio Shop',location:'Mohammadpur',rent:9000,size:90,business:'Salon',facilities:['Electricity','Water','Washroom'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'An affordable small unit for a compact salon or personal-care service.',v:'v6'}];
 function load(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:fallback}catch(e){return fallback}}
 let spaces=seed.concat(load('sm_spaces',[]).filter(s=>s&&s.owner==='You'));
 let bookings=load('sm_bookings',[]),activeId=null,req={};
+// Which spaces are booked (seed spaces are not saved, so their status is kept separately)
+try{const av=JSON.parse(localStorage.getItem('sm_avail')||'{}');spaces.forEach(s=>{if(av[s.id]===false)s.available=false})}catch(e){}
 const users=load('sm_users',[]);
 let current=null;
 const root=document.documentElement;
 const $=id=>document.getElementById(id),money=n=>'৳'+Number(n).toLocaleString('en-BD');
-function save(){try{localStorage.setItem('sm_spaces',JSON.stringify(spaces.filter(s=>s.owner==='You')));localStorage.setItem('sm_bookings',JSON.stringify(bookings))}catch(e){}}
+function save(){try{const av={};spaces.forEach(s=>{if(s.available===false)av[s.id]=false});localStorage.setItem('sm_spaces',JSON.stringify(spaces.filter(s=>s.owner==='You')));localStorage.setItem('sm_bookings',JSON.stringify(bookings));localStorage.setItem('sm_avail',JSON.stringify(av))}catch(e){}}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2600)}
 
@@ -30,23 +32,140 @@ function issues(s,r){const o=[];if(r.budget&&s.rent>r.budget)o.push('Over budget
 function flagsHtml(a){return a.length?`<div class="flags">${a.map(x=>`<span class="flag">${safe(x)}</span>`).join('')}</div>`:''}
 function requirements(){return {location:$('location').value,business:$('business').value,budget:+$('budget').value||0,size:+$('size').value||0,fac:[...document.querySelectorAll('.facilities input:checked')].map(x=>x.value)}}
 function score(s,r){let l=r.location?(s.location===r.location?1:.25):1,b=r.budget?Math.max(0,Math.min(1,1-Math.max(0,s.rent-r.budget)/r.budget)):1,t=r.business?(s.business===r.business?1:.35):1,z=r.size?Math.max(0,1-Math.abs(s.size-r.size)/Math.max(s.size,r.size)):1,f=r.fac.length?r.fac.filter(x=>s.facilities.includes(x)).length/r.fac.length:1;return Math.round((l*.25+b*.25+t*.20+z*.15+f*.15)*100)}
-// Bookings of the logged-in renter (older demo bookings without a user stay visible)
-function myBookings(){return bookings.filter(b=>!b.userId||(current&&b.userId===current.id))}
-// Listings of the logged-in owner
-function myListings(){return spaces.filter(s=>s.owner==='You'&&(!s.ownerId||(current&&s.ownerId===current.id)))}
 function render(){req=requirements();let active=hasReq(req),list=spaces.filter(s=>s.available!==false).map(s=>({...s,match:score(s,req),issues:issues(s,req)}));let sort=$('sort').value;if(sort==='rent')list.sort((a,b)=>a.rent-b.rent);else if(sort==='size')list.sort((a,b)=>a.size-b.size);else list.sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);
 $('cards').innerHTML=list.map(s=>`<article class="card" data-id="${s.id}"><div class="visual ${s.v||'v6'}"><span>${safe(s.business)}</span>${active?`<b>${s.match}% match</b>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · Available now</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}</div>${flagsHtml(s.issues)}<div class="price-row"><div class="price">${money(s.rent)} <small>/ month</small></div><span>View details →</span></div></div></article>`).join('');
 const avail=spaces.filter(s=>s.available!==false).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;renderOwner();renderBookings()}
-function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent=name==='explore'?'Explore spaces':name==='bookings'?'My bookings':'Owner dashboard'}
+function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent=name==='explore'?'Explore spaces':name==='bookings'?'My bookings':'Owner dashboard';if(name==='bookings')markSeen()}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{render();toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
 ['location','business','budget','size'].forEach(id=>$(id).onchange=render);document.querySelectorAll('.facilities input').forEach(x=>x.onchange=render);
-$('cards').onclick=e=>{let c=e.target.closest('[data-id]');if(!c)return;let s=spaces.find(x=>x.id==c.dataset.id);activeId=s.id;let sc=score(s,req);$('detail').innerHTML=`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div><small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}<button class="primary" id="bookNow">Request this space →</button>`;$('detailModal').classList.add('show')};
-$('detail').onclick=e=>{if(e.target.id!=='bookNow')return;if(current&&current.role==='owner'){toast('Space owner accounts cannot send requests. Log in as a renter to try this.');return}let s=spaces.find(x=>x.id===activeId);if(myBookings().some(b=>b.spaceId===s.id&&b.status==='Pending')){toast('You already have a pending request.');return}bookings.push({id:Date.now(),spaceId:s.id,userId:current?current.id:null,name:s.name,location:s.location,rent:s.rent,status:'Pending',date:new Date().toLocaleDateString()});save();$('detailModal').classList.remove('show');toast('Booking request sent to the owner.');render()};
-function renderBookings(){const mine=myBookings();$('bookingCount').textContent=mine.length;$('bookingList').innerHTML=mine.length?mine.slice().reverse().map(b=>`<div class="booking"><div><b>${safe(b.name)}</b><br><small>${safe(b.location)} · ${money(b.rent)}/month · Requested ${safe(b.date)}</small></div><span class="status">${safe(b.status)}</span></div>`).join(''):`<div class="empty"><h3>No booking requests yet</h3><p>Explore spaces and send a request to see it here.</p><button class="primary" data-go="explore">Explore spaces →</button></div>`}
-function renderOwner(){let mine=myListings(),ids=mine.map(s=>s.id);$('mineCount').textContent=mine.length;$('requestCount').textContent=bookings.filter(b=>ids.includes(b.spaceId)).length;$('ownerList').innerHTML=`<table class="owner-table"><tr><th>SPACE</th><th>LOCATION</th><th>RENT / MONTH</th><th>SIZE</th><th>STATUS</th></tr>${mine.length?mine.map(s=>`<tr><td><b>${safe(s.name)}</b></td><td>${safe(s.location)}</td><td>${money(s.rent)}</td><td>${s.size} sq ft</td><td><span class="available">Available</span></td></tr>`).join(''):'<tr><td colspan="5">No personal listings yet. Add your first space.</td></tr>'}</table>`}
-$('addOpen').onclick=()=>$('addModal').classList.add('show');$('addForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),fac=String(f.get('facilities')||'').split(',').map(x=>x.trim()).filter(Boolean);spaces.push({id:Date.now(),name:f.get('name'),location:f.get('location'),business:f.get('business'),rent:+f.get('rent'),size:+f.get('size'),facilities:fac,owner:'You',ownerId:current?current.id:null,ownerName:current?current.name:'You',desc:f.get('description')||'Newly added commercial space.',v:'v6'});save();e.target.reset();$('addModal').classList.remove('show');render();toast('Your demo listing has been added.')};
+$('addOpen').onclick=()=>$('addModal').classList.add('show');$('addForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),fac=String(f.get('facilities')||'').split(',').map(x=>x.trim()).filter(Boolean);spaces.push({id:Date.now(),name:f.get('name'),location:f.get('location'),business:f.get('business'),rent:+f.get('rent'),size:+f.get('size'),facilities:fac,owner:'You',ownerId:current?current.id:null,ownerName:current?current.name:'You',available:true,desc:f.get('description')||'Newly added commercial space.',v:'v6'});save();e.target.reset();$('addModal').classList.remove('show');render();toast('Your demo listing has been added.')};
 document.querySelectorAll('.backdrop').forEach(x=>x.onclick=e=>{if(e.target===x)x.classList.remove('show')});
+
+/* ---------- 2b. Booking flow (FR 19–21) ----------
+   Renter sends a request (start date, duration, message)
+   → owner sees it under Booking requests
+   → Accept: space becomes Booked and leaves search; other pending
+     requests for that space are declined automatically
+   → Decline: renter sees the reply (with an optional message)
+   Renters can cancel a request while it is still pending. */
+const STATUS={Pending:'st-pending',Accepted:'st-accepted',Declined:'st-declined',Cancelled:'st-cancelled'};
+let reqFilter='Pending',confirmCb=null;
+const pad=n=>String(n).padStart(2,'0');
+const isoDay=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayISO=()=>isoDay(new Date());
+const inDaysISO=n=>{const d=new Date();d.setDate(d.getDate()+n);return isoDay(d)};
+function fmtDate(d){if(!d)return '—';const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T00:00':d);return isNaN(x)?String(d):x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function timeAgo(d){const t=new Date(d).getTime();if(isNaN(t))return String(d);const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<60)return 'just now';const m=Math.round(s/60);if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const dd=Math.round(h/24);return dd<7?dd+(dd===1?' day ago':' days ago'):fmtDate(d)}
+const statusPill=s=>`<span class="st ${STATUS[s]||'st-pending'}">${safe(s)}</span>`;
+const months=n=>n?n+(n==1?' month':' months'):'—';
+function myBookings(){return bookings.filter(b=>!b.userId||(current&&b.userId===current.id))}
+function myListings(){return spaces.filter(s=>current&&(s.ownerId===current.id||(s.owner==='You'&&!s.ownerId)))}
+function requestsForMe(){const ids=myListings().map(s=>s.id);return bookings.filter(b=>ids.includes(b.spaceId))}
+const newestFirst=(a,b)=>new Date(b.date)-new Date(a.date);
+
+// A couple of sample requests so the demo owner's inbox isn't empty on first visit
+(function seedRequests(){let done=false;try{done=localStorage.getItem('sm_seeded')==='1'}catch(e){}if(done)return;const ago=h=>new Date(Date.now()-h*36e5).toISOString();
+bookings.push(
+{id:1001,spaceId:2,userId:'sample-rahim',renterName:'Rahim Uddin',renterEmail:'rahim.uddin@example.com',name:'Mirpur Market Retail Unit',location:'Mirpur',rent:10000,start:inDaysISO(10),duration:6,message:'I run a small mobile accessories shop and want to move closer to the market entrance.',status:'Pending',date:ago(3)},
+{id:1002,spaceId:5,userId:'sample-nusrat',renterName:'Nusrat Jahan',renterEmail:'nusrat.jahan@example.com',name:'Banani Compact Business Kiosk',location:'Banani',rent:15000,start:inDaysISO(14),duration:3,message:'Looking for a kiosk for a coffee and pastry counter. Can start next month.',status:'Pending',date:ago(26)});
+save();try{localStorage.setItem('sm_seeded','1')}catch(e){}})();
+
+/* Space details + request form */
+function openDetail(s){activeId=s.id;const sc=score(s,req),pending=current&&myBookings().find(b=>b.spaceId===s.id&&b.status==='Pending');let action='';
+if(current&&current.role==='owner')action=`<p class="req-note">${s.ownerId===current.id?'This is one of your listings.':'Booking requests are sent from renter accounts.'}</p>`;
+else if(pending)action=`<div class="req-note ok"><span>✓</span><div>You requested this space ${timeAgo(pending.date)}. The owner hasn't replied yet.<br><button class="link" type="button" data-go="bookings" data-close="detailModal">View in My bookings →</button></div></div>`;
+else action=`<button class="primary" id="bookNow" type="button">Request this space →</button>
+<form id="reqForm" class="req-form" novalidate hidden>
+  <div class="req-form-head"><b>Send a booking request</b><small>The owner reviews it and replies in My bookings.</small></div>
+  <div class="two"><label>Preferred start date<input type="date" name="start" min="${todayISO()}" required></label>
+  <label>Rental duration<select name="duration"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label></div>
+  <label><span>Message to the owner <em class="opt">optional</em></span><textarea name="message" rows="3" maxlength="400" placeholder="Tell the owner about your business, e.g. a small tea and snack stall."></textarea></label>
+  <p class="req-err" role="alert" hidden></p>
+  <div class="req-sum"><span>Monthly rent</span><b>${money(s.rent)}</b><span>Estimated total</span><b class="req-total">${money(s.rent*3)}</b></div>
+  <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
+</form>`;
+$('detail').innerHTML=`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div><small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${action}`;
+$('detailModal').classList.add('show')}
+$('cards').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
+$('detail').addEventListener('click',e=>{
+  if(e.target.id==='bookNow'){const f=$('reqForm');e.target.hidden=true;f.hidden=false;if(!f.start.value)f.start.value=inDaysISO(7);f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(e.target.id==='reqBack'){$('reqForm').hidden=true;$('bookNow').hidden=false}
+});
+$('detail').addEventListener('change',e=>{if(e.target.name==='duration'){const s=spaces.find(x=>x.id===activeId);$('detail').querySelector('.req-total').textContent=money(s.rent*+e.target.value)}});
+$('detail').addEventListener('submit',e=>{if(e.target.id!=='reqForm')return;e.preventDefault();const f=e.target,err=f.querySelector('.req-err'),s=spaces.find(x=>x.id===activeId);
+  if(!f.start.value||f.start.value<todayISO()){err.textContent='Please choose a start date from today onward.';err.hidden=false;f.start.focus();return}
+  if(s.available===false){err.textContent='Sorry, this space was just booked by someone else.';err.hidden=false;return}
+  bookings.push({id:Date.now(),spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.rent,start:f.start.value,duration:+f.duration.value,message:f.message.value.trim(),status:'Pending',date:new Date().toISOString()});
+  save();$('detailModal').classList.remove('show');render();toast("Request sent to the owner. You'll see their reply in My bookings.")});
+
+/* Confirm dialog (used for accept, decline, cancel, reset) */
+function askConfirm({kicker='CONFIRM',title,text,ok='Confirm',danger=false,note=false},cb){$('cfKicker').textContent=kicker;$('cfTitle').textContent=title;$('cfText').textContent=text;$('cfOk').textContent=ok;$('cfOk').classList.toggle('danger-btn',danger);$('cfNoteWrap').hidden=!note;$('cfNote').value='';confirmCb=cb;$('confirmModal').classList.add('show');setTimeout(()=>(note?$('cfNote'):$('cfOk')).focus(),60)}
+$('cfOk').onclick=()=>{const cb=confirmCb,note=$('cfNote').value.trim();confirmCb=null;$('confirmModal').classList.remove('show');if(cb)cb(note)};
+
+/* Owner actions */
+function acceptRequest(id){const b=bookings.find(x=>x.id===id),s=spaces.find(x=>x.id===b.spaceId),others=bookings.filter(x=>x.spaceId===b.spaceId&&x.id!==id&&x.status==='Pending');
+  askConfirm({kicker:'ACCEPT REQUEST',title:`Accept ${b.renterName||'this renter'}'s request?`,text:`${s?s.name:b.name} will be marked as booked and removed from search.${others.length?` ${others.length} other pending request${others.length>1?'s':''} for this space will be declined automatically.`:''}`,ok:'Accept request',note:true},note=>{
+    const now=new Date().toISOString();b.status='Accepted';b.decidedAt=now;b.note=note;b.unseen=true;if(s)s.available=false;
+    others.forEach(o=>{o.status='Declined';o.decidedAt=now;o.note='This space has been booked by another renter.';o.unseen=true});
+    save();render();toast(`Request accepted. ${s?s.name:b.name} is now booked.`)})}
+function declineRequest(id){const b=bookings.find(x=>x.id===id);
+  askConfirm({kicker:'DECLINE REQUEST',title:`Decline ${b.renterName||'this renter'}'s request?`,text:'The renter will see that their request was declined. You can add a short reason.',ok:'Decline request',danger:true,note:true},note=>{
+    b.status='Declined';b.decidedAt=new Date().toISOString();b.note=note;b.unseen=true;save();render();toast('Request declined.')})}
+function relist(id){const s=spaces.find(x=>x.id===id);askConfirm({kicker:'MAKE AVAILABLE',title:`Make ${s.name} available again?`,text:'It will show up in search results again so new renters can request it.',ok:'Make available'},()=>{s.available=true;save();render();toast(`${s.name} is available again.`)})}
+/* Renter action */
+function cancelRequest(id){const b=bookings.find(x=>x.id===id);askConfirm({kicker:'CANCEL REQUEST',title:'Cancel this request?',text:`Your request for ${b.name} will be withdrawn. You can send a new one later.`,ok:'Cancel request',danger:true},()=>{b.status='Cancelled';b.decidedAt=new Date().toISOString();save();render();toast('Request cancelled.')})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-accept],[data-decline],[data-cancel],[data-relist]');if(!t)return;
+  if(t.dataset.accept)acceptRequest(+t.dataset.accept);else if(t.dataset.decline)declineRequest(+t.dataset.decline);else if(t.dataset.cancel)cancelRequest(+t.dataset.cancel);else relist(+t.dataset.relist)});
+$('reqFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;reqFilter=b.dataset.f;renderOwner()});
+
+/* Renter: My bookings */
+function stepsHtml(b){const done=b.status!=='Pending',ok=b.status==='Accepted',end=b.status==='Accepted'?'Booked':b.status==='Cancelled'?'Cancelled':b.status==='Declined'?'Declined':'Booked';
+  return `<ol class="bk-steps"><li class="done">Requested</li><li class="${done?'done':'now'}">Owner review</li><li class="${ok?'done ok':done?'done bad':''}">${end}</li></ol>`}
+function bookingCard(b){const reply=b.status==='Accepted'?`<div class="bk-reply ok">🎉 <div><b>The owner accepted your request.</b> The space is booked for you from ${fmtDate(b.start)}.${b.note?`<em>“${safe(b.note)}”</em>`:''}</div></div>`
+  :b.status==='Declined'?`<div class="bk-reply bad">✕ <div><b>Request declined.</b> ${b.note?`<em>“${safe(b.note)}”</em>`:'The owner chose another renter or the space is no longer available.'}</div></div>`
+  :b.status==='Cancelled'?`<div class="bk-reply">You cancelled this request.</div>`:'';
+  return `<article class="bk${b.unseen?' is-new':''}">
+  <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${money(b.rent)}/month</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
+  <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span><span>Requested ${timeAgo(b.date)}</span></div>
+  ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
+  ${stepsHtml(b)}${reply}
+  ${b.status==='Pending'?`<div class="bk-actions"><span class="bk-wait">Waiting for the owner to reply</span><button class="outline sm" type="button" data-cancel="${b.id}">Cancel request</button></div>`:''}
+</article>`}
+function renderBookings(){const mine=myBookings().slice().sort(newestFirst),updates=mine.filter(b=>b.unseen).length,c=$('bookingCount');
+  c.textContent=updates||mine.length;c.classList.toggle('alert',updates>0);c.title=updates?updates+' new update'+(updates>1?'s':''):'';
+  const n=k=>mine.filter(b=>b.status===k).length;
+  $('bkSummary').innerHTML=mine.length?`<span>${mine.length} request${mine.length>1?'s':''}</span><span class="st st-pending">${n('Pending')} pending</span><span class="st st-accepted">${n('Accepted')} accepted</span><span class="st st-declined">${n('Declined')} declined</span>`:'';
+  $('bookingList').innerHTML=mine.length?mine.map(bookingCard).join(''):`<div class="empty"><h3>No booking requests yet</h3><p>Find a space you like and send a request. The owner's reply will show up here.</p><button class="primary" data-go="explore">Explore spaces →</button></div>`}
+function markSeen(){renderBookings();let ch=false;myBookings().forEach(b=>{if(b.unseen){b.unseen=false;ch=true}});if(ch){save();const c=$('bookingCount');c.classList.remove('alert');c.textContent=myBookings().length}}
+
+/* Owner: dashboard */
+function requestCard(b){const s=spaces.find(x=>x.id===b.spaceId);
+  return `<article class="rq${b.status==='Pending'?' is-pending':''}">
+  <span class="rq-av">${safe(initials(b.renterName||'Renter'))}</span>
+  <div class="rq-body">
+    <div class="rq-top"><div><b>${safe(b.renterName||'Renter')}</b><small>${safe(b.renterEmail||'')}</small></div>${statusPill(b.status)}</div>
+    <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${money(b.rent)}/month</p>
+    <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span><span>Received ${timeAgo(b.date)}</span></div>
+    ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
+    ${b.status==='Pending'?`<div class="rq-actions"><button class="primary sm" type="button" data-accept="${b.id}">Accept</button><button class="outline sm" type="button" data-decline="${b.id}">Decline</button></div>`
+      :`<p class="rq-done">${b.status==='Accepted'?'✓ Accepted':b.status==='Declined'?'Declined':'Cancelled by the renter'} ${b.decidedAt?timeAgo(b.decidedAt):''}${b.note?` · “${safe(b.note)}”`:''}</p>`}
+  </div>
+</article>`}
+function renderOwner(){const mine=myListings(),reqs=requestsForMe().slice().sort(newestFirst),cnt=k=>reqs.filter(b=>b.status===k).length,pend=cnt('Pending');
+  $('mineCount').textContent=mine.length;$('pendingCount').textContent=pend;$('bookedCount').textContent=mine.filter(s=>s.available===false).length;
+  const nb=$('ownerNavCount');nb.textContent=pend;nb.hidden=!pend;
+  $('fPending').textContent=pend;$('fAccepted').textContent=cnt('Accepted');$('fDeclined').textContent=cnt('Declined');$('fAll').textContent=reqs.length;
+  document.querySelectorAll('#reqFilter [data-f]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.f===reqFilter)));
+  const list=reqFilter==='all'?reqs:reqs.filter(b=>b.status===reqFilter);
+  const emptyTxt={Pending:['You\'re all caught up','New booking requests from renters will appear here.'],Accepted:['No accepted requests yet','Requests you accept will be listed here.'],Declined:['No declined requests','Requests you decline will be listed here.'],all:['No booking requests yet','When renters request your spaces, they will show up here.']}[reqFilter];
+  $('reqList').innerHTML=list.length?list.map(requestCard).join(''):`<div class="rq-empty"><span>📭</span><b>${emptyTxt[0]}</b><small>${emptyTxt[1]}</small></div>`;
+  const pendFor=id=>reqs.filter(b=>b.spaceId===id&&b.status==='Pending').length;
+  $('ownerList').innerHTML=`<table class="owner-table"><tr><th>SPACE</th><th>LOCATION</th><th>RENT / MONTH</th><th>SIZE</th><th>STATUS</th><th></th></tr>${mine.length?mine.map(s=>{const booked=s.available===false,p=pendFor(s.id);return `<tr><td><b>${safe(s.name)}</b></td><td>${safe(s.location)}</td><td>${money(s.rent)}</td><td>${s.size} sq ft</td><td>${booked?'<span class="st st-booked">Booked</span>':'<span class="available">Available</span>'}${!booked&&p?` <span class="st st-pending">${p} pending</span>`:''}</td><td class="td-act">${booked?`<button class="outline sm" type="button" data-relist="${s.id}">Make available</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="6">No listings yet. Add your first space to start receiving requests.</td></tr>'}</table>`}
+
+/* Reset demo data (handy before a presentation) */
+$('resetDemo').onclick=()=>{closeMenu();askConfirm({kicker:'RESET DEMO',title:'Reset all demo data?',text:'All booking requests and booked statuses in this browser will be cleared and the sample requests restored. Accounts stay as they are.',ok:'Reset data',danger:true},()=>{try{['sm_bookings','sm_avail','sm_seeded'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()})};
+
 
 /* ---------- 3. Light / Dark theme ---------- */
 function applyTheme(t,persist){root.setAttribute('data-theme',t);const dark=t==='dark',label=dark?'Switch to light mode':'Switch to dark mode';document.querySelectorAll('.theme-toggle').forEach(b=>{b.setAttribute('aria-checked',String(dark));b.setAttribute('aria-label',label);b.title=label});const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0a0f1e':'#f5f6f8';if(persist){try{localStorage.setItem('sm_theme',t)}catch(e){}}}
