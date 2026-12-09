@@ -6432,3 +6432,481 @@ html[data-role="owner"] .nav[data-view="bookings"] {
     width: 100%;
   }
 }
+
+/* =========================================================
+   18. COMPARE SPACES — card toggle, bottom tray,
+   side-by-side comparison table
+   ========================================================= */
+.cmp-btn {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s, transform 0.15s, background 0.15s, color 0.15s;
+}
+
+.card:hover .cmp-btn,
+.card:focus-within .cmp-btn,
+.cmp-btn.on,
+.cmp-btn:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.cmp-btn:hover {
+  border-color: var(--accent-border);
+}
+
+.cmp-btn.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (hover: none) {
+  .cmp-btn {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Inside the details window */
+.cmp-detail {
+  margin: 14px 0 4px;
+}
+
+.cmp-btn.big {
+  position: static;
+  opacity: 1;
+  transform: none;
+  padding: 8px 14px;
+  font-size: 13px;
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.cmp-btn.big.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+/* Bottom tray */
+.cmp-tray {
+  position: fixed;
+  z-index: 15;
+  left: calc(50% + 124px);
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(980px, calc(100vw - 300px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-modal);
+  animation: trayIn 0.25s ease-out;
+}
+
+.cmp-tray[hidden] {
+  display: none;
+}
+
+@keyframes trayIn {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.cmp-tray-info b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.cmp-tray-info small {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cmp-slots {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cmp-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding: 4px 6px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.cmp-chip i.visual {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background-size: cover;
+  background-position: center;
+}
+
+.cmp-chip i.visual::before,
+.cmp-chip i.visual::after {
+  display: none;
+}
+
+.cmp-chip b {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmp-chip button {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cmp-chip button:hover {
+  background: var(--inset);
+  color: var(--ink);
+}
+
+.cmp-chip.empty {
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.cmp-tray-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cmp-tray-act .primary {
+  margin: 0;
+  white-space: nowrap;
+}
+
+body.has-tray #toast {
+  bottom: 104px;
+}
+
+body.has-tray main {
+  padding-bottom: 110px;
+}
+
+/* Comparison window */
+.modal-xl {
+  width: min(1040px, 100%);
+}
+
+.cmp-summary {
+  margin: 14px 0 18px;
+  padding: 14px 16px 14px 34px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.cmp-summary b {
+  color: var(--ink);
+}
+
+.cmp-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.cmp-table th,
+.cmp-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  color: var(--text);
+}
+
+.cmp-table tbody th {
+  width: 160px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--surface-raised);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.cmp-table thead th:first-child {
+  width: 160px;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-raised);
+}
+
+.cmp-table tr:last-child th,
+.cmp-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.cmp-table tr.sub th,
+.cmp-table tr.sub td {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-bottom-style: dashed;
+}
+
+.cmp-sub {
+  padding-left: 12px;
+  font-weight: 500;
+}
+
+.cmp-head {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.cmp-head .visual {
+  height: 92px;
+  border-radius: var(--r-sm);
+  margin-bottom: 6px;
+}
+
+.cmp-head .visual::before {
+  height: 52px;
+}
+
+.cmp-head .visual::after {
+  bottom: 20px;
+  width: 14px;
+  height: 18px;
+  box-shadow: 26px 0 var(--v-win), 52px 0 var(--v-win);
+}
+
+.cmp-head .visual.has-photo::before,
+.cmp-head .visual.has-photo::after {
+  display: none;
+}
+
+.cmp-head .visual > span {
+  top: 8px;
+  left: 8px;
+  font-size: 11px;
+  padding: 3px 9px;
+}
+
+.cmp-head b {
+  font: 700 15px/1.25 var(--font-display);
+  color: var(--ink);
+}
+
+.cmp-head small {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.cmp-rm {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cmp-rm:hover {
+  background: var(--surface);
+}
+
+.cmp-table td strong {
+  font: 800 17px var(--font-display);
+  color: var(--ink);
+}
+
+.cmp-table td.best {
+  background: var(--ok-soft);
+}
+
+.best-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ok);
+  color: var(--surface);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}
+
+.cmp-table .yes {
+  color: var(--ok);
+  font-weight: 800;
+}
+
+.cmp-table .no-f {
+  color: var(--faint);
+  font-weight: 700;
+}
+
+.cmp-table .flag {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+}
+
+.fit-ok {
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.cmp-score {
+  font: 800 17px var(--font-display);
+  color: var(--accent-text);
+}
+
+.cmp-table tr.act td .outline {
+  margin: 0;
+  width: 100%;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 900px) {
+  .cmp-tray {
+    left: 50%;
+    width: calc(100vw - 24px);
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .cmp-tray {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .cmp-tray-info {
+    flex: 1;
+  }
+
+  .cmp-slots {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .cmp-tray-info b {
+    display: none;
+  }
+
+  .cmp-tray-info small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .cmp-chip {
+    gap: 4px;
+  }
+
+  .cmp-chip i.visual {
+    display: none;
+  }
+
+  .cmp-chip b {
+    padding-left: 6px;
+    font-size: 12px;
+  }
+
+  .cmp-chip.empty {
+    font-size: 0;
+  }
+
+  .cmp-chip.empty::before {
+    content: '+';
+    font-size: 16px;
+  }
+
+  body.has-tray #toast {
+    bottom: 150px;
+  }
+
+  .cmp-table tbody th,
+  .cmp-table thead th:first-child {
+    width: 100px;
+  }
+
+  .cmp-table th,
+  .cmp-table td {
+    padding: 10px;
+  }
+}
