@@ -11,7 +11,7 @@
 <body>
 <div class="layout">
 <aside class="sidebar">
-  <div class="brand"><span class="mark">S</span> space<span>match</span></div>
+  <button class="brand" id="brandBtn" type="button" title="SpaceMatch overview" aria-label="Open SpaceMatch overview"><span class="mark">S</span> space<span>match</span></button>
   <p class="side-label">WORKSPACE</p>
   <button class="nav active" data-view="explore">⌕ &nbsp; Explore spaces</button>
   <button class="nav" data-view="bookings">▣ &nbsp; My bookings <b id="bookingCount">0</b></button>
@@ -19,7 +19,7 @@
   <div class="side-bottom"><div class="tip"><b>✦ Smart matching</b><p>Tell us what you need. SpaceMatch ranks spaces by fit.</p></div><div class="user"><span>AZ</span><div><b>Demo User</b><small>Renter account</small></div></div></div>
 </aside>
 <main>
-<header><span>Marketplace / <b id="crumb">Explore spaces</b></span>
+<header><div class="header-left"><button class="m-brand" id="mBrandBtn" type="button" aria-label="Open SpaceMatch overview"><span class="mark">S</span></button><span>Marketplace / <b id="crumb">Explore spaces</b></span></div>
   <div class="header-actions">
     <label class="demo">● DEMO ENVIRONMENT</label>
     <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
@@ -56,5 +56,106 @@
 <div class="two"><label>Location<select name="location" required><option value="">Select area</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label><label>Business suitability<select name="business"><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label></div>
 <div class="two"><label>Monthly rent (৳)<input name="rent" type="number" min="1" required></label><label>Size (sq ft)<input name="size" type="number" min="1" required></label></div>
 <label>Facilities (comma separated)<input name="facilities" placeholder="Electricity, Water, Washroom"></label><label>Description<textarea name="description" rows="3"></textarea></label><button class="primary wide">Publish demo listing →</button></form></div></div>
+
+<!-- ================= 3D OVERVIEW (opens when the brand name is clicked) ================= -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
+  <div class="intro-bg" aria-hidden="true"><span class="blob blob-a"></span><span class="blob blob-b"></span><span class="intro-grid"></span></div>
+  <div class="intro-inner">
+    <div class="intro-top">
+      <div class="brand"><span class="mark">S</span> space<span>match</span></div>
+      <div class="intro-actions">
+        <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <i class="tt-thumb" aria-hidden="true"></i>
+          <span class="tt-icon tt-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+          <span class="tt-icon tt-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+        </button>
+        <button class="intro-x" id="introClose" type="button" aria-label="Close overview">×</button>
+      </div>
+    </div>
+
+    <section class="intro-hero" id="introHero">
+      <div class="intro-copy">
+        <small class="intro-eyebrow">✦ WELCOME TO SPACEMATCH</small>
+        <h1 id="introTitle">The right space,<br><span class="grad">the right match.</span></h1>
+        <p>Small shops, food stalls and kiosks across Dhaka, ranked by how well they fit your location, budget and business.</p>
+        <div class="intro-cta">
+          <button class="primary" type="button" data-intro-go="explore">Enter marketplace →</button>
+          <button class="outline" type="button" id="introFeaturesBtn">See features ↓</button>
+        </div>
+        <div class="intro-stats">
+          <div><strong id="iSpaces">6</strong><small>Live spaces</small></div>
+          <div><strong>5</strong><small>Dhaka areas</small></div>
+          <div><strong>5</strong><small>Match factors</small></div>
+        </div>
+      </div>
+      <div class="scene3d" aria-hidden="true">
+        <div class="world-float">
+          <div class="world" id="world">
+            <span class="ring ring-a"></span><span class="ring ring-b"></span>
+            <div class="box platform" style="--x:-20px;--y:-20px;--w:380px;--d:380px;--h:16px"><i class="f-top"></i><i class="f-front"></i><i class="f-back"></i><i class="f-left"></i><i class="f-right"></i></div>
+            <div class="city" id="city"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro-features" id="introFeatures">
+      <div class="intro-head"><small>WHAT'S INSIDE</small><h2>Everything you need to find a space</h2><p>Click any feature to jump straight to it.</p></div>
+      <div class="f-grid">
+        <button class="f-card" type="button" data-intro-go="search">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
+          <em class="f-tag">Core feature</em>
+          <h3>AI smart match</h3>
+          <p>Every listing gets a compatibility score from 5 weighted factors.</p>
+          <span class="f-bars"><i style="--v:25%"><b>Location</b></i><i style="--v:25%"><b>Budget</b></i><i style="--v:20%"><b>Business</b></i><i style="--v:15%"><b>Size</b></i><i style="--v:15%"><b>Facilities</b></i></span>
+          <span class="f-go">Try matching →</span>
+        </button>
+        <button class="f-card" type="button" data-intro-go="search">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>
+          <h3>Smart filters</h3>
+          <p>Pick area, business type, max rent, size and must-have facilities. Results re-rank instantly.</p>
+          <span class="f-go">Set filters →</span>
+        </button>
+        <button class="f-card" type="button" data-intro-go="results">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span>
+          <h3>Honest fit warnings</h3>
+          <p>Over budget or missing a facility? Each card says so clearly, so nothing is hidden.</p>
+          <span class="f-go">See results →</span>
+        </button>
+        <button class="f-card" type="button" data-intro-go="bookings">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span>
+          <h3>Booking requests</h3>
+          <p>Open any space, check the details and send a request. Track it all in My bookings.</p>
+          <span class="f-go">My bookings →</span>
+        </button>
+        <button class="f-card" type="button" data-intro-go="owner">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+          <h3>Owner dashboard</h3>
+          <p>Space owners publish a listing in under a minute and see it ranked for renters.</p>
+          <span class="f-go">Open dashboard →</span>
+        </button>
+        <button class="f-card" type="button" data-intro-go="theme">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span>
+          <h3>Light &amp; dark mode</h3>
+          <p>Switch anytime. Your choice is remembered, and it follows your device the first time.</p>
+          <span class="f-go">Switch theme ⇄</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="intro-steps">
+      <div class="intro-head"><small>HOW IT WORKS</small><h2>From need to booking in four steps</h2></div>
+      <ol class="steps">
+        <li><b>01</b><h3>Tell us your needs</h3><p>Location, budget, size and facilities.</p></li>
+        <li><b>02</b><h3>We compare every listing</h3><p>Each available space is checked against your needs.</p></li>
+        <li><b>03</b><h3>Ranked by match</h3><p>Best fits come first, each with a % score.</p></li>
+        <li><b>04</b><h3>Request the space</h3><p>Send a booking request in one click.</p></li>
+      </ol>
+    </section>
+
+    <p class="intro-foot">Prototype · Sample data · Matching uses transparent weighted scoring, not a trained ML model yet.</p>
+  </div>
+</div>
+
 <div id="toast"></div><script src="app.js"></script>
 </body></html>
