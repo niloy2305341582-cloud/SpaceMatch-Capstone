@@ -2146,140 +2146,7 @@ html[data-role="owner"] .nav[data-view="bookings"] {
   padding: 10px 18px;
 }
 
-/* ---------- Log in / Sign up page ---------- */
-.auth {
-  min-height: 100vh;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  background: var(--bg);
-}
-
-.auth-side {
-  position: relative;
-  overflow: hidden;
-  background: var(--auth-side);
-  color: #fff;
-  padding: 36px 44px;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.auth-side .brand {
-  border: 0;
-  background: transparent;
-  color: #fff;
-  padding: 0;
-  align-self: flex-start;
-}
-
-.auth-side .brand span:last-child {
-  color: #a9b8f5;
-}
-
-.auth-side-copy {
-  position: relative;
-  z-index: 2;
-  margin-top: 56px;
-}
-
-.auth-side h2 {
-  color: #fff;
-  font: 800 clamp(28px, 2.8vw, 40px) / 1.1 var(--font-display);
-  letter-spacing: -0.03em;
-  margin: 0 0 22px;
-}
-
-.auth-perks {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.auth-perks li {
-  position: relative;
-  padding-left: 30px;
-  color: #d5dcf5;
-  font-size: 15px;
-}
-
-.auth-perks li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
-  top: 1px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #ffffff1f;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.auth-scene {
-  flex: 1;
-  min-height: 300px;
-  display: grid;
-  place-items: center;
-  perspective: 1600px;
-}
-
-.auth-scene .world-float {
-  scale: 0.7;
-}
-
-.auth-side-foot {
-  color: #8f9cc9;
-  font-size: 12px;
-}
-
-.auth-main {
-  display: flex;
-  flex-direction: column;
-  padding: 24px 40px 40px;
-}
-
-.auth-topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.link-back {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 14px;
-  padding: 9px 14px;
-  border-radius: 999px;
-  transition: border-color 0.15s, color 0.15s, transform 0.15s;
-}
-
-.link-back:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-  transform: translateX(-2px);
-}
-
-.auth-card {
-  width: min(430px, 100%);
-  margin: auto;
-  padding: 32px 0 8px;
-}
-
-.auth-card .auth-brand-m {
-  display: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  margin: 0 0 26px;
-}
-
+/* ---------- Log in / Sign up page (shared form parts) ---------- */
 .auth-card h1 {
   font: 800 34px/1.1 var(--font-display);
   letter-spacing: -0.03em;
@@ -2670,17 +2537,6 @@ html[data-role="owner"] .nav[data-view="bookings"] {
     display: none;
   }
 
-  .auth {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-side {
-    display: none;
-  }
-
-  .auth-card .auth-brand-m {
-    display: flex;
-  }
 }
 
 @media (max-width: 700px) {
@@ -2708,14 +2564,6 @@ html[data-role="owner"] .nav[data-view="bookings"] {
 
   .l-actions .user-only {
     font-size: 13px;
-  }
-
-  .auth-main {
-    padding: 16px 16px 28px;
-  }
-
-  .auth-card {
-    padding-top: 22px;
   }
 
   .auth-card h1 {
@@ -5058,6 +4906,407 @@ html[data-role="owner"] .nav[data-view="bookings"] {
   }
 
   .lp-pill i {
+    display: none;
+  }
+}
+
+/* =========================================================
+   14. LOG IN / SIGN UP PAGE — creative full-screen layout
+   Aurora + moving 3D grid floor + starfield behind,
+   3D city with orbiting cards on the left, glass form right.
+   Uses the landing palette (--lp-*), so it follows the theme.
+   ========================================================= */
+.auth {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-rows: auto 1fr;
+  background: var(--lp-bg);
+}
+
+/* Background layers */
+.au-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.au-b1 { width: 700px; height: 700px; left: -200px; top: -260px; background: var(--lp-au1); animation: auMove 18s ease-in-out infinite alternate; }
+.au-b2 { width: 600px; height: 600px; right: -160px; top: 10%; background: var(--lp-au2); animation: auMove 22s ease-in-out infinite alternate-reverse; }
+.au-b3 { width: 560px; height: 560px; left: 30%; bottom: -260px; background: var(--lp-au3); animation: auMove 26s ease-in-out infinite alternate; }
+
+.au-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, var(--lp-a), transparent 60%),
+    radial-gradient(1.5px 1.5px at 28% 62%, var(--lp-b), transparent 60%),
+    radial-gradient(1px 1px at 44% 30%, var(--lp-c), transparent 60%),
+    radial-gradient(1.5px 1.5px at 66% 12%, var(--lp-b), transparent 60%),
+    radial-gradient(1px 1px at 78% 48%, var(--lp-a), transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 80%, var(--lp-c), transparent 60%),
+    radial-gradient(1px 1px at 56% 86%, var(--lp-a), transparent 60%),
+    radial-gradient(1px 1px at 8% 84%, var(--lp-b), transparent 60%);
+  animation: auTwinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes auTwinkle {
+  to { opacity: 0.15; }
+}
+
+/* Synth-style grid floor that keeps moving toward you */
+.au-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -10%;
+  height: 60%;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--lp-a) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--lp-a) 35%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(500px) rotateX(68deg);
+  transform-origin: 50% 0%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 70%, transparent 100%);
+  opacity: 0.5;
+  animation: auFloor 3s linear infinite;
+}
+
+@keyframes auFloor {
+  to { background-position: 0 64px, 0 0; }
+}
+
+/* Top bar */
+.au-top {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+}
+
+.au-top .brand {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.au-top .mark {
+  background: var(--lp-grad);
+  color: #fff;
+}
+
+[data-theme="dark"] .au-top .mark {
+  color: #05060d;
+}
+
+.au-top-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.au-back {
+  border: 1px solid var(--lp-line);
+  background: var(--lp-glass);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.au-back:hover {
+  border-color: var(--lp-a);
+  transform: translateX(-2px);
+}
+
+/* Left: copy + 3D scene */
+.au-visual {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 32px 56px;
+}
+
+.au-copy h2 {
+  font: 800 clamp(34px, 3.8vw, 54px) / 1.04 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 18px 0 20px;
+}
+
+.au-perks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.au-perks li {
+  position: relative;
+  padding-left: 32px;
+  font-size: 15.5px;
+  color: var(--text);
+}
+
+.au-perks li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--lp-grad);
+  color: #fff;
+}
+
+[data-theme="dark"] .au-perks li::before {
+  color: #05060d;
+}
+
+.au-scene {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+}
+
+.au-scene .scene3d {
+  height: 100%;
+}
+
+.au-scene .world-float {
+  scale: 0.78;
+}
+
+.au-orbit {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--lp-a) 40%, transparent);
+  transform: translate(-50%, -50%) rotateX(70deg);
+  pointer-events: none;
+}
+
+.au-orbit-1 { width: 560px; height: 560px; animation: auSpin 40s linear infinite; }
+.au-orbit-2 { width: 420px; height: 420px; border-style: solid; border-color: color-mix(in srgb, var(--lp-b) 25%, transparent); animation: auSpin 28s linear infinite reverse; }
+
+@keyframes auSpin {
+  to { transform: translate(-50%, -50%) rotateX(70deg) rotate(360deg); }
+}
+
+.au-chip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: var(--lp-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--lp-line);
+  box-shadow: var(--lp-shadow);
+  animation: lpFloat 7s ease-in-out infinite;
+}
+
+.au-chip b {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.au-chip small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.au-c1 { left: 4%; top: 14%; }
+.au-c2 { right: 2%; top: 30%; animation-delay: -2s; }
+.au-c3 { left: 10%; bottom: 14%; padding: 10px 14px; animation-delay: -4s; }
+.au-c3 b { font: 800 20px var(--font-display); }
+.au-c4 { right: 8%; bottom: 8%; padding: 8px; gap: 6px; animation-delay: -5.5s; }
+
+.au-c4 span {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: var(--lp-a);
+  background: color-mix(in srgb, var(--lp-a) 10%, var(--surface));
+}
+
+.au-ok {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 800;
+}
+
+/* Right: glass form card */
+.au-main {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 16px 40px 40px;
+}
+
+.au-card {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 34px;
+  border-radius: 28px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--lp-card), var(--lp-card)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--lp-a) 60%, transparent), var(--lp-line) 40%, var(--lp-line) 60%, color-mix(in srgb, var(--lp-b) 60%, transparent)) border-box;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--lp-shadow);
+  animation: lpUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.au-card h1 {
+  font: 800 34px/1.1 var(--font-display);
+  letter-spacing: -0.035em;
+  margin: 0 0 8px;
+}
+
+.au-card .auth-tabs {
+  background: var(--inset);
+  border-color: var(--lp-line);
+}
+
+.au-card .tab-ind {
+  background: var(--lp-ink);
+  box-shadow: none;
+}
+
+.au-card .auth-tabs button[aria-selected="true"] {
+  color: var(--lp-ink-fg);
+}
+
+.au-card .field input {
+  background: var(--surface);
+  border-color: var(--lp-line);
+}
+
+.au-card .field input:focus {
+  border-color: var(--lp-a);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lp-a) 18%, transparent);
+}
+
+.au-card .role-opt span {
+  border-color: var(--lp-line);
+}
+
+.au-card .role-opt input:checked + span {
+  border-color: var(--lp-a);
+  background: color-mix(in srgb, var(--lp-a) 10%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lp-a) 15%, transparent);
+}
+
+.au-card .auth-form .lp-btn {
+  margin-top: 6px;
+}
+
+.au-card .demo-btns .lp-btn {
+  padding: 11px 14px;
+  font-size: 14px;
+}
+
+.au-card .link {
+  color: var(--lp-a);
+}
+
+/* Landing nav: avatar when signed in */
+.lp-nav-av {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+/* ---------- Auth responsive ---------- */
+@media (max-width: 1000px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .au-visual {
+    display: none;
+  }
+
+  .au-main {
+    padding: 8px 20px 40px;
+  }
+}
+
+@media (max-width: 700px) {
+  .au-top {
+    padding: 14px 16px;
+  }
+
+  .au-back {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .au-main {
+    padding: 4px 14px 28px;
+    place-items: start center;
+  }
+
+  .au-card {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .au-card h1 {
+    font-size: 28px;
+  }
+
+  .lp-nav-av {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .au-top .brand {
+    font-size: 17px;
+  }
+
+  .au-top .mark {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* Landing nav buttons never wrap; hide the extra Log out on small phones */
+.l-actions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  #lpLogout {
     display: none;
   }
 }
