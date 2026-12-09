@@ -7102,3 +7102,199 @@ body.has-tray main {
     justify-content: space-between;
   }
 }
+
+/* =========================================================
+   20. SMART SEARCH — natural-language search box,
+   example prompts, "Understood" summary
+   ========================================================= */
+.nl-search {
+  margin-top: 22px;
+}
+
+.nl-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border: 1.5px solid var(--accent-border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+[data-theme="dark"] .nl-box {
+  background: var(--inset);
+}
+
+.nl-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-card);
+}
+
+.nl-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+}
+
+.nl-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 12px 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.nl-box input::placeholder {
+  color: var(--faint);
+}
+
+.nl-box input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.nl-box .primary {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.nl-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nl-try > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nl-try button {
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.nl-try button:hover {
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.nl-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  border-radius: var(--r-sm);
+  background: var(--ok-soft);
+  font-size: 13.5px;
+  color: var(--text);
+  animation: pop 0.18s ease-out;
+}
+
+.nl-result[hidden] {
+  display: none;
+}
+
+.nl-result.none {
+  display: block;
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-soft);
+}
+
+.nl-ok {
+  font-weight: 700;
+  color: var(--ok);
+  margin-right: 2px;
+}
+
+.nl-miss {
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.nl-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.nl-warn {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--warn);
+}
+
+.or-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 -6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.or-line::before,
+.or-line::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+@media (max-width: 700px) {
+  .nl-box {
+    flex-wrap: wrap;
+    padding: 6px 6px 6px 12px;
+  }
+
+  .nl-box input {
+    flex-basis: calc(100% - 50px);
+    font-size: 14px;
+  }
+
+  .nl-box .primary {
+    width: 100%;
+  }
+
+  .nl-try button {
+    white-space: normal;
+    text-align: left;
+  }
+}
