@@ -5855,3 +5855,312 @@ html[data-role="owner"] .nav[data-view="bookings"] {
     width: 100% !important;
   }
 }
+
+/* =========================================================
+   16. LISTING MANAGEMENT — add/edit form, photos, gallery,
+   owner table actions
+   ========================================================= */
+.modal-lg {
+  width: min(640px, 100%);
+}
+
+/* Facility checkboxes as chips */
+.lf-fac {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lf-fac legend {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.modal form .lf-fac label {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.lf-fac input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lf-fac span {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.lf-fac input:checked + span {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.lf-fac input:checked + span::before {
+  content: '✓ ';
+}
+
+.lf-fac input:focus-visible + span {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Photo picker */
+.lf-lab {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.lf-ph,
+.modal form .lf-add {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-sm);
+}
+
+.lf-ph {
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.lf-ph em {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--ink);
+}
+
+.lf-rm {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  background: #0f1b2dcc;
+  color: #fff;
+  transition: background 0.15s;
+}
+
+.lf-rm:hover {
+  background: var(--err);
+}
+
+.modal form .lf-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--inset);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.lf-add span {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.modal form .lf-add:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Real photos on cards replace the drawn building */
+.visual.has-photo {
+  background-size: cover;
+  background-position: center;
+}
+
+.visual.has-photo::before,
+.visual.has-photo::after {
+  display: none;
+}
+
+/* Photo gallery in the space details */
+.gal {
+  margin-bottom: 18px;
+}
+
+.gal-main {
+  height: 230px;
+  border-radius: var(--r-sm);
+  background-size: cover;
+  background-position: center;
+  background-color: var(--inset);
+}
+
+.gal-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gal-t {
+  width: 72px;
+  height: 52px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.65;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.gal-t:hover,
+.gal-t.on {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+/* Owner table: thumbnail + actions */
+.ot-space {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ot-space b {
+  display: block;
+}
+
+.ot-space small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ot-th {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--v-bg);
+}
+
+.ot-th::before {
+  content: '';
+  position: absolute;
+  left: 25%;
+  bottom: 0;
+  width: 50%;
+  height: 55%;
+  border-radius: 3px 3px 0 0;
+  background: var(--v-body);
+}
+
+.ot-th.has-photo {
+  background-size: cover;
+  background-position: center;
+}
+
+.ot-th.has-photo::before {
+  display: none;
+}
+
+/* Tint variables for table thumbnails (same as card visuals) */
+.ot-th    { --v-bg: #e6ecff; --v-body: #8aa0f5; }
+.ot-th.v2 { --v-bg: #fdeede; --v-body: #eeb27d; }
+.ot-th.v3 { --v-bg: #e3f4ef; --v-body: #6fc3ac; }
+.ot-th.v4 { --v-bg: #e4eefb; --v-body: #7fa8e6; }
+.ot-th.v5 { --v-bg: #fbe8ee; --v-body: #ec9db4; }
+.ot-th.v6 { --v-bg: #efeafb; --v-body: #a99be0; }
+[data-theme="dark"] .ot-th    { --v-bg: #16204a; --v-body: #4c66e0; }
+[data-theme="dark"] .ot-th.v2 { --v-bg: #33220f; --v-body: #d0844a; }
+[data-theme="dark"] .ot-th.v3 { --v-bg: #0f2f28; --v-body: #3a9e83; }
+[data-theme="dark"] .ot-th.v4 { --v-bg: #12273f; --v-body: #4a7fcb; }
+[data-theme="dark"] .ot-th.v5 { --v-bg: #361725; --v-body: #c76384; }
+[data-theme="dark"] .ot-th.v6 { --v-bg: #211a42; --v-body: #8270cf; }
+
+.ot-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-del {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.icon-del svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-del:hover {
+  color: var(--err);
+  border-color: var(--err-line);
+  background: var(--err-soft);
+}
+
+.owner-table td {
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .lf-grid {
+    gap: 8px;
+  }
+
+  .gal-main {
+    height: 190px;
+  }
+}
+
+.owner-table th,
+.owner-table td:nth-child(3),
+.owner-table td:nth-child(4) {
+  white-space: nowrap;
+}
