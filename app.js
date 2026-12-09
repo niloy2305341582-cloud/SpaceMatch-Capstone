@@ -114,11 +114,29 @@ const CITY=[
 {x:225,y:245,w:85,d:65,h:80,c:'blue'}];
 document.querySelectorAll('.city').forEach(el=>{const tags=el.dataset.tags==='1';el.innerHTML=CITY.map((b,i)=>`<div class="box c-${b.c}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--h:${b.h}px;--i:${i}"><i class="f-top"></i><i class="f-front"></i><i class="f-back"></i><i class="f-left"></i><i class="f-right"></i>${tags&&b.tag?`<div class="tag3d${b.accent?' accent':''}"><span>${b.tag}</span></div>`:''}</div>`).join('')});
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!reduceMotion){const world=$('landingWorld'),hero=$('landingHero');hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;world.style.setProperty('--rx',(58-y*12).toFixed(2)+'deg');world.style.setProperty('--rz',(-45+x*18).toFixed(2)+'deg')});hero.addEventListener('pointerleave',()=>{world.style.setProperty('--rx','58deg');world.style.setProperty('--rz','-45deg')});
-document.querySelectorAll('.f-card').forEach(c=>{c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--tx',((x-.5)*8).toFixed(2)+'deg');c.style.setProperty('--ty',((.5-y)*8).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')});c.addEventListener('pointerleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg')})})}
+const hero=$('landingHero');
+if(!reduceMotion){const world=$('landingWorld');hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;world.style.setProperty('--rx',(58-(y-.5)*12).toFixed(2)+'deg');world.style.setProperty('--rz',(-45+(x-.5)*18).toFixed(2)+'deg');hero.style.setProperty('--sx',(x*100).toFixed(1)+'%');hero.style.setProperty('--sy',(y*100).toFixed(1)+'%')});hero.addEventListener('pointerleave',()=>{world.style.setProperty('--rx','58deg');world.style.setProperty('--rz','-45deg')});
+// Bento cards tilt toward the pointer
+document.querySelectorAll('.bento-card').forEach(c=>{c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--tx',((x-.5)*6).toFixed(2)+'deg');c.style.setProperty('--ty',((.5-y)*6).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')});c.addEventListener('pointerleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg')})})}
+
+/* ---------- 7. Landing: AI search typing (example query from the proposal) ---------- */
+const QUERIES=[
+{q:'A small food stall in Uttara within ৳15,000 with electricity',chips:['📍 Uttara','🏪 Food Stall','৳ ≤ 15,000','⚡ Electricity']},
+{q:'Retail shop in Mirpur under ৳12,000, around 100 sq ft',chips:['📍 Mirpur','🛍 Retail Shop','৳ ≤ 12,000','▦ ~100 sq ft']},
+{q:'Salon space in Mohammadpur with water and a washroom',chips:['📍 Mohammadpur','💇 Salon','◉ Water','♧ Washroom']}];
+if(!reduceMotion){const typed=$('typed'),chips=$('typedChips');let qi=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async function loop(){while(true){const {q,chips:c}=QUERIES[qi];chips.innerHTML='';typed.textContent='';for(const ch of q){while(root.getAttribute('data-screen')!=='landing'||document.hidden)await sleep(500);typed.textContent+=ch;await sleep(38+Math.random()*40)}await sleep(350);for(const t of c){const s=document.createElement('span');s.textContent=t;chips.appendChild(s);await sleep(260)}await sleep(3200);qi=(qi+1)%QUERIES.length}})()}
+
+/* ---------- 8. Landing: live demo matcher (same score() as the app) ---------- */
+function runDemo(){const f=$('demoForm'),r={location:f.location.value,business:f.business.value,budget:+f.budget.value,size:+f.size.value,fac:[...f.querySelectorAll('input[name=fac]:checked')].map(x=>x.value)};$('demoBudgetOut').textContent=money(r.budget);$('demoSizeOut').textContent=r.size+' sq ft';const list=spaces.filter(s=>s.available!==false).map(s=>({...s,match:score(s,r),issues:issues(s,r)})).sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);const fit=list.filter(s=>!s.issues.length).length;$('demoSummary').textContent=`${fit} of ${list.length} spaces fit · ranked by compatibility`;$('demoList').innerHTML=list.slice(0,3).map((s,i)=>`<li class="lp-res${i===0&&!s.issues.length?' top':''}"><span class="lp-rank">${i+1}</span><span class="lp-ring" style="--p:${s.match}"><b>${s.match}%</b></span><div class="lp-res-name"><b>${safe(s.name)}</b><small>${safe(s.location)} · ${safe(s.business)} · ${s.size} sq ft</small>${flagsHtml(s.issues)}</div><strong>${money(s.rent)}</strong></li>`).join('')}
+$('demoForm').addEventListener('input',runDemo);$('demoForm').addEventListener('change',runDemo);
+
+/* ---------- 9. Landing: reveal sections on scroll ---------- */
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
 
 /* ---------- Start ---------- */
 applyUser();
 render();
+runDemo();
 if(current)view(current.role==='owner'?'owner':'explore');
 route();
