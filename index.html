@@ -469,7 +469,7 @@
   <p class="side-label">WORKSPACE</p>
   <button class="nav active" data-view="explore">⌕ &nbsp; Explore spaces</button>
   <button class="nav" data-view="bookings">▣ &nbsp; My bookings <b id="bookingCount">0</b></button>
-  <button class="nav" data-view="owner">⌂ &nbsp; Owner dashboard</button>
+  <button class="nav" data-view="owner">⌂ &nbsp; Owner dashboard <b id="ownerNavCount" class="alert" hidden>0</b></button>
   <div class="side-bottom"><div class="tip"><b>✦ Smart matching</b><p>Tell us what you need. SpaceMatch ranks spaces by fit.</p></div><div class="user"><span id="sideAvatar">DU</span><div><b id="sideName">Demo User</b><small id="sideRole">Renter account</small></div><button class="icon-btn" id="sideLogout" type="button" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 </aside>
 <main>
@@ -486,6 +486,7 @@
       <div class="acct-menu" id="acctMenu" role="menu" hidden>
         <div class="acct-head"><b id="menuName">Demo User</b><small id="menuEmail"></small><span class="role-pill" id="menuRole">Renter account</span></div>
         <button type="button" role="menuitem" data-route="#/">⌂ &nbsp;Home page</button>
+        <button type="button" role="menuitem" id="resetDemo">↺ &nbsp;Reset demo data</button>
         <button type="button" role="menuitem" class="danger" id="logoutBtn">⎋ &nbsp;Log out</button>
       </div>
     </div>
@@ -508,11 +509,31 @@
   <div class="results-head"><div><small>CURATED FOR YOUR NEEDS</small><h2>Recommended spaces</h2><p id="resultSummary">Spaces ranked by how well they match your requirements.</p></div><label>Sort by <select id="sort"><option value="match">Best match</option><option value="rent">Lowest rent</option><option value="size">Size</option></select></label></div>
   <div class="results"><div class="cards" id="cards"></div><aside class="explain"><div class="ex-icon">✦</div><h3>How matching works</h3><p>SpaceMatch compares your needs with each available listing and gives a compatibility score.</p><div class="weight">Location fit <b>25%</b><i><u style="width:25%"></u></i></div><div class="weight">Budget fit <b>25%</b><i><u style="width:25%"></u></i></div><div class="weight">Business fit <b>20%</b><i><u style="width:20%"></u></i></div><div class="weight">Size fit <b>15%</b><i><u style="width:15%"></u></i></div><div class="weight">Facilities <b>15%</b><i><u style="width:15%"></u></i></div><small>Unavailable spaces are excluded before ranking.</small></aside></div>
 </section>
-<section class="view" id="bookings"><div class="page-head"><div><small>RENTER WORKSPACE</small><h1>My booking requests</h1><p>Track the spaces you have requested.</p></div><button class="outline" data-go="explore">Explore spaces</button></div><div id="bookingList"></div></section>
-<section class="view" id="owner"><div class="page-head"><div><small>SPACE OWNER WORKSPACE</small><h1>Owner dashboard</h1><p>Manage your listings and reach the right renters.</p></div><button class="primary" id="addOpen">＋ Add a space</button></div><div class="owner-stats"><div><strong id="mineCount">0</strong><small>Your listings</small></div><div><strong id="requestCount">0</strong><small>Booking requests</small></div><div><strong>Active</strong><small>Listing status</small></div></div><div class="panel"><h2>Your space listings</h2><div id="ownerList"></div></div></section>
+<section class="view" id="bookings">
+  <div class="page-head"><div><small>RENTER WORKSPACE</small><h1>My booking requests</h1><p>Track every request and see the owner's reply here.</p></div><button class="outline" data-go="explore">Explore spaces</button></div>
+  <div class="bk-summary" id="bkSummary"></div>
+  <div id="bookingList"></div>
+</section>
+<section class="view" id="owner">
+  <div class="page-head"><div><small>SPACE OWNER WORKSPACE</small><h1>Owner dashboard</h1><p>Review booking requests and manage your listings.</p></div><button class="primary" id="addOpen">＋ Add a space</button></div>
+  <div class="owner-stats"><div><strong id="mineCount">0</strong><small>Your listings</small></div><div><strong id="pendingCount">0</strong><small>Requests to review</small></div><div><strong id="bookedCount">0</strong><small>Booked spaces</small></div></div>
+  <div class="panel rq-panel">
+    <div class="rq-head"><h2>Booking requests</h2>
+      <div class="seg" id="reqFilter" role="tablist" aria-label="Filter requests">
+        <button type="button" role="tab" data-f="Pending" aria-selected="true">Pending <b id="fPending">0</b></button>
+        <button type="button" role="tab" data-f="Accepted" aria-selected="false">Accepted <b id="fAccepted">0</b></button>
+        <button type="button" role="tab" data-f="Declined" aria-selected="false">Declined <b id="fDeclined">0</b></button>
+        <button type="button" role="tab" data-f="all" aria-selected="false">All <b id="fAll">0</b></button>
+      </div>
+    </div>
+    <div id="reqList"></div>
+  </div>
+  <div class="panel"><h2>Your space listings</h2><div id="ownerList"></div></div>
+</section>
 <footer>© 2026 SpaceMatch <span>Prototype · Sample data · Not a live rental service</span></footer>
 </main></div>
 
+<div class="backdrop" id="confirmModal"><div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle"><button class="x" data-close="confirmModal" aria-label="Close">×</button><small id="cfKicker">CONFIRM</small><h2 id="cfTitle">Are you sure?</h2><p id="cfText"></p><label class="cf-note" id="cfNoteWrap" hidden><span>Message to the renter <em class="opt">optional</em></span><textarea id="cfNote" rows="2" maxlength="200"></textarea></label><div class="req-actions"><button class="outline" type="button" data-close="confirmModal">Cancel</button><button class="primary" type="button" id="cfOk">Confirm</button></div></div></div>
 <div class="backdrop" id="detailModal"><div class="modal"><button class="x" data-close="detailModal">×</button><div id="detail"></div></div></div>
 <div class="backdrop" id="addModal"><div class="modal"><button class="x" data-close="addModal">×</button><small>OWNER TOOLS</small><h2>Add a new space</h2><p>Enter the basic information for your commercial space.</p><form id="addForm">
 <label>Space name<input name="name" required placeholder="e.g. Uttara Corner Shop"></label>
