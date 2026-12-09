@@ -22,7 +22,7 @@ No npm install or server is required for this first demo.
 - Accepting a request marks the space as Booked, hides it from search and declines other pending requests for it. Owners can make a booked space available again.
 - Renters can cancel a pending request. New replies show a badge on My bookings.
 - "Reset demo data" in the account menu restores the sample requests.
-- Add a demo listing from Owner dashboard.
+- Listing management: owners can edit or delete a listing, pause/resume it, pick facilities with checkboxes and upload up to 3 photos (resized in the browser). Photos show on cards and in a gallery on the details view.
 - Demo changes are saved in localStorage in the current browser.
 
 ## Important limitations
