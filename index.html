@@ -535,11 +535,19 @@
 
 <div class="backdrop" id="confirmModal"><div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle"><button class="x" data-close="confirmModal" aria-label="Close">×</button><small id="cfKicker">CONFIRM</small><h2 id="cfTitle">Are you sure?</h2><p id="cfText"></p><label class="cf-note" id="cfNoteWrap" hidden><span>Message to the renter <em class="opt">optional</em></span><textarea id="cfNote" rows="2" maxlength="200"></textarea></label><div class="req-actions"><button class="outline" type="button" data-close="confirmModal">Cancel</button><button class="primary" type="button" id="cfOk">Confirm</button></div></div></div>
 <div class="backdrop" id="detailModal"><div class="modal"><button class="x" data-close="detailModal">×</button><div id="detail"></div></div></div>
-<div class="backdrop" id="addModal"><div class="modal"><button class="x" data-close="addModal">×</button><small>OWNER TOOLS</small><h2>Add a new space</h2><p>Enter the basic information for your commercial space.</p><form id="addForm">
-<label>Space name<input name="name" required placeholder="e.g. Uttara Corner Shop"></label>
-<div class="two"><label>Location<select name="location" required><option value="">Select area</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label><label>Business suitability<select name="business"><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label></div>
-<div class="two"><label>Monthly rent (৳)<input name="rent" type="number" min="1" required></label><label>Size (sq ft)<input name="size" type="number" min="1" required></label></div>
-<label>Facilities (comma separated)<input name="facilities" placeholder="Electricity, Water, Washroom"></label><label>Description<textarea name="description" rows="3"></textarea></label><button class="primary wide">Publish demo listing →</button></form></div></div>
+<div class="backdrop" id="addModal"><div class="modal modal-lg"><button class="x" data-close="addModal" aria-label="Close">×</button><small>OWNER TOOLS</small><h2 id="lfTitle">Add a new space</h2><p id="lfSub">Fill in the details renters care about most. You can edit them any time.</p>
+<form id="addForm" novalidate>
+<label>Space name<input name="name" maxlength="60" placeholder="e.g. Uttara Corner Shop" required></label>
+<div class="two"><label>Location<select name="location" required><option value="">Select area</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label><label>Best suited for<select name="business"><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label></div>
+<div class="two"><label>Monthly rent (৳)<input name="rent" type="number" min="500" step="100" inputmode="numeric" placeholder="e.g. 12000" required></label><label>Size (sq ft)<input name="size" type="number" min="10" inputmode="numeric" placeholder="e.g. 120" required></label></div>
+<fieldset class="lf-fac"><legend>Facilities</legend>
+<label><input type="checkbox" name="fac" value="Electricity"><span>⚡ Electricity</span></label><label><input type="checkbox" name="fac" value="Water"><span>◉ Water</span></label><label><input type="checkbox" name="fac" value="Parking"><span>▤ Parking</span></label><label><input type="checkbox" name="fac" value="Washroom"><span>♧ Washroom</span></label>
+</fieldset>
+<label>Description<textarea name="description" rows="3" maxlength="400" placeholder="What makes this space a good fit? Foot traffic, nearby shops, opening hours…"></textarea></label>
+<div class="lf-photos"><span class="lf-lab">Photos <em class="opt">up to 3 · the first one is the cover</em></span><div class="lf-grid" id="lfGrid"></div><input type="file" id="lfFile" accept="image/*" multiple hidden></div>
+<p class="req-err" id="lfErr" role="alert" hidden></p>
+<div class="req-actions"><button class="outline" type="button" data-close="addModal">Cancel</button><button class="primary" type="submit" id="lfSubmit">Publish listing</button></div>
+</form></div></div>
 
 <div id="toast" role="status" aria-live="polite"></div><script src="app.js"></script>
 </body></html>
