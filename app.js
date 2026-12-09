@@ -62,7 +62,7 @@ function initials(n){return String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2
 function firstName(){return current?current.name.split(' ')[0]:''}
 try{const sid=localStorage.getItem('sm_session');current=users.find(u=>u.id===sid)||null}catch(e){}
 function setSession(u){current=u;try{u?localStorage.setItem('sm_session',u.id):localStorage.removeItem('sm_session')}catch(e){}applyUser()}
-function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',roleTxt=owner?'Space owner account':'Renter account';$('sideAvatar').textContent=ini;$('hdrAvatar').textContent=ini;$('sideName').textContent=current.name;$('sideRole').textContent=owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt}
+function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',roleTxt=owner?'Space owner account':'Renter account';$('sideAvatar').textContent=ini;$('hdrAvatar').textContent=ini;$('lpAvatar').textContent=ini;$('lpAvatar').title='Signed in as '+current.name;$('sideName').textContent=current.name;$('sideRole').textContent=owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt}
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authError(msg,field){const el=$('authError');document.querySelectorAll('.auth-form [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(!msg){el.hidden=true;return}el.textContent=msg;el.hidden=false;if(field){field.setAttribute('aria-invalid','true');field.focus()}}
 function afterLogin(isNew){$('loginForm').reset();$('signupForm').reset();authError('');go('#/app');view(current.role==='owner'?'owner':'explore');render();toast(isNew?`Welcome to SpaceMatch, ${firstName()}!`:`Welcome back, ${firstName()}!`)}
@@ -71,7 +71,7 @@ $('signupForm').onsubmit=e=>{e.preventDefault();const f=e.target,name=f.name.val
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{const role=b.dataset.demo,email=`demo.${role}@spacematch.app`;let u=users.find(x=>x.email===email);if(!u){u={id:'demo-'+role,name:role==='owner'?'Demo Owner':'Demo Renter',email,pw:hashPw('demo123'),role,created:new Date().toISOString()};users.push(u);saveUsers()}setSession(u);afterLogin(false)});
 document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-label',show?'Hide password':'Show password');b.classList.toggle('on',show)});
 function logout(){closeMenu();setSession(null);go('#/');toast('You have been logged out.')}
-$('logoutBtn').onclick=logout;$('sideLogout').onclick=logout;
+$('logoutBtn').onclick=logout;$('sideLogout').onclick=logout;$('lpLogout').onclick=logout;
 // Account menu in the header
 function closeMenu(){$('acctMenu').hidden=true;$('acctBtn').setAttribute('aria-expanded','false')}
 $('acctBtn').onclick=e=>{e.stopPropagation();const open=$('acctMenu').hidden;$('acctMenu').hidden=!open;$('acctBtn').setAttribute('aria-expanded',String(open))};
