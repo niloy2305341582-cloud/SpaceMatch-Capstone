@@ -18,7 +18,10 @@ No npm install or server is required for this first demo.
 - Filter by location, business type, maximum rent, size and facilities.
 - Rank available listings with a transparent weighted compatibility score.
 - Open a listing's details.
-- Send a demo booking request and view it under My bookings.
+- Booking flow: renters send a request (start date, duration, message), owners Accept or Decline it from the Owner dashboard, and the renter sees the reply in My bookings.
+- Accepting a request marks the space as Booked, hides it from search and declines other pending requests for it. Owners can make a booked space available again.
+- Renters can cancel a pending request. New replies show a badge on My bookings.
+- "Reset demo data" in the account menu restores the sample requests.
 - Add a demo listing from Owner dashboard.
 - Demo changes are saved in localStorage in the current browser.
 
