@@ -578,6 +578,7 @@
 </main></div>
 
 <div class="backdrop" id="confirmModal"><div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle"><button class="x" data-close="confirmModal" aria-label="Close">×</button><small id="cfKicker">CONFIRM</small><h2 id="cfTitle">Are you sure?</h2><p id="cfText"></p><label class="cf-note" id="cfNoteWrap" hidden><span>Message to the renter <em class="opt">optional</em></span><textarea id="cfNote" rows="2" maxlength="200"></textarea></label><div class="req-actions"><button class="outline" type="button" data-close="confirmModal">Cancel</button><button class="primary" type="button" id="cfOk">Confirm</button></div></div></div>
+<div class="backdrop" id="cmpModal"><div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="cmpTitle"><button class="x" data-close="cmpModal" aria-label="Close">×</button><small>COMPARE SPACES</small><h2 id="cmpTitle">Side-by-side comparison</h2><p>The best value in each row is highlighted.</p><ul class="cmp-summary" id="cmpSummary"></ul><div class="cmp-scroll" id="cmpTable"></div></div></div>
 <div class="backdrop" id="detailModal"><div class="modal"><button class="x" data-close="detailModal">×</button><div id="detail"></div></div></div>
 <div class="backdrop" id="addModal"><div class="modal modal-lg"><button class="x" data-close="addModal" aria-label="Close">×</button><small>OWNER TOOLS</small><h2 id="lfTitle">Add a new space</h2><p id="lfSub">Fill in the details renters care about most. You can edit them any time.</p>
 <form id="addForm" novalidate>
@@ -593,5 +594,6 @@
 <div class="req-actions"><button class="outline" type="button" data-close="addModal">Cancel</button><button class="primary" type="submit" id="lfSubmit">Publish listing</button></div>
 </form></div></div>
 
+<div class="cmp-tray" id="cmpTray" role="region" aria-label="Compare spaces" hidden><div class="cmp-tray-info"><b>Compare spaces</b><small id="cmpCount">0 of 3 selected</small></div><div class="cmp-slots" id="cmpSlots"></div><div class="cmp-tray-act"><button class="link" type="button" id="cmpClear">Clear</button><button class="primary" type="button" id="cmpGo" disabled>Compare →</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div><script src="app.js"></script>
 </body></html>
