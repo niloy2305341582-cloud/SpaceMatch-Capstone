@@ -64,11 +64,61 @@ function renderChips(r){const box=$('activeFilters'),c=chipList(r);box.hidden=!c
   box.innerHTML=`<span class="af-label">${strictOn?'Showing exact matches for':'Ranking by'}</span>${c.map(([k,l])=>`<button type="button" class="af-chip" data-clear-filter="${k}" aria-label="Remove ${safe(l)}">${safe(l)}<i aria-hidden="true">×</i></button>`).join('')}<button type="button" class="link af-clear" data-clear-filter="all">Clear all</button>`}
 function clearFilter(k){if(k==='all'){['location','business','budget','size'].forEach(id=>$(id).value='');document.querySelectorAll('.facilities input').forEach(x=>x.checked=false)}
   else if(k.startsWith('fac:')){const x=document.querySelector(`.facilities input[value="${k.slice(4)}"]`);if(x)x.checked=false}
-  else $(k).value='';render()}
+  else $(k).value='';$('nlResult').hidden=true;render()}
 function setStrict(on){strictOn=on;try{localStorage.setItem('sm_strict',on?'1':'0')}catch(e){}const t=$('strictToggle');t.setAttribute('aria-checked',on);t.classList.toggle('on',on)}
 setStrict(strictOn);
 $('strictToggle').onclick=()=>{setStrict(!strictOn);render();if(!hasReq(requirements()))toast(strictOn?'Exact matching is on. Add requirements above to filter spaces.':'Exact matching is off.')};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-clear-filter]');if(c){clearFilter(c.dataset.clearFilter);return}if(e.target.closest('#erShowAll')){setStrict(false);render()}});
+
+
+/* ---------- 2e. Smart search (natural language) ----------
+   Turns a sentence in English, Banglish or Bangla into filters, e.g.
+   "Mirpur e 12 hajar er moddhe dokan, pani lagbe"
+   → Mirpur · Retail Shop · up to ৳12,000 · Water.
+   Rule-based keyword and number parsing, no external AI service. */
+const NL={
+  location:{Uttara:['uttara','uttora','উত্তরা'],Mirpur:['mirpur','মিরপুর'],Dhanmondi:['dhanmondi','dhanmandi','dhanmondhi','ধানমন্ডি','ধানমণ্ডি'],Banani:['banani','বনানী'],Mohammadpur:['mohammadpur','mohammodpur','muhammadpur','মোহাম্মদপুর','মোহাম্মাদপুর']},
+  // Areas with no listings yet: recognised so we can say so
+  otherAreas:{Gulshan:['gulshan','গুলশান'],Bashundhara:['bashundhara','বসুন্ধরা'],Motijheel:['motijheel','মতিঝিল'],Badda:['badda','বাড্ডা'],Farmgate:['farmgate','ফার্মগেট'],'Old Dhaka':['old dhaka','puran dhaka','পুরান ঢাকা']},
+  business:{'Food Stall':['food','stall','tea','cha ','snack','fuchka','restaurant','cafe','khabar','hotel','খাবার','চা','স্টল','রেস্টুরেন্ট'],
+    'Salon':['salon','saloon','parlour','parlor','barber','beauty','সেলুন','পার্লার'],
+    'Office':['office','workspace','work space','অফিস'],
+    'Kiosk':['kiosk','counter','booth','কিয়স্ক','কাউন্টার'],
+    'Retail Shop':['retail','shop','dokan','dokaan','store','boutique','clothing','grocery','দোকান','শপ']},
+  fac:{Electricity:['electric','current','bidyut','biddut','power','বিদ্যুৎ','বিদ্যুত','কারেন্ট'],Water:['water','pani','পানি'],Parking:['parking','car park','পার্কিং'],Washroom:['washroom','toilet','bathroom','wc','restroom','টয়লেট','ওয়াশরুম','বাথরুম']}};
+const bnDigits=s=>s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const findKey=(map,t)=>Object.keys(map).find(k=>map[k].some(w=>t.includes(w)));
+function parseQuery(raw){let t=' '+bnDigits(raw.toLowerCase()).replace(/(\d),(?=\d)/g,'$1').replace(/[,،।!?]/g,' ').replace(/৳|tk\.?|taka|টাকা/g,' ৳ ').replace(/\s+/g,' ')+' ';
+  const out={location:'',business:'',budget:0,size:0,fac:[],unknownArea:''};
+  // Size first, so its number isn't read as rent
+  const sz=t.match(/(\d+(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft|sft|square\s*f(?:ee|oo)?t|sq\s*feet|ft2|বর্গফুট|স্কয়ার\s*ফিট|স্কয়ার ফুট)/);
+  if(sz){out.size=Math.round(+sz[1]);t=t.replace(sz[0],' ')}
+  // Rent: 15k, 15 hajar, 15 thousand, 1.5 lakh, 15000, ৳15,000
+  const num=String.raw`(\d+(?:\.\d+)?)\s*(k|hajar|hazar|thousand|হাজার|lakh|lac|লাখ)?`;
+  let best=null;for(const m of t.matchAll(new RegExp(num,'g'))){let v=+m[1],u=m[2]||'';if(/lakh|lac|লাখ/.test(u))v*=100000;else if(u)v*=1000;if(v>=1000&&v<=1000000&&(!best||v>best))best=v}
+  if(best)out.budget=Math.round(best);
+  out.location=findKey(NL.location,t)||'';if(!out.location)out.unknownArea=findKey(NL.otherAreas,t)||'';
+  out.business=findKey(NL.business,t)||'';
+  out.fac=Object.keys(NL.fac).filter(k=>NL.fac[k].some(w=>t.includes(w)));
+  return out}
+function runSmartSearch(q){q=q.trim();const box=$('nlResult');if(!q){box.hidden=true;return}
+  const p=parseQuery(q),got=[];
+  ['location','business','budget','size'].forEach(id=>$(id).value='');document.querySelectorAll('.facilities input').forEach(x=>x.checked=p.fac.includes(x.value));
+  if(p.location){$('location').value=p.location;got.push('⌖ '+p.location)}
+  if(p.business){$('business').value=p.business;got.push(p.business)}
+  if(p.budget){$('budget').value=p.budget;got.push('Up to '+money(p.budget))}
+  if(p.size){$('size').value=p.size;got.push(p.size+'+ sq ft')}
+  p.fac.forEach(f=>got.push(f));
+  render();
+  const area=p.unknownArea?`<p class="nl-warn">There are no listings in ${p.unknownArea} yet, so all areas are shown.</p>`:'';
+  box.hidden=false;box.classList.toggle('none',!got.length);
+  box.innerHTML=got.length?`<span class="nl-ok">✓ Understood</span>${got.map(g=>`<span class="nl-tag">${safe(g)}</span>`).join('')}${area}`
+    :`<span class="nl-miss">Couldn't pick out any requirements.</span> Try naming an area, a business type, a budget or facilities, e.g. “salon in Banani under 15k”.${area}`;
+  if(got.length)setTimeout(()=>document.querySelector('.results-head').scrollIntoView({behavior:'smooth',block:'start'}),250)}
+$('nlForm').onsubmit=e=>{e.preventDefault();runSmartSearch($('nlInput').value)};
+document.querySelectorAll('[data-nl]').forEach(b=>b.onclick=()=>{$('nlInput').value=b.dataset.nl;runSmartSearch(b.dataset.nl)});
+// Editing filters by hand clears the "Understood" note
+document.querySelectorAll('#search .filters select,#search .filters input,.facilities input').forEach(x=>x.addEventListener('change',()=>{$('nlResult').hidden=true}));
 
 /* ---------- 2d. Compare spaces ----------
    Pick up to 3 listings from the cards (or the details window).
