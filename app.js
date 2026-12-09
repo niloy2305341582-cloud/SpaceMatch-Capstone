@@ -41,7 +41,7 @@ function score(s,r){let l=r.location?(s.location===r.location?1:.25):1,b=r.budge
 function render(){req=requirements();let active=hasReq(req),list=spaces.filter(isListed).map(s=>({...s,match:score(s,req),issues:issues(s,req)}));let sort=$('sort').value;if(sort==='rent')list.sort((a,b)=>a.rent-b.rent);else if(sort==='size')list.sort((a,b)=>a.size-b.size);else list.sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);
 $('cards').innerHTML=list.map(s=>`<article class="card" data-id="${s.id}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active?`<b>${s.match}% match</b>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · Available now</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}</div>${flagsHtml(s.issues)}<div class="price-row"><div class="price">${money(s.rent)} <small>/ month</small></div><span>View details →</span></div></div></article>`).join('');
 const avail=spaces.filter(isListed).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;renderOwner();renderBookings()}
-function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent=name==='explore'?'Explore spaces':name==='bookings'?'My bookings':'Owner dashboard';if(name==='bookings')markSeen()}
+function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role==='owner')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent={explore:'Explore spaces',bookings:'My bookings',owner:'Owner dashboard',profile:'My profile'}[name];if(name==='bookings')markSeen();if(name==='profile')renderProfile();window.scrollTo(0,0)}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{render();toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
 ['location','business','budget','size'].forEach(id=>$(id).onchange=render);document.querySelectorAll('.facilities input').forEach(x=>x.onchange=render);
@@ -251,6 +251,49 @@ $('acctBtn').onclick=e=>{e.stopPropagation();const open=$('acctMenu').hidden;$('
 document.addEventListener('click',e=>{if(!e.target.closest('.acct'))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.querySelectorAll('.backdrop.show').forEach(x=>x.classList.remove('show'))}});
 
+
+/* ---------- 4b. Profile (FR 3) ----------
+   Edit name, email, phone and business name, and change the password.
+   A new name/email is also updated on the user's bookings and listings,
+   so owners and renters always see the latest details. */
+const phoneOk=p=>/^(?:\+?88)?01[3-9]\d{8}$/.test(p.replace(/[\s-]/g,''));
+const pfF=$('pfDetails'),pwF=$('pfPassword');
+function renderProfile(){if(!current)return;const u=current,owner=u.role==='owner';
+  $('pfAvatar').textContent=initials(u.name);$('pfName').textContent=u.name;$('pfEmail').textContent=u.email;
+  $('pfRole').textContent=owner?'Space owner account':'Renter account';
+  $('pfSince').textContent=u.created?fmtDate(u.created):'—';$('pfPhoneShow').textContent=u.phone||'Not added';$('pfBizShow').textContent=u.business||'Not added';
+  let stats;
+  if(owner){const mine=myListings(),reqs=requestsForMe();stats=[[mine.length,'Listings'],[mine.filter(s=>s.available===false).length,'Booked'],[reqs.length,'Requests']]}
+  else{const mb=bookings.filter(b=>b.userId===u.id);stats=[[mb.length,'Requests'],[mb.filter(b=>b.status==='Pending').length,'Pending'],[mb.filter(b=>b.status==='Accepted').length,'Accepted']]}
+  $('pfStats').innerHTML=stats.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join('');
+  pfF.name.value=u.name;pfF.email.value=u.email;pfF.phone.value=u.phone||'';pfF.business.value=u.business||'';
+  $('pfDetailsSave').disabled=true;$('pfDetailsErr').hidden=true;pfF.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}
+function pfDirty(){const u=current,f=pfF;return f.name.value.trim()!==u.name||f.email.value.trim().toLowerCase()!==u.email||f.phone.value.trim()!==(u.phone||'')||f.business.value.trim()!==(u.business||'')}
+function formErr(box,msg,field,form){box.textContent=msg;box.hidden=false;form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(field){field.setAttribute('aria-invalid','true');field.focus()}}
+pfF.addEventListener('input',()=>{$('pfDetailsSave').disabled=!pfDirty()});
+pfF.addEventListener('reset',e=>{e.preventDefault();renderProfile()});
+pfF.onsubmit=e=>{e.preventDefault();const f=pfF,box=$('pfDetailsErr'),name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),phone=f.phone.value.trim(),business=f.business.value.trim();box.hidden=true;
+  if(name.length<2)return formErr(box,'Enter your full name (at least 2 characters).',f.name,f);
+  if(!emailOk(email))return formErr(box,'Enter a valid email address.',f.email,f);
+  if(users.some(x=>x.id!==current.id&&x.email===email))return formErr(box,'Another account already uses this email.',f.email,f);
+  if(phone&&!phoneOk(phone))return formErr(box,'Enter a valid Bangladeshi mobile number, e.g. 01712345678.',f.phone,f);
+  Object.assign(current,{name,email,phone,business});
+  bookings.forEach(b=>{if(b.userId===current.id){b.renterName=name;b.renterEmail=email}});
+  spaces.forEach(s=>{if(s.ownerId===current.id)s.ownerName=name});
+  saveUsers();save();applyUser();renderProfile();render();toast('Profile updated.')};
+// Password strength: length, mixed case, numbers, symbols
+function pwStrength(p){if(!p)return 0;if(p.length<6)return 1;let s=1;if(p.length>=10)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p)&&/[^A-Za-z0-9]/.test(p))s++;else if(/\d/.test(p)||/[^A-Za-z0-9]/.test(p))s+=.5;return Math.min(4,Math.round(s))}
+pwF.next.addEventListener('input',()=>{const lv=pwStrength(pwF.next.value);$('pwMeter').dataset.level=lv;$('pwLabel').textContent=['Enter a new password','Too weak','Fair','Good','Strong'][lv]});
+pwF.onsubmit=e=>{e.preventDefault();const f=pwF,box=$('pfPwErr');box.hidden=true;
+  if(!f.current.value)return formErr(box,'Enter your current password.',f.current,f);
+  if(hashPw(f.current.value)!==current.pw)return formErr(box,'Your current password is incorrect.',f.current,f);
+  if(f.next.value.length<6)return formErr(box,'Your new password must be at least 6 characters.',f.next,f);
+  if(f.next.value===f.current.value)return formErr(box,'Choose a new password that is different from the current one.',f.next,f);
+  if(f.confirm.value!==f.next.value)return formErr(box,"The two new passwords don't match.",f.confirm,f);
+  current.pw=hashPw(f.next.value);saveUsers();f.reset();f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  f.querySelectorAll('.pw-wrap input').forEach(i=>i.type='password');f.querySelectorAll('.eye').forEach(b=>b.classList.remove('on'));
+  $('pwMeter').dataset.level=0;$('pwLabel').textContent='Enter a new password';toast('Password updated. Use it next time you log in.')};
+
 /* ---------- 5. Screens & routing ----------
    #/        landing (first look)
    #/login   log in      #/signup  sign up
@@ -264,7 +307,7 @@ window.addEventListener('hashchange',route);
 // One click handler for every link-like button
 document.body.addEventListener('click',e=>{
   const x=e.target.closest('[data-close]');if(x)$(x.dataset.close).classList.remove('show');
-  const g=e.target.closest('[data-go]');if(g)view(g.dataset.go);
+  const g=e.target.closest('[data-go]');if(g){closeMenu();view(g.dataset.go)}
   const r=e.target.closest('[data-route]');if(r){if(r.dataset.pick){const radio=document.querySelector(`#signupForm input[value="${r.dataset.pick}"]`);if(radio)radio.checked=true}closeMenu();go(r.dataset.route)}
   const s=e.target.closest('[data-scroll]');if(s){const id=s.dataset.scroll;id==='top'?window.scrollTo({top:0,behavior:'smooth'}):$(id).scrollIntoView({behavior:'smooth'})}
   const f=e.target.closest('[data-feature]');if(f)openFeature(f.dataset.feature);
