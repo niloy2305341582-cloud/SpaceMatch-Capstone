@@ -10,19 +10,19 @@
 </head>
 <body>
 
-<!-- ================= SCREEN 1: LANDING (first look) ================= -->
+<!-- ================= SCREEN 1: LANDING ================= -->
 <div class="screen landing" id="landing">
-  <div class="intro-bg" aria-hidden="true"><span class="blob blob-a"></span><span class="blob blob-b"></span><span class="intro-grid"></span></div>
+  <div class="lp-aurora" aria-hidden="true"><span class="lp-au lp-au1"></span><span class="lp-au lp-au2"></span><span class="lp-au lp-au3"></span><span class="lp-gridbg"></span></div>
 
   <nav class="l-nav" id="lNav" aria-label="Main">
     <div class="l-nav-inner">
       <button class="brand" type="button" data-scroll="top" aria-label="SpaceMatch home"><span class="mark">S</span> space<span>match</span></button>
       <div class="l-links">
-        <button type="button" data-scroll="engine">AI engine</button>
+        <button type="button" data-scroll="how">How it works</button>
         <button type="button" data-scroll="demo">Live demo</button>
         <button type="button" data-scroll="features">Features</button>
-        <button type="button" data-scroll="roadmap">Roadmap</button>
-        <button type="button" data-scroll="team">Team</button>
+        <button type="button" data-scroll="audience">For owners</button>
+        <button type="button" data-scroll="faq">FAQ</button>
       </div>
       <div class="l-actions">
         <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
@@ -31,131 +31,148 @@
           <span class="tt-icon tt-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
         </button>
         <button class="ghost guest-only" type="button" data-route="#/login">Log in</button>
-        <button class="primary guest-only" type="button" data-route="#/signup">Sign up</button>
-        <button class="primary user-only" type="button" data-route="#/app">Dashboard →</button>
+        <button class="lp-btn lp-btn-ink lp-btn-sm guest-only" type="button" data-route="#/signup">Get started</button>
+        <button class="lp-btn lp-btn-ink lp-btn-sm user-only" type="button" data-route="#/app">Dashboard →</button>
       </div>
     </div>
   </nav>
 
   <main class="lp">
-    <!-- 1. HERO -->
+    <!-- HERO -->
     <section class="lp-hero" id="landingHero">
       <span class="lp-spot" aria-hidden="true"></span>
       <div class="lp-hero-copy">
-        <button class="lp-pill" type="button" data-scroll="engine"><span>✦ AI</span> Smart matching for shops, stalls &amp; kiosks <i>→</i></button>
-        <h1>The right space,<br><span class="grad-anim">the right match.</span></h1>
-        <p class="lp-lead">An AI-powered marketplace for shops, food stalls, kiosks and pop-up spaces in Dhaka. Tell it what you need, and every listing is ranked by how well it fits you.</p>
+        <button class="lp-pill" type="button" data-scroll="transparent"><span>New</span> Transparent match scores on every listing <i>→</i></button>
+        <h1 class="lp-title"><span class="lp-w">The</span> <span class="lp-w">right</span> <span class="lp-w">space,</span><br><span class="lp-w lp-grad">the</span> <span class="lp-w lp-grad">right</span> <span class="lp-w lp-grad">match.</span></h1>
+        <p class="lp-lead">SpaceMatch ranks shops, food stalls, kiosks and pop-up spaces across Dhaka by how well they fit your location, budget and business. No brokers. No endless scrolling.</p>
 
-        <div class="lp-search" role="img" aria-label="Example search: a small food stall in Uttara within 15,000 taka with electricity">
+        <div class="lp-search" role="img" aria-label="Example search for a food stall in Uttara">
           <span class="lp-search-ico" aria-hidden="true">✦</span>
-          <span class="lp-typed" id="typed" aria-hidden="true">A small food stall in Uttara within ৳15,000 with electricity</span><span class="caret" aria-hidden="true"></span>
+          <span class="lp-typed" id="typed" aria-hidden="true">A food stall in Uttara, around 140 sq ft, under ৳15,000 with electricity</span><span class="lp-caret" aria-hidden="true"></span>
           <button class="lp-search-go" type="button" data-scroll="demo">Match</button>
         </div>
-        <div class="lp-chips" id="typedChips" aria-hidden="true"><span>📍 Uttara</span><span>🏪 Food Stall</span><span>৳ ≤ 15,000</span><span>⚡ Electricity</span></div>
+        <div class="lp-chips" id="typedChips" aria-hidden="true"></div>
 
         <div class="lp-cta">
-          <button class="primary lp-btn guest-only" type="button" data-route="#/signup">Get started free →</button>
-          <button class="primary lp-btn user-only" type="button" data-route="#/app">Go to dashboard →</button>
-          <button class="outline lp-btn" type="button" data-scroll="demo">▶ Try the live demo</button>
-        </div>
-        <div class="lp-trust">
-          <span><strong id="iSpaces">6</strong> sample spaces</span><i></i><span><strong>5</strong> Dhaka areas</span><i></i><span><strong>5</strong> match factors</span>
+          <button class="lp-btn lp-btn-ink guest-only" type="button" data-route="#/signup">Get started free</button>
+          <button class="lp-btn lp-btn-ink user-only" type="button" data-route="#/app">Open dashboard</button>
+          <button class="lp-btn lp-btn-glass" type="button" data-scroll="demo"><span class="lp-play">▶</span> See it in action</button>
         </div>
       </div>
 
-      <div class="lp-hero-visual">
-        <div class="scene3d" aria-hidden="true">
-          <div class="world-float">
-            <div class="world" id="landingWorld">
-              <span class="ring ring-a"></span><span class="ring ring-b"></span>
-              <div class="box platform" style="--x:-20px;--y:-20px;--w:380px;--d:380px;--h:16px"><i class="f-top"></i><i class="f-front"></i><i class="f-back"></i><i class="f-left"></i><i class="f-right"></i></div>
-              <div class="city"></div>
+      <!-- Product mockup, tilts flat as you scroll -->
+      <div class="lp-stage" id="lpStage" aria-hidden="true">
+        <div class="lp-frame" id="lpFrame">
+          <div class="lp-frame-bar"><i></i><i></i><i></i><span class="lp-url">🔒 spacematch.app/explore</span></div>
+          <div class="lp-app">
+            <div class="lp-app-side">
+              <b class="lp-app-brand"><span>S</span>spacematch</b>
+              <span class="on">⌕ Explore</span><span>▣ Bookings</span><span>♡ Saved</span>
+              <div class="lp-app-user"><span>AR</span><div><b>Ayesha R.</b><small>Renter</small></div></div>
+            </div>
+            <div class="lp-app-main">
+              <div class="lp-app-search"><span>📍 Uttara</span><span>🏪 Food Stall</span><span>৳ ≤ 15,000</span><span>▦ ~140 sq ft</span><span>⚡ Electricity</span><em>✦ Match</em></div>
+              <div class="lp-app-head"><b>Recommended spaces</b><small>Ranked by compatibility</small></div>
+              <div class="lp-app-cards">
+                <div class="lp-app-card top"><div class="lp-app-vis lv1"><em>Food Stall</em><b>98%</b></div><div class="lp-app-body"><b>Uttara Corner Food Stall</b><small>Uttara · 120 sq ft</small><strong>৳12,000<small>/mo</small></strong></div></div>
+                <div class="lp-app-card"><div class="lp-app-vis lv2"><em>Retail Shop</em><b>87%</b></div><div class="lp-app-body"><b>Uttara Mini Retail Space</b><small>Uttara · 140 sq ft</small><strong>৳14,000<small>/mo</small></strong></div></div>
+                <div class="lp-app-card"><div class="lp-app-vis lv3"><em>Kiosk</em><b>65%</b></div><div class="lp-app-body"><b>Banani Compact Kiosk</b><small>Banani · 110 sq ft</small><strong>৳15,000<small>/mo</small></strong></div></div>
+              </div>
+            </div>
+            <div class="lp-app-panel">
+              <small>Match breakdown</small>
+              <span class="lp-ring lp-ring-lg" style="--p:98"><b>98%</b></span>
+              <div class="lp-app-bars">
+                <div><span>Location</span><i style="--w:100%"></i><b>25</b></div>
+                <div><span>Budget</span><i style="--w:100%"></i><b>25</b></div>
+                <div><span>Business</span><i style="--w:100%"></i><b>20</b></div>
+                <div><span>Size</span><i style="--w:86%"></i><b>13</b></div>
+                <div><span>Facilities</span><i style="--w:100%"></i><b>15</b></div>
+              </div>
+              <span class="lp-app-req">Request this space →</span>
             </div>
           </div>
         </div>
-        <div class="lp-float lp-result">
-          <div class="lp-float-top"><span class="live-dot"></span>Example AI output</div>
-          <div class="lp-result-row"><div><b>Recommended Space A</b><small>Uttara · Food Stall</small></div><span class="lp-ring" style="--p:94"><b>94%</b></span></div>
-          <div class="lp-result-meta"><span>৳12,000/mo</span><span>120 sq ft</span><span>⚡ Electricity</span></div>
-        </div>
-        <div class="lp-float lp-mini">
-          <span class="lp-mini-ico">✓</span><div><b>6 spaces compared</b><small>ranked by 5 factors</small></div>
-        </div>
+        <div class="lp-fl lp-fl1"><span class="lp-fl-ok">✓</span><div><b>Booking request sent</b><small>Uttara Corner Food Stall</small></div></div>
+        <div class="lp-fl lp-fl2"><span class="lp-ring lp-ring-sm" style="--p:98"><b>98</b></span><div><b>Top match</b><small>5 of 5 factors fit</small></div></div>
+        <div class="lp-fl lp-fl3"><span class="flag">Over budget by ৳3,000</span></div>
       </div>
     </section>
 
-    <!-- 2. STACK MARQUEE -->
-    <div class="lp-marquee" aria-label="Planned technology stack">
-      <span class="lp-marquee-label">Planned stack</span>
+    <!-- BUSINESS TYPES MARQUEE -->
+    <div class="lp-marquee">
+      <p>Made for every kind of small business</p>
       <div class="lp-marquee-win"><div class="lp-marquee-track">
-        <span>React.js</span><span>Next.js</span><span>Node.js</span><span>Express.js</span><span>PostgreSQL</span><span>MongoDB</span><span>JWT / OAuth</span><span>Python</span><span>FastAPI</span><span>REST API</span><span>Map API</span><span>Git &amp; GitHub</span>
-        <span aria-hidden="true">React.js</span><span aria-hidden="true">Next.js</span><span aria-hidden="true">Node.js</span><span aria-hidden="true">Express.js</span><span aria-hidden="true">PostgreSQL</span><span aria-hidden="true">MongoDB</span><span aria-hidden="true">JWT / OAuth</span><span aria-hidden="true">Python</span><span aria-hidden="true">FastAPI</span><span aria-hidden="true">REST API</span><span aria-hidden="true">Map API</span><span aria-hidden="true">Git &amp; GitHub</span>
+        <span>🍜 Food stalls</span><span>🛍️ Retail shops</span><span>🏪 Kiosks</span><span>💇 Salons</span><span>💼 Small offices</span><span>🎪 Pop-up spaces</span><span>☕ Tea &amp; snack corners</span><span>📱 Mobile accessories</span>
+        <span aria-hidden="true">🍜 Food stalls</span><span aria-hidden="true">🛍️ Retail shops</span><span aria-hidden="true">🏪 Kiosks</span><span aria-hidden="true">💇 Salons</span><span aria-hidden="true">💼 Small offices</span><span aria-hidden="true">🎪 Pop-up spaces</span><span aria-hidden="true">☕ Tea &amp; snack corners</span><span aria-hidden="true">📱 Mobile accessories</span>
       </div></div>
     </div>
 
-    <!-- 3. PROBLEM vs SOLUTION -->
-    <section class="lp-sec reveal" id="problem">
-      <div class="lp-head"><small class="lp-kicker">The problem</small><h2>Finding a small space<br>shouldn't take weeks.</h2><p>Renters ask brokers, scroll social media groups and walk the streets. Owners of empty spaces can't reach the right renters. The information is scattered, outdated and impossible to compare.</p></div>
-      <div class="lp-vs">
-        <article class="lp-vs-card old">
-          <span class="lp-vs-label">Today</span>
-          <h3>The scattered search</h3>
-          <ul class="lp-list no"><li>Local property brokers</li><li>Social media groups</li><li>Online classified ads</li><li>Personal contacts</li><li>Walking around the area</li></ul>
-          <div class="lp-tagrow bad"><span>Incomplete</span><span>Outdated</span><span>Unstructured</span><span>Hard to compare</span></div>
-        </article>
-        <div class="lp-vs-arrow" aria-hidden="true">→</div>
-        <article class="lp-vs-card new">
-          <span class="lp-vs-label">With SpaceMatch</span>
-          <h3>One smart marketplace</h3>
-          <ul class="lp-list ok"><li>Structured, comparable listings</li><li>Personalized AI recommendations</li><li>Intelligent requirement matching</li><li>Standardized search and filters</li><li>Centralized availability</li></ul>
-          <div class="lp-tagrow good"><span>Ranked</span><span>Transparent</span><span>Fast</span></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. AI ENGINE -->
-    <section class="lp-sec reveal" id="engine">
-      <div class="lp-head"><small class="lp-kicker">The AI engine</small><h2>From your needs to a ranked shortlist</h2><p>SpaceMatch doesn't just display listings. It analyses your requirements, compares them with every available space and ranks them by compatibility.</p></div>
-      <ol class="lp-pipe">
-        <li style="--i:0"><span class="lp-node">01</span><b>Your requirement</b><small>What, where and how much</small></li>
-        <li style="--i:1"><span class="lp-node">02</span><b>Requirement analysis</b><small>Turned into clear factors</small></li>
-        <li style="--i:2"><span class="lp-node">03</span><b>Compare spaces</b><small>Every available listing</small></li>
-        <li style="--i:3"><span class="lp-node">04</span><b>Compatibility</b><small>Weighted score per space</small></li>
-        <li style="--i:4"><span class="lp-node">05</span><b>Rank spaces</b><small>Best fits first</small></li>
-        <li style="--i:5"><span class="lp-node">06</span><b>Top picks</b><small>With a % match</small></li>
-      </ol>
-      <div class="lp-engine">
-        <article class="lp-card lp-weights-card">
-          <h3>Five weighted factors</h3>
-          <div class="lp-weights">
-            <div style="--w:25%"><span>Location</span><i></i><b>25%</b></div>
-            <div style="--w:25%"><span>Budget</span><i></i><b>25%</b></div>
-            <div style="--w:20%"><span>Business type</span><i></i><b>20%</b></div>
-            <div style="--w:15%"><span>Size</span><i></i><b>15%</b></div>
-            <div style="--w:15%"><span>Facilities</span><i></i><b>15%</b></div>
+    <!-- HOW IT WORKS (sticky scroll) -->
+    <section class="lp-sec" id="how">
+      <div class="lp-head reveal"><small class="lp-kicker">How it works</small><h2>From “I need a space” to<br><span class="lp-grad">“I found it”</span> in minutes.</h2></div>
+      <div class="lp-how">
+        <div class="lp-how-steps">
+          <article class="lp-step is-active" data-step="0">
+            <span class="lp-step-n">01</span>
+            <h3>Tell us what you need</h3>
+            <p>Pick an area, your business type, a budget, the size you want and the facilities you can't do without. That's it.</p>
+            <div class="lp-step-vis"></div>
+          </article>
+          <article class="lp-step" data-step="1">
+            <span class="lp-step-n">02</span>
+            <h3>Get spaces ranked for you</h3>
+            <p>Every available listing is scored on five factors and sorted best-first, with a clear % match and honest warnings when something doesn't fit.</p>
+            <div class="lp-step-vis"></div>
+          </article>
+          <article class="lp-step" data-step="2">
+            <span class="lp-step-n">03</span>
+            <h3>Request it in one click</h3>
+            <p>Open the details, send a booking request to the owner and track its status from your dashboard.</p>
+            <div class="lp-step-vis"></div>
+          </article>
+        </div>
+        <div class="lp-how-visual" aria-hidden="true">
+          <div class="lp-panel is-active" data-panel="0">
+            <div class="lp-pcard">
+              <div class="lp-pcard-h"><b>Your requirements</b><small>Step 1 of 3</small></div>
+              <div class="lp-pf"><label>Preferred location</label><div class="lp-pf-in">📍 Uttara <i>▾</i></div></div>
+              <div class="lp-pf"><label>Business type</label><div class="lp-pf-in">🏪 Food Stall <i>▾</i></div></div>
+              <div class="lp-pf"><label>Maximum rent <b>৳15,000</b></label><div class="lp-pf-range"><i></i></div></div>
+              <div class="lp-pf"><label>Must-have facilities</label><div class="lp-pf-chips"><span class="on">⚡ Electricity</span><span class="on">◉ Water</span><span>▤ Parking</span><span>♧ Washroom</span></div></div>
+              <span class="lp-pbtn">✦ Find my matches</span>
+            </div>
           </div>
-          <p class="lp-fine">Today: transparent weighted scoring. Next: semantic similarity and learned recommendations in a Python service.</p>
-        </article>
-        <article class="lp-card">
-          <h3>Inputs</h3>
-          <ul class="lp-list dot"><li>Preferred location</li><li>Maximum budget</li><li>Required space size</li><li>Business type</li><li>Required facilities</li><li>Rental duration <em class="soon">soon</em></li></ul>
-        </article>
-        <article class="lp-card">
-          <h3>Outputs</h3>
-          <ul class="lp-list dot"><li>Recommended spaces</li><li>Ranking of every space</li><li>Compatibility score</li><li>Why it fits, or what's missing</li></ul>
-        </article>
+          <div class="lp-panel" data-panel="1">
+            <div class="lp-pcard">
+              <div class="lp-pcard-h"><b>Top matches</b><small>3 of 6 fit</small></div>
+              <div class="lp-prow top"><span class="lp-ring" style="--p:98"><b>98%</b></span><div><b>Uttara Corner Food Stall</b><small>Uttara · ৳12,000/mo</small></div></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:87"><b>87%</b></span><div><b>Uttara Mini Retail Space</b><small>Uttara · ৳14,000/mo</small></div></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:65"><b>65%</b></span><div><b>Banani Compact Kiosk</b><small>Banani · ৳15,000/mo</small><span class="flag">Missing Water</span></div></div>
+            </div>
+          </div>
+          <div class="lp-panel" data-panel="2">
+            <div class="lp-pcard">
+              <div class="lp-pvis lv1"><em>Food Stall</em><b>98% match</b></div>
+              <b class="lp-pname">Uttara Corner Food Stall</b>
+              <div class="lp-pstats"><div><small>Rent</small><b>৳12,000</b></div><div><small>Size</small><b>120 sq ft</b></div><div><small>Match</small><b>98%</b></div></div>
+              <span class="lp-pbtn">Request this space →</span>
+              <div class="lp-ptoast"><span>✓</span> Request sent · <em>Pending</em></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 5. LIVE DEMO -->
-    <section class="lp-sec reveal" id="demo">
-      <div class="lp-head"><small class="lp-kicker">Live demo</small><h2>Try the matcher right here</h2><p>Change your needs and watch the six sample listings re-rank instantly. It's the same scoring the full app uses.</p></div>
-      <div class="lp-demo">
+    <!-- LIVE DEMO -->
+    <section class="lp-sec" id="demo">
+      <div class="lp-head reveal"><small class="lp-kicker">Live demo</small><h2>Try the matcher. Right here.</h2><p>Change what you need and watch real listings re-rank instantly. No account required.</p></div>
+      <div class="lp-demo reveal">
         <form class="lp-demo-controls" id="demoForm" onsubmit="return false">
           <label>Location<select name="location"><option value="">Any location</option><option selected>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label>
           <label>Business<select name="business"><option value="">Any business</option><option selected>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Salon</option></select></label>
           <label><span class="lp-lab">Max rent <output id="demoBudgetOut">৳15,000</output></span><input type="range" name="budget" min="5000" max="25000" step="500" value="15000"></label>
-          <label><span class="lp-lab">Size <output id="demoSizeOut">120 sq ft</output></span><input type="range" name="size" min="60" max="200" step="10" value="120"></label>
+          <label><span class="lp-lab">Size <output id="demoSizeOut">140 sq ft</output></span><input type="range" name="size" min="60" max="200" step="10" value="140"></label>
           <fieldset class="lp-demo-fac"><legend>Must-have</legend>
             <label><input type="checkbox" name="fac" value="Electricity" checked><span>⚡ Electricity</span></label>
             <label><input type="checkbox" name="fac" value="Water"><span>◉ Water</span></label>
@@ -166,179 +183,193 @@
         <div class="lp-demo-out">
           <div class="lp-demo-head"><b>Top matches</b><small id="demoSummary"></small></div>
           <ol class="lp-demo-list" id="demoList" aria-live="polite"></ol>
-          <button class="primary wide guest-only" type="button" data-route="#/signup">See every result in the app →</button>
-          <button class="primary wide user-only" type="button" data-route="#/app">Open the full marketplace →</button>
+          <button class="lp-btn lp-btn-ink lp-btn-wide guest-only" type="button" data-route="#/signup">See every match in the app →</button>
+          <button class="lp-btn lp-btn-ink lp-btn-wide user-only" type="button" data-route="#/app">Open the full marketplace →</button>
         </div>
       </div>
     </section>
 
-    <!-- 6. BENTO FEATURES -->
-    <section class="lp-sec reveal" id="features">
-      <div class="lp-head"><small class="lp-kicker">Product</small><h2>Everything renters and owners need</h2><p>Click any card to try it.</p></div>
-      <div class="bento">
-        <button class="bento-card b-match" type="button" data-feature="search">
+    <!-- FEATURES BENTO -->
+    <section class="lp-sec" id="features">
+      <div class="lp-head reveal"><small class="lp-kicker">Features</small><h2>Everything you need.<br>Nothing you don't.</h2></div>
+      <div class="lp-bento reveal">
+        <button class="lp-bc lp-bc-match" type="button" data-feature="search" style="--tone:var(--lp-a)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>
           <h3>AI smart match</h3>
-          <p>Every listing gets a compatibility score, so the best fits rise to the top and you skip manual comparing.</p>
-          <div class="b-vis b-rank">
-            <div><span class="lp-ring sm" style="--p:94"><b>94</b></span><i style="--w:94%"></i></div>
-            <div><span class="lp-ring sm" style="--p:81"><b>81</b></span><i style="--w:81%"></i></div>
-            <div><span class="lp-ring sm" style="--p:72"><b>72</b></span><i style="--w:72%"></i></div>
+          <p>Every listing gets a compatibility score, so the best fits rise to the top and you skip the manual comparing.</p>
+          <div class="lp-bv lp-bv-rank">
+            <div><span class="lp-ring lp-ring-sm" style="--p:98"><b>98</b></span><i style="--w:98%"></i></div>
+            <div><span class="lp-ring lp-ring-sm" style="--p:87"><b>87</b></span><i style="--w:87%"></i></div>
+            <div><span class="lp-ring lp-ring-sm" style="--p:65"><b>65</b></span><i style="--w:65%"></i></div>
           </div>
-          <span class="f-go">Try matching →</span>
         </button>
-        <button class="bento-card b-filter" type="button" data-feature="search">
+        <button class="lp-bc lp-bc-filter" type="button" data-feature="search" style="--tone:var(--lp-b)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>
-          <h3>Smart filters</h3>
-          <p>Area, business type, rent, size and must-have facilities.</p>
-          <div class="b-vis b-chips"><span class="on">Uttara</span><span>Food Stall</span><span class="on">≤ ৳15k</span><span>120 sq ft</span><span class="on">⚡ Electricity</span><span>Water</span></div>
+          <h3>Filters that think</h3>
+          <p>Area, business type, rent, size and must-have facilities. Results re-rank as you type.</p>
+          <div class="lp-bv lp-bv-chips"><span class="on">Uttara</span><span>Food Stall</span><span class="on">≤ ৳15k</span><span>140 sq ft</span><span class="on">⚡ Electricity</span><span>Water</span></div>
         </button>
-        <button class="bento-card b-warn" type="button" data-feature="results">
+        <button class="lp-bc" type="button" data-feature="results" style="--tone:var(--lp-d)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span>
           <h3>Honest warnings</h3>
-          <div class="b-vis b-flags"><span class="flag">Over budget by ৳3,000</span><span class="flag">Missing Electricity</span></div>
+          <div class="lp-bv lp-bv-flags"><span class="flag">Over budget by ৳3,000</span><span class="flag">Missing Electricity</span></div>
         </button>
-        <button class="bento-card b-book" type="button" data-feature="bookings">
+        <button class="lp-bc" type="button" data-feature="bookings" style="--tone:var(--lp-c)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span>
-          <h3>Booking requests</h3>
-          <div class="b-vis b-rows"><div><span>Uttara Food Stall</span><em>Pending</em></div><div><span>Mirpur Retail</span><em>Pending</em></div></div>
+          <h3>Booking tracker</h3>
+          <div class="lp-bv lp-bv-rows"><div><span>Uttara Food Stall</span><em>Pending</em></div><div><span>Mirpur Retail Unit</span><em>Pending</em></div></div>
         </button>
-        <button class="bento-card b-owner" type="button" data-feature="owner">
+        <button class="lp-bc lp-bc-owner" type="button" data-feature="owner" style="--tone:var(--lp-b)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
           <h3>Owner dashboard</h3>
-          <p>Publish a space in under a minute and manage every listing in one place.</p>
-          <div class="b-vis b-table"><div><b>Banani Kiosk</b><span>৳15,000</span><em>Available</em></div><div><b>Uttara Corner Shop</b><span>৳12,000</span><em>Available</em></div><span class="b-add">＋ Add a space</span></div>
+          <p>Publish a space in under a minute and manage every listing from one place.</p>
+          <div class="lp-bv lp-bv-table"><div><b>Banani Kiosk</b><span>৳15,000</span><em>Live</em></div><div><b>Uttara Corner Shop</b><span>৳12,000</span><em>Live</em></div></div>
         </button>
-        <button class="bento-card b-roles" type="button" data-route="#/signup">
+        <button class="lp-bc" type="button" data-route="#/signup" style="--tone:var(--lp-a)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>
-          <h3>Two account types</h3>
-          <div class="b-vis b-pills"><span>Renter</span><span>Space owner</span></div>
+          <h3>Renter &amp; owner accounts</h3>
+          <div class="lp-bv lp-bv-pills"><span>Renter</span><span>Space owner</span></div>
         </button>
-        <button class="bento-card b-theme" type="button" data-feature="theme">
+        <button class="lp-bc" type="button" data-feature="theme" style="--tone:var(--lp-c)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span>
           <h3>Light &amp; dark</h3>
-          <div class="b-vis b-themes"><span class="sun">☀</span><span class="moon">☾</span></div>
+          <div class="lp-bv lp-bv-themes"><span class="sun">☀</span><span class="moon">☾</span></div>
         </button>
       </div>
     </section>
 
-    <!-- 7. WHO IT'S FOR (stakeholders) -->
-    <section class="lp-sec reveal" id="who">
-      <div class="lp-head"><small class="lp-kicker">Who it's for</small><h2>Built for everyone in the marketplace</h2></div>
-      <div class="lp-who">
-        <article class="lp-card lp-who-big">
-          <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-          <h3>Renters</h3>
-          <p>Vendors, food sellers, retailers and entrepreneurs who need a small space in a specific area and budget.</p>
-          <p class="lp-interest"><b>Their goal:</b> find a suitable space quickly, based on budget, location, size and requirements.</p>
-          <button class="primary guest-only" type="button" data-route="#/signup" data-pick="renter">Sign up as a renter →</button>
-          <button class="outline user-only" type="button" data-route="#/app">Open the app →</button>
-        </article>
-        <article class="lp-card lp-who-big">
-          <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
-          <h3>Space owners</h3>
-          <p>Owners of unused or underused commercial spaces: shops, stalls, kiosks and market booths.</p>
-          <p class="lp-interest"><b>Their goal:</b> reach the right renters without the hassle of advertising everywhere.</p>
-          <button class="primary guest-only" type="button" data-route="#/signup" data-pick="owner">List your space →</button>
-          <button class="outline user-only" type="button" data-route="#/app">Open the app →</button>
-        </article>
-        <article class="lp-card lp-who-sm">
-          <h3>System administrator <em class="soon">planned</em></h3>
-          <p>Manages users, listings and reported content to keep the platform reliable and safe.</p>
-        </article>
-        <article class="lp-card lp-who-sm">
-          <h3>Platform team</h3>
-          <p>Maintains and improves the service for usability, performance and user satisfaction.</p>
-        </article>
+    <!-- 3D MARKET -->
+    <section class="lp-sec lp-market" id="market">
+      <div class="lp-market-copy reveal">
+        <small class="lp-kicker">The market</small>
+        <h2>See Dhaka's small-space market at a glance.</h2>
+        <p>Every available space across the city's busiest neighbourhoods, scored against exactly what you need.</p>
+        <div class="lp-areas"><span>Uttara</span><span>Mirpur</span><span>Dhanmondi</span><span>Banani</span><span>Mohammadpur</span></div>
+        <div class="lp-nums">
+          <div><b data-count="5">5</b><small>Neighbourhoods</small></div>
+          <div><b data-count="5">5</b><small>Business types</small></div>
+          <div><b data-count="4">4</b><small>Facilities tracked</small></div>
+          <div><b data-count="5">5</b><small>Match factors</small></div>
+        </div>
+      </div>
+      <div class="lp-market-vis" id="marketVis" aria-hidden="true">
+        <div class="scene3d">
+          <div class="world-float">
+            <div class="world" id="landingWorld">
+              <span class="ring ring-a"></span><span class="ring ring-b"></span>
+              <div class="box platform" style="--x:-20px;--y:-20px;--w:380px;--d:380px;--h:16px"><i class="f-top"></i><i class="f-front"></i><i class="f-back"></i><i class="f-left"></i><i class="f-right"></i></div>
+              <div class="city" data-tags="1"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 8. ROADMAP -->
-    <section class="lp-sec reveal" id="roadmap">
-      <div class="lp-head"><small class="lp-kicker">Roadmap</small><h2>11 weeks, 10 milestones</h2><p>A milestone-based plan from requirements to the final presentation.</p></div>
-      <div class="lp-road" tabindex="0" aria-label="Project timeline, scroll sideways">
-        <ol>
-          <li><span>Week 1</span><b>Requirement analysis &amp; planning</b></li>
-          <li><span>Week 1–2</span><b>Literature review &amp; existing systems</b></li>
-          <li class="now"><span>Week 2–3</span><b>UI/UX design &amp; architecture</b><em>Interactive prototype ✓</em></li>
-          <li><span>Week 3–5</span><b>Database &amp; backend</b></li>
-          <li><span>Week 4–6</span><b>Frontend development</b></li>
-          <li><span>Week 5–7</span><b>Listing, search &amp; booking</b></li>
-          <li><span>Week 4–8</span><b>AI recommendation module</b></li>
-          <li><span>Week 7–9</span><b>AI + backend integration</b></li>
-          <li><span>Week 8–10</span><b>Integration, testing &amp; debugging</b></li>
-          <li><span>Week 9–11</span><b>Documentation &amp; final presentation</b></li>
-        </ol>
-      </div>
-      <div class="lp-next"><b>Coming after v1</b><span>Online payment</span><span>Digital rental agreements</span><span>Property verification</span><span>Map-based discovery</span><span>Real-time availability</span><span>Reviews &amp; ratings</span><span>Mobile app</span><span>Rent price prediction</span></div>
-    </section>
-
-    <!-- 9. RESPONSIBLE AI -->
-    <section class="lp-sec reveal" id="trust">
-      <div class="lp-head"><small class="lp-kicker">Responsible by design</small><h2>Honest AI, clear limits</h2></div>
-      <div class="lp-trust-grid">
-        <article class="lp-card"><span class="lp-emoji">🔒</span><h3>Privacy first</h3><p>Names, contacts, locations and rental preferences are personal data and are treated with care.</p></article>
-        <article class="lp-card"><span class="lp-emoji">🧭</span><h3>Suggestions, not decisions</h3><p>Match scores help you decide. They never decide for you, and incomplete data can bias them.</p></article>
-        <article class="lp-card"><span class="lp-emoji">🚩</span><h3>Report bad listings</h3><p>Owners are asked to list responsibly, and reporting misleading listings is planned for admins.</p></article>
-      </div>
-      <div class="lp-next lp-scope"><b>Not in version 1</b><span>Ownership verification</span><span>Legal contracts</span><span>Physical inspection</span><span>Dispute resolution</span><span>Escrow &amp; payments</span><span>Broker services</span></div>
-    </section>
-
-    <!-- 10. TEAM -->
-    <section class="lp-sec reveal" id="team">
-      <div class="lp-head"><small class="lp-kicker">The team</small><h2>Made by three software engineers</h2></div>
-      <div class="lp-team">
-        <article class="lp-card lp-member">
-          <span class="lp-av" style="--a:#2447e8;--b:#7c3aed">NN</span>
-          <h3>Nayeem Mohammad Niloy</h3><small>232-35-582</small>
-          <span class="lp-role">Frontend &amp; UI/UX</span>
-          <ul class="lp-list dot"><li>UI/UX and landing page</li><li>Owner and renter dashboards</li><li>Search and recommendation UI</li></ul>
-        </article>
-        <article class="lp-card lp-member">
-          <span class="lp-av" style="--a:#0ea5e9;--b:#2447e8">RA</span>
-          <h3>Md. Rezvi Hasan Alif</h3><small>232-35-675</small>
-          <span class="lp-role">Backend &amp; Database</span>
-          <ul class="lp-list dot"><li>Database and authentication</li><li>Listing, search and booking APIs</li><li>AI API integration</li></ul>
-        </article>
-        <article class="lp-card lp-member">
-          <span class="lp-av" style="--a:#7c3aed;--b:#db2777">HP</span>
-          <h3>Habibur Rahman Prince</h3><small>232-35-278</small>
-          <span class="lp-role">AI &amp; Research</span>
-          <ul class="lp-list dot"><li>Recommendation algorithm</li><li>Match scoring and evaluation</li><li>Literature review</li></ul>
-        </article>
-      </div>
-      <p class="lp-super">Supervised by <b>Md. Rashedul Alam</b>, Lecturer, Department of Software Engineering, Daffodil International University</p>
-    </section>
-
-    <!-- 11. FAQ -->
-    <section class="lp-sec reveal lp-faq-sec" id="faq">
-      <div class="lp-head"><small class="lp-kicker">FAQ</small><h2>Good questions</h2></div>
-      <div class="lp-faq">
-        <details open><summary>Is the AI a trained machine-learning model?</summary><p>Not yet. This prototype uses transparent weighted scoring across five factors. The final version will explore semantic similarity and recommendation techniques in a Python service.</p></details>
-        <details><summary>Are these real rental listings?</summary><p>No. The six listings are sample data used to test the user flow before the full build.</p></details>
-        <details><summary>Where is my account saved?</summary><p>Only in this browser, as a demo. It is not secure. The full version will use a Node.js / Express backend with JWT authentication and a real database.</p></details>
-        <details><summary>Can I both rent and list spaces?</summary><p>Each account is either a renter or a space owner, so each person sees the tools they need. You can create one of each.</p></details>
-        <details><summary>What is out of scope?</summary><p>Ownership verification, legal contracts, physical inspection, dispute resolution, escrow and broker services are not part of version 1.</p></details>
+    <!-- AUDIENCE TABS -->
+    <section class="lp-sec" id="audience">
+      <div class="lp-head reveal"><small class="lp-kicker">Two sides, one platform</small><h2>Built for renters <span class="lp-grad">and</span> space owners.</h2></div>
+      <div class="lp-aud reveal">
+        <div class="lp-tabs" role="tablist" aria-label="Choose audience">
+          <span class="lp-tab-ind" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" data-aud="renter">I'm looking for a space</button>
+          <button type="button" role="tab" aria-selected="false" data-aud="owner">I have a space to rent</button>
+        </div>
+        <div class="lp-aud-panel is-active" data-audp="renter">
+          <div class="lp-aud-copy">
+            <h3>Stop scrolling. Start matching.</h3>
+            <p>Vendors, food sellers, retailers and first-time founders find the right spot without brokers, group chats or walking the streets.</p>
+            <ul class="lp-checks"><li>Search by area, budget, size and facilities</li><li>A % match on every single listing</li><li>Clear warnings before you waste a visit</li><li>Send and track booking requests</li></ul>
+            <button class="lp-btn lp-btn-ink guest-only" type="button" data-route="#/signup" data-pick="renter">Find my space →</button>
+            <button class="lp-btn lp-btn-ink user-only" type="button" data-route="#/app">Open the app →</button>
+          </div>
+          <div class="lp-aud-vis">
+            <div class="lp-pcard">
+              <div class="lp-pcard-h"><b>My bookings</b><small>2 requests</small></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:98"><b>98%</b></span><div><b>Uttara Corner Food Stall</b><small>৳12,000/mo · Requested today</small></div><em class="lp-pend">Pending</em></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:87"><b>87%</b></span><div><b>Uttara Mini Retail Space</b><small>৳14,000/mo · Requested today</small></div><em class="lp-pend">Pending</em></div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-aud-panel" data-audp="owner">
+          <div class="lp-aud-copy">
+            <h3>Empty space? Fill it with the right renter.</h3>
+            <p>Owners of shops, stalls, kiosks and market booths reach renters whose needs actually match the space.</p>
+            <ul class="lp-checks"><li>Publish a listing in under a minute</li><li>Show up ranked in front of matching renters</li><li>Manage every listing from one dashboard</li><li>See booking requests as they come in</li></ul>
+            <button class="lp-btn lp-btn-ink guest-only" type="button" data-route="#/signup" data-pick="owner">List my space →</button>
+            <button class="lp-btn lp-btn-ink user-only" type="button" data-route="#/app">Open the app →</button>
+          </div>
+          <div class="lp-aud-vis">
+            <div class="lp-pcard">
+              <div class="lp-pcard-h"><b>Your listings</b><span class="lp-pbtn lp-pbtn-sm">＋ Add a space</span></div>
+              <div class="lp-otable">
+                <div class="lp-oth"><span>Space</span><span>Rent</span><span>Status</span></div>
+                <div><b>Banani Compact Kiosk</b><span>৳15,000</span><em>Live</em></div>
+                <div><b>Uttara Corner Shop</b><span>৳12,000</span><em>Live</em></div>
+                <div><b>Mirpur Market Unit</b><span>৳10,000</span><em>Live</em></div>
+              </div>
+              <div class="lp-ostats"><div><b>3</b><small>Listings</small></div><div><b>2</b><small>New requests</small></div></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 12. CTA -->
+    <!-- TRANSPARENT SCORES -->
+    <section class="lp-sec lp-transp" id="transparent">
+      <div class="lp-transp-vis reveal">
+        <div class="lp-pcard lp-score-card">
+          <div class="lp-score-top"><span class="lp-ring lp-ring-xl" style="--p:98"><b>98%</b></span><div><small>Why this space ranks #1</small><b>Uttara Corner Food Stall</b></div></div>
+          <div class="lp-score-rows">
+            <div><span>📍 Location</span><i style="--w:100%"></i><b>25 / 25</b></div>
+            <div><span>৳ Budget</span><i style="--w:100%"></i><b>25 / 25</b></div>
+            <div><span>🏪 Business type</span><i style="--w:100%"></i><b>20 / 20</b></div>
+            <div><span>▦ Size</span><i style="--w:86%"></i><b>13 / 15</b></div>
+            <div><span>⚡ Facilities</span><i style="--w:100%"></i><b>15 / 15</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="lp-transp-copy reveal">
+        <small class="lp-kicker">Transparent by design</small>
+        <h2>No black box. Just a score you can read.</h2>
+        <p>Every match is broken down into the five things that matter, so you always know why a space ranks where it does.</p>
+        <div class="lp-points">
+          <div><span>🔍</span><div><b>Explainable</b><small>Location, budget, business, size and facilities, each with its own weight.</small></div></div>
+          <div><span>⚠️</span><div><b>Honest</b><small>Over budget or missing a facility? You'll see it before you visit.</small></div></div>
+          <div><span>🧭</span><div><b>You decide</b><small>Scores are suggestions. The final call is always yours.</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="lp-sec" id="faq">
+      <div class="lp-head reveal"><small class="lp-kicker">FAQ</small><h2>Questions, answered.</h2></div>
+      <div class="lp-faq reveal">
+        <details open><summary>How is the match score calculated?</summary><p>Each space is compared with your requirements on five factors: location (25%), budget (25%), business type (20%), size (15%) and facilities (15%). The weighted total becomes the % match, and spaces are sorted best-first.</p></details>
+        <details><summary>Do I need a broker?</summary><p>No. You search, compare and send booking requests directly to space owners on SpaceMatch.</p></details>
+        <details><summary>What happens after I send a request?</summary><p>It appears in My bookings with its status, and the owner sees it on their dashboard.</p></details>
+        <details><summary>Can I list more than one space?</summary><p>Yes. With a space owner account you can publish and manage as many listings as you like from one dashboard.</p></details>
+        <details><summary>Which areas are covered?</summary><p>Uttara, Mirpur, Dhanmondi, Banani and Mohammadpur right now, with more neighbourhoods coming.</p></details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
     <section class="lp-final reveal">
-      <h2>Ready to find your right space?</h2>
-      <p>Create a free account in seconds, or try the demo without signing up.</p>
+      <div class="lp-final-glow" aria-hidden="true"></div>
+      <h2>Your next space is already listed.</h2>
+      <p>Tell us what you need and let SpaceMatch do the searching.</p>
       <div class="lp-cta">
-        <button class="light-btn guest-only" type="button" data-route="#/signup">Create free account →</button>
-        <button class="glass-btn guest-only" type="button" data-route="#/login">Log in</button>
-        <button class="light-btn user-only" type="button" data-route="#/app">Go to dashboard →</button>
+        <button class="lp-btn lp-btn-light guest-only" type="button" data-route="#/signup">Get started free</button>
+        <button class="lp-btn lp-btn-clear guest-only" type="button" data-route="#/login">Log in</button>
+        <button class="lp-btn lp-btn-light user-only" type="button" data-route="#/app">Open dashboard</button>
       </div>
     </section>
 
     <footer class="lp-footer">
-      <div class="lp-foot-brand"><div class="brand"><span class="mark">S</span> space<span>match</span></div><p>The right space, the right match. An AI-powered marketplace for small commercial and temporary spaces.</p></div>
-      <div><b>Product</b><button type="button" data-scroll="engine">AI engine</button><button type="button" data-scroll="demo">Live demo</button><button type="button" data-scroll="features">Features</button></div>
-      <div><b>Project</b><button type="button" data-scroll="roadmap">Roadmap</button><button type="button" data-scroll="team">Team</button><button type="button" data-scroll="faq">FAQ</button></div>
+      <div class="lp-foot-brand"><div class="brand"><span class="mark">S</span> space<span>match</span></div><p>The right space, the right match. Smart matching for shops, stalls, kiosks and pop-up spaces in Dhaka.</p></div>
+      <div><b>Product</b><button type="button" data-scroll="how">How it works</button><button type="button" data-scroll="demo">Live demo</button><button type="button" data-scroll="features">Features</button></div>
+      <div><b>Solutions</b><button type="button" data-scroll="audience">For renters</button><button type="button" data-scroll="audience" data-aud-go="owner">For space owners</button><button type="button" data-scroll="faq">FAQ</button></div>
       <div><b>Account</b><button type="button" class="guest-only" data-route="#/login">Log in</button><button type="button" class="guest-only" data-route="#/signup">Sign up</button><button type="button" class="user-only" data-route="#/app">Dashboard</button></div>
-      <p class="lp-foot-bottom">© 2026 SpaceMatch <span>Prototype · Sample data · Not a live rental service</span></p>
+      <p class="lp-foot-bottom">© 2026 SpaceMatch. All rights reserved. <span>Listings shown are sample data.</span></p>
     </footer>
   </main>
 </div>
