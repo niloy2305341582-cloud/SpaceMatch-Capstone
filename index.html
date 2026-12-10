@@ -470,6 +470,7 @@
   <p class="side-label" data-i18n="workspace">WORKSPACE</p>
   <button class="nav active" data-view="explore">⌕ &nbsp; <span data-i18n="nav_explore">Explore spaces</span></button>
   <button class="nav" data-view="bookings">▣ &nbsp; <span data-i18n="nav_bookings">My bookings</span> <b id="bookingCount">0</b></button>
+  <button class="nav" data-view="events">🎪 &nbsp; <span data-i18n="nav_events">Events &amp; pop-ups</span></button>
   <button class="nav" data-view="saved">♡ &nbsp; <span data-i18n="nav_saved">Saved</span> <b id="savedCount" hidden>0</b></button>
   <button class="nav" data-view="owner">⌂ &nbsp; <span data-i18n="nav_owner">Owner dashboard</span> <b id="ownerNavCount" class="alert" hidden>0</b></button>
   <button class="nav" data-view="admin">⛨ &nbsp; <span data-i18n="nav_admin">Admin panel</span> <b id="adminNavCount" class="alert" hidden>0</b></button>
@@ -545,8 +546,14 @@
     </div>
     <div id="reqList"></div>
   </div>
+  <div class="panel my-events" id="myEvents" hidden></div>
   <div class="panel analytics" id="analytics"></div>
   <div class="panel"><h2>Your space listings</h2><div class="report-notice" id="reportNotice" hidden></div><div id="ownerList"></div></div>
+</section>
+<section class="view" id="events">
+  <div class="page-head"><div><small data-i18n="ev_k">SHORT-TERM SPACES</small><h1 data-i18n="ev_h">Events &amp; pop-ups</h1><p data-i18n="ev_p">Stalls at melas, fairs and festivals, posted by space owners for a fixed time.</p></div><button class="primary" type="button" id="evPost" data-ev-new hidden>+ Post an event</button></div>
+  <div class="ev-chips" id="evChips"></div>
+  <div class="ev-grid" id="evGrid"></div>
 </section>
 <section class="view" id="saved">
   <div class="page-head"><div><small data-i18n="rw">RENTER WORKSPACE</small><h1 data-i18n="sv_h">Saved spaces</h1><p id="savedSub">Spaces you save will appear here.</p></div><button class="outline" data-go="explore">Explore spaces</button></div>
@@ -632,6 +639,17 @@
 <div class="tour" id="tour" hidden><div class="tour-spot" id="tourSpot"></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle"><small id="tourStep">1 of 4</small><h3 id="tourTitle"></h3><p id="tourText"></p><div class="tour-acts"><button class="link" type="button" id="tourSkip">Skip tour</button><span><button class="outline sm" type="button" id="tourBack">Back</button><button class="primary sm" type="button" id="tourNext">Next →</button></span></div></div></div>
 <div class="backdrop" id="userModal"><div class="modal modal-user" role="dialog" aria-modal="true" aria-labelledby="upName"><button class="x" data-close="userModal" aria-label="Close">×</button><div id="upBody"></div></div></div>
 <div class="backdrop" id="offerModal"><div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="ofTitle"><button class="x" data-close="offerModal" aria-label="Close">×</button><form id="ofForm" novalidate><small>NEGOTIATE</small><h2 id="ofTitle">Make an offer</h2><p class="rp-space" id="ofSpace"></p><label><span>Your monthly rent offer</span><div class="offer-in big"><span>৳</span><input type="number" name="amount" min="0" step="500" inputmode="numeric" placeholder="e.g. 11000" required></div><small class="of-hint" id="ofHint"></small></label><p class="req-err" id="ofErr" role="alert" hidden></p><p class="rp-privacy">Offers aren't binding until the owner accepts the booking.</p><div class="req-actions"><button class="outline" type="button" data-close="offerModal">Cancel</button><button class="primary" type="submit">Send offer</button></div></form></div></div>
+<div class="backdrop" id="eventModal"><div class="modal modal-ev" role="dialog" aria-modal="true" aria-labelledby="evTitle"><button class="x" data-close="eventModal" aria-label="Close">×</button><div id="evBody"></div></div></div>
+<div class="backdrop" id="evFormModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="evFormTitle"><button class="x" data-close="evFormModal" aria-label="Close">×</button><form id="evForm" class="lf ev-form" novalidate><small>EVENT OR OCCASION</small><h2 id="evFormTitle">Post an event</h2><p>Rent your space for a fixed time, stall by stall.</p>
+  <label>Event title<input name="title" maxlength="70" placeholder="e.g. Pohela Boishakh Mela 1434"></label>
+  <div class="two"><label>Occasion<select name="occasion"></select></label><label>Area<select name="location"><option value="">Choose area</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label></div>
+  <label><span>Exact place <em class="opt">optional</em></span><input name="address" maxlength="90" placeholder="e.g. Road 8, open ground near the lake"></label>
+  <div class="two"><label>Starts<input name="start" type="date"></label><label>Ends<input name="end" type="date"></label></div>
+  <div class="two"><label>Opens daily at<input name="open" type="time"></label><label>Closes daily at<input name="close" type="time"></label></div>
+  <div class="two"><label>Price per stall (৳, whole event)<input name="price" type="number" min="100" step="100" inputmode="numeric" placeholder="e.g. 4500"></label><label>Number of stalls<input name="slots" type="number" min="1" max="200" inputmode="numeric" placeholder="e.g. 20"></label></div>
+  <label><span>Apply by <em class="opt">optional</em></span><input name="deadline" type="date"></label>
+  <label>Description<textarea name="desc" rows="3" maxlength="500" placeholder="What's the event, who's it for, and what does each stall include (size, table, light, water)?"></textarea></label>
+  <p class="req-err" id="evErr" role="alert" hidden></p><div class="req-actions"><button class="outline" type="button" data-close="evFormModal">Cancel</button><button class="primary" type="submit">Publish event</button></div></form></div></div>
 <div class="backdrop" id="addModal"><div class="modal modal-lg"><button class="x" data-close="addModal" aria-label="Close">×</button><small>OWNER TOOLS</small><h2 id="lfTitle">Add a new space</h2><p id="lfSub">Fill in the details renters care about most. You can edit them any time.</p>
 <form id="addForm" novalidate>
 <label>Space name<input name="name" maxlength="60" placeholder="e.g. Uttara Corner Shop" required></label>
@@ -642,6 +660,7 @@
 <fieldset class="lf-fac"><legend>Facilities</legend>
 <label><input type="checkbox" name="fac" value="Electricity"><span>⚡ Electricity</span></label><label><input type="checkbox" name="fac" value="Water"><span>◉ Water</span></label><label><input type="checkbox" name="fac" value="Parking"><span>▤ Parking</span></label><label><input type="checkbox" name="fac" value="Washroom"><span>♧ Washroom</span></label>
 </fieldset>
+<fieldset class="lf-terms"><legend>Rental terms <em class="opt">optional · used for the move-in cost</em></legend><div class="two"><label>Advance<select name="advance"><option value="0">No advance</option><option value="1">1 month</option><option value="2" selected>2 months</option><option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option></select></label><label>Security deposit (৳)<input name="deposit" type="number" min="0" step="500" inputmode="numeric" placeholder="e.g. 12000"></label></div><div class="two"><label>Electricity / month (৳)<input name="elec" type="number" min="0" step="50" inputmode="numeric" placeholder="estimate, e.g. 800"></label><label>Water / month (৳)<input name="water" type="number" min="0" step="50" inputmode="numeric" placeholder="estimate, e.g. 300"></label></div></fieldset>
 <label>Description<textarea name="description" rows="3" maxlength="400" placeholder="What makes this space a good fit? Foot traffic, nearby shops, opening hours…"></textarea></label>
 <div class="lf-photos"><span class="lf-lab">Photos <em class="opt">up to 3 · the first one is the cover</em></span><div class="lf-grid" id="lfGrid"></div><input type="file" id="lfFile" accept="image/*" multiple hidden></div>
 <p class="req-err" id="lfErr" role="alert" hidden></p>
