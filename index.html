@@ -517,7 +517,7 @@
       <label><span data-i18n="f_rent">Maximum monthly rent (৳)</span><input id="budget" type="number" min="0" placeholder="e.g. 15000"></label>
       <label><span data-i18n="f_size">Required size (sq ft)</span><input id="size" type="number" min="0" placeholder="e.g. 120"></label>
     </div>
-    <div class="facilities"><b data-i18n="f_fac">Must-have facilities</b><label><input type="checkbox" value="Electricity"> ⚡ Electricity</label><label><input type="checkbox" value="Water"> ◉ Water</label><label><input type="checkbox" value="Parking"> ▤ Parking</label><label><input type="checkbox" value="Washroom"> ♧ Washroom</label><button class="primary" id="recommend" data-i18n="f_go">✦ Get AI recommendations</button></div>
+    <div class="facilities"><b data-i18n="f_fac">Must-have facilities</b><label><input type="checkbox" value="Electricity"> ⚡ Electricity</label><label><input type="checkbox" value="Water"> ◉ Water</label><label><input type="checkbox" value="Parking"> ▤ Parking</label><label><input type="checkbox" value="Washroom"> ♧ Washroom</label><label class="daily-f"><input type="checkbox" id="dailyOnly" value="daily"> 📅 <span data-i18n="f_daily">By the day</span></label><button class="primary" id="recommend" data-i18n="f_go">✦ Get AI recommendations</button></div>
     <p class="note">Smart search understands English, Banglish and Bangla using built-in language rules, and ranking uses transparent weighted matching. Neither is a trained ML model yet.</p>
   </section>
   <div class="recent" id="recent" hidden><div class="recent-h"><b data-i18n="recent">Recently viewed</b></div><div class="recent-row" id="recentRow"></div></div>
@@ -637,6 +637,8 @@
 <label>Space name<input name="name" maxlength="60" placeholder="e.g. Uttara Corner Shop" required></label>
 <div class="two"><label>Location<select name="location" required><option value="">Select area</option><option>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label><label>Best suited for<select name="business"><option>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Office</option><option>Salon</option></select></label></div>
 <div class="two"><label>Monthly rent (৳)<input name="rent" type="number" min="500" step="100" inputmode="numeric" placeholder="e.g. 12000" required></label><label>Size (sq ft)<input name="size" type="number" min="10" inputmode="numeric" placeholder="e.g. 120" required></label></div>
+<label class="lf-daily"><input type="checkbox" name="daily"><span><b>📅 Also rent by the day</b><small>For pop-ups, melas, Eid bazars and weekend stalls. Renters pick free days on a calendar.</small></span></label>
+<div class="lf-dayrow" id="lfDayRow" hidden><label>Daily rate (৳)<input name="dayRate" type="number" min="100" step="50" inputmode="numeric" placeholder="e.g. 700"></label></div>
 <fieldset class="lf-fac"><legend>Facilities</legend>
 <label><input type="checkbox" name="fac" value="Electricity"><span>⚡ Electricity</span></label><label><input type="checkbox" name="fac" value="Water"><span>◉ Water</span></label><label><input type="checkbox" name="fac" value="Parking"><span>▤ Parking</span></label><label><input type="checkbox" name="fac" value="Washroom"><span>♧ Washroom</span></label>
 </fieldset>
