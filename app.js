@@ -83,7 +83,7 @@ function priceBlock(s){const p=priceInfo(s);if(!p)return '';const d=p.diff,cls=d
 /* ---------- 14. Similar spaces ---------- */
 function similarTo(s){return spaces.filter(x=>x.id!==s.id&&isListed(x)).map(x=>({x,k:(x.business===s.business?3:0)+(x.location===s.location?2:0)+(1-Math.min(1,Math.abs(x.rent-s.rent)/s.rent))*2})).sort((a,b)=>b.k-a.k).slice(0,3).map(o=>o.x)}
 function similarBlock(s){const l=similarTo(s);if(!l.length)return '';
-  return `<div class="sim"><b class="sim-h">Similar spaces</b>${l.map(x=>`<button type="button" class="sim-item" data-open="${x.id}"><span class="sim-th ${x.v||'v6'}${photoCls(x)}"${photoAttr(x)}></span><span class="sim-t"><b>${safe(x.name)}</b><small>${safe(x.location)} · ${x.size} sq ft</small></span><span class="sim-p">${money(x.rent)}</span></button>`).join('')}</div>`}
+  return `<div class="sim"><b class="sim-h">Similar spaces</b>${l.map(x=>`<button type="button" class="sim-item" data-open="${x.id}"><span class="sim-th ot-th ${x.v||'v6'}${photoCls(x)}"${photoAttr(x)}></span><span class="sim-t"><b>${safe(x.name)}</b><small>${safe(x.location)} · ${x.size} sq ft</small></span><span class="sim-p">${money(x.rent)}</span></button>`).join('')}</div>`}
 
 /* ---------- 1. Saved spaces (♡) ----------
    Renters save spaces from a card or the details window.
@@ -105,7 +105,7 @@ function renderSaved(){const c=$('savedCount');if(!c)return;const ids=mySaved(),
 let recentMap=loadObj('sm_recent');
 function addRecent(id){if(!current)return;const l=(recentMap[current.id]||[]).filter(x=>x!==id);l.unshift(id);recentMap[current.id]=l.slice(0,8);try{localStorage.setItem('sm_recent',JSON.stringify(recentMap))}catch(e){}renderRecent()}
 function renderRecent(){const box=$('recent');if(!box)return;const l=(current&&recentMap[current.id]||[]).map(id=>spaces.find(s=>s.id===id)).filter(s=>s&&isListed(s)).slice(0,6);box.hidden=!l.length;if(!l.length)return;
-  $('recentRow').innerHTML=l.map(s=>`<button type="button" class="rc-item" data-open="${s.id}"><span class="rc-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><span><b>${safe(s.name)}</b><small>${money(s.rent)} · ${safe(s.location)}</small></span></button>`).join('')}
+  $('recentRow').innerHTML=l.map(s=>`<button type="button" class="rc-item" data-open="${s.id}"><span class="rc-th ot-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><span><b>${safe(s.name)}</b><small>${money(s.rent)} · ${safe(s.location)}</small></span></button>`).join('')}
 
 /* ---------- 11. Share a listing ---------- */
 const spaceLink=id=>location.href.split('#')[0]+'#/space/'+id;
@@ -544,7 +544,7 @@ $('detail').addEventListener('click',e=>{
 });
 $('detail').addEventListener('change',e=>{if(e.target.name==='duration'){const s=spaces.find(x=>x.id===activeId);$('detail').querySelector('.req-total').textContent=money(s.rent*+e.target.value)}});
 $('detail').addEventListener('submit',e=>{if(e.target.id!=='reqForm')return;e.preventDefault();const f=e.target,err=f.querySelector('.req-err'),s=spaces.find(x=>x.id===activeId);
-  if(!f.start.value||f.start.value<todayISO()){err.textContent='Please choose a start date from today onward.';err.hidden=false;f.start.focus();return}
+  if(!f.start.value||f.start.value<todayISO()){err.textContent='Please choose a start date from today onward.';err.hidden=false;f.start.focus();return}if(f.visit&&f.visit.value&&(f.visit.value<todayISO()||f.visit.value>f.start.value)){err.textContent='Plan the visit between today and your start date.';err.hidden=false;f.visit.focus();return}
   if(s.available===false){err.textContent='Sorry, this space was just booked by someone else.';err.hidden=false;return}
   bookings.push({id:Date.now(),spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.rent,start:f.start.value,duration:+f.duration.value,message:f.message.value.trim(),visit:f.visit.value?{date:f.visit.value,slot:f.slot.value}:null,status:'Pending',date:new Date().toISOString()});notify(s.ownerId,'📩',`${current.name} requested ${s.name}.`,'owner');
   save();$('detailModal').classList.remove('show');render();toast("Request sent to the owner. You'll see their reply in My bookings.")});
