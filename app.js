@@ -564,6 +564,23 @@ function resetSearch(){const inp=$('nlInput');if(!inp)return;const had=inp.value
   inp.value='';$('nlResult').hidden=true;['location','business','budget','size'].forEach(id=>$(id).value='');document.querySelectorAll('.facilities input').forEach(c=>c.checked=false);
   if(had){req=requirements();try{render()}catch(e){}}}
 
+
+/* ---------- Landing: working hero search + live event tickets ----------
+   The hero box is a real search: what the visitor types is run through the
+   smart search after they log in (or straight away if already logged in).
+   The ticket stack in "Pop-ups & events" is drawn from the real events. */
+const lpQ=$('lpQ');
+lpQ.addEventListener('focus',()=>$('lpSearch').classList.add('typing'));
+lpQ.addEventListener('blur',()=>{if(!lpQ.value)$('lpSearch').classList.remove('typing')});
+$('lpSearch').onsubmit=e=>{e.preventDefault();const q=lpQ.value.trim()||$('typed').textContent.trim();
+  if(current){go('#/app');view('explore');setTimeout(()=>{$('nlInput').value=q;runSmartSearch(q)},120);return}
+  try{sessionStorage.setItem('sm_pending_q',q)}catch(err){}go('#/login');setTimeout(()=>toast('Log in or create a free account to see your matches.'),150)};
+function runPendingQuery(){let q=null;try{q=sessionStorage.getItem('sm_pending_q');sessionStorage.removeItem('sm_pending_q')}catch(e){}if(!q||!current)return false;view('explore');setTimeout(()=>{$('nlInput').value=q;runSmartSearch(q)},250);return true}
+function renderTickets(){const box=$('lpTickets');if(!box)return;const t=iso(new Date()),l=events.filter(e=>e.end>=t&&!e.closed).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
+  box.innerHTML=l.map((e,i)=>`<div class="lp-ticket oc-${Object.keys(OCCASIONS).indexOf(e.occasion)}" style="--r:${[-4,3,-1][i]}deg;--d:${i}"><div class="lt-main"><span class="lt-emoji">${OCCASIONS[e.occasion]||'🎪'}</span><div><small>${safe(e.occasion)}</small><b>${safe(e.title)}</b><em>⌖ ${safe(e.location)} · ${fmtRange(e)}</em></div></div><div class="lt-stub"><b>${money(e.price)}</b><small>per stall</small><em>${left(e)} left</em></div></div>`).join('')}
+renderTickets();
+document.addEventListener('click',e=>{if(e.target.closest('[data-pop-go]')){if(current){go('#/app');setTimeout(()=>view('events'),80)}else{try{sessionStorage.setItem('sm_pending_view','events')}catch(err){}go('#/signup')}}});
+
 /* ---------- 2a. Exact-match filter ----------
    Off (default): every space is shown, ranked by match score,
    with problems flagged on the card.
@@ -977,7 +994,7 @@ function setSession(u){current=u;try{u?localStorage.setItem('sm_session',u.id):l
 function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',admin=current.role==='admin',roleTxt=admin?'Administrator':owner?'Space owner account':'Renter account';['sideAvatar','hdrAvatar','lpAvatar'].forEach(id=>paintAv($(id),current));$('lpAvatar').title='Signed in as '+current.name;$('sideName').textContent=current.name;$('sideRole').textContent=admin?'Administrator':owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt;renderNotifs()}
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authError(msg,field){const el=$('authError');document.querySelectorAll('.auth-form [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(!msg){el.hidden=true;return}el.textContent=msg;el.hidden=false;if(field){field.setAttribute('aria-invalid','true');field.focus()}}
-function afterLogin(isNew){$('loginForm').reset();$('signupForm').reset();authError('');go('#/app');view(homeView());render();let pend=null;try{pend=sessionStorage.getItem('sm_pending');sessionStorage.removeItem('sm_pending')}catch(e){}const ps=pend&&spaces.find(x=>x.id==pend);if(ps)setTimeout(()=>openDetail(ps),300);else setTimeout(()=>startTour(),700);toast(isNew?`Welcome to SpaceMatch, ${firstName()}!`:`Welcome back, ${firstName()}!`)}
+function afterLogin(isNew){$('loginForm').reset();$('signupForm').reset();authError('');go('#/app');view(homeView());render();let pend=null;try{pend=sessionStorage.getItem('sm_pending');sessionStorage.removeItem('sm_pending')}catch(e){}const ps=pend&&spaces.find(x=>x.id==pend);let pv=null;try{pv=sessionStorage.getItem('sm_pending_view');sessionStorage.removeItem('sm_pending_view')}catch(e){}if(ps)setTimeout(()=>openDetail(ps),300);else if(runPendingQuery()){}else if(pv){setTimeout(()=>view(pv),120)}else setTimeout(()=>startTour(),700);toast(isNew?`Welcome to SpaceMatch, ${firstName()}!`:`Welcome back, ${firstName()}!`)}
 $('loginForm').onsubmit=e=>{e.preventDefault();const f=e.target,email=f.email.value.trim().toLowerCase(),pw=f.password.value;if(!emailOk(email))return authError('Enter a valid email address.',f.email);if(!pw)return authError('Enter your password.',f.password);const u=users.find(x=>x.email===email);if(!u||u.pw!==hashPw(pw))return authError('Email or password is incorrect.',f.password);if(u.suspended)return authError('This account has been suspended. Contact support@spacematch.app for help.');setSession(u);afterLogin(false)};
 $('signupForm').onsubmit=e=>{e.preventDefault();const f=e.target,name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),pw=f.password.value,role=f.role.value;if(name.length<2)return authError('Enter your full name.',f.name);if(!emailOk(email))return authError('Enter a valid email address.',f.email);if(pw.length<6)return authError('Password must be at least 6 characters.',f.password);if(users.some(x=>x.email===email))return authError('An account with this email already exists. Log in instead.',f.email);const u={id:'u'+Date.now(),name,email,pw:hashPw(pw),role,created:new Date().toISOString()};users.push(u);saveUsers();setSession(u);afterLogin(true)};
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{const role=b.dataset.demo,email=`demo.${role}@spacematch.app`;let u=users.find(x=>x.email===email);if(u&&u.suspended){u.suspended=false;saveUsers()}if(!u){u={id:'demo-'+role,name:{owner:'Demo Owner',renter:'Demo Renter',admin:'Demo Admin'}[role],email,pw:hashPw('demo123'),role,created:new Date().toISOString()};users.push(u);saveUsers()}setSession(u);afterLogin(false)});
@@ -1088,9 +1105,11 @@ if(!reduceMotion){
 const QUERIES=[
 {q:'A food stall in Uttara, around 140 sq ft, under ৳15,000 with electricity',chips:['📍 Uttara','🏪 Food Stall','▦ ~140 sq ft','৳ ≤ 15,000','⚡ Electricity']},
 {q:'Retail shop in Mirpur under ৳12,000 with water',chips:['📍 Mirpur','🛍️ Retail Shop','৳ ≤ 12,000','◉ Water']},
+{q:'Mirpur e 12 hajar er moddhe dokan, pani lagbe',chips:['📍 Mirpur','🛍️ Retail Shop','৳ ≤ 12,000','◉ Water']},
+{q:'বৈশাখী মেলায় দুই দিনের জন্য স্টল',chips:['🎉 Mela stall','📅 By the day']},
 {q:'Salon space in Mohammadpur with a washroom',chips:['📍 Mohammadpur','💇 Salon','♧ Washroom']}];
 if(!reduceMotion){const typed=$('typed'),chips=$('typedChips');let qi=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-(async function loop(){while(true){const {q,chips:c}=QUERIES[qi];chips.innerHTML='';typed.textContent='';for(const ch of q){while(root.getAttribute('data-screen')!=='landing'||document.hidden)await sleep(500);typed.textContent+=ch;await sleep(34+Math.random()*36)}await sleep(300);for(const t of c){const s=document.createElement('span');s.textContent=t;chips.appendChild(s);await sleep(220)}await sleep(3400);qi=(qi+1)%QUERIES.length}})()}
+(async function loop(){while(true){const {q,chips:c}=QUERIES[qi];chips.innerHTML='';typed.textContent='';for(const ch of q){while(root.getAttribute('data-screen')!=='landing'||document.hidden||$('lpSearch').classList.contains('typing'))await sleep(500);typed.textContent+=ch;await sleep(34+Math.random()*36)}await sleep(300);for(const t of c){const s=document.createElement('span');s.textContent=t;chips.appendChild(s);await sleep(220)}await sleep(3400);qi=(qi+1)%QUERIES.length}})()}
 else $('typedChips').innerHTML=QUERIES[0].chips.map(c=>`<span>${c}</span>`).join('');
 
 /* ---------- Landing: "How it works" follows your scroll ---------- */
