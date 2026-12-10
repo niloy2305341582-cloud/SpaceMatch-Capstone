@@ -10717,3 +10717,460 @@ html[data-lang="bn"] body {
   top: auto;
   bottom: 12px;
 }
+
+/* =========================================================
+   32. LANDING UPGRADE — working hero search, new feature
+   tiles, Pop-ups & events section with ticket stack
+   ========================================================= */
+.lp-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 8px 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15.5px;
+  position: relative;
+  z-index: 2;
+}
+
+.lp-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.lp-typed-wrap {
+  position: absolute;
+  left: 50px;
+  right: 110px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.lp-search.typing .lp-typed-wrap {
+  display: none;
+}
+
+.lp-search:focus-within {
+  box-shadow: var(--lp-shadow), 0 0 0 5px color-mix(in srgb, var(--lp-a) 18%, transparent);
+}
+
+.lp-search-go {
+  position: relative;
+  z-index: 2;
+}
+
+.lp-search-hint {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* New bento tiles */
+.lp-bv-lang {
+  display: grid;
+  gap: 6px;
+}
+
+.lp-bv-lang span {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 11px;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--inset);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-bv-lang span:nth-child(2) {
+  margin-left: 14px;
+  background: color-mix(in srgb, var(--lp-a) 14%, var(--surface));
+}
+
+.lp-bv-lang span:nth-child(3) {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", inherit;
+}
+
+.lp-bv-verify {
+  display: grid;
+  gap: 8px;
+}
+
+.lp-vb {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #0ea5e91f;
+  color: #0284c7;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .lp-vb {
+  color: #7dd3fc;
+}
+
+.lp-bv-verify small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Pop-ups & events */
+.lp-pop {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 48px;
+}
+
+.lp-pop-copy h2 {
+  font: 800 clamp(34px, 4.6vw, 56px) / 1.04 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 18px 0 14px;
+}
+
+.lp-pop-copy > p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+
+.lp-pop-list {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  margin: 26px 0 28px;
+  padding: 0;
+}
+
+.lp-pop-list li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.lp-pop-list li > span {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: var(--lp-card);
+  border: 1px solid var(--line);
+}
+
+.lp-pop-list b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.lp-pop-list small {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lp-cta-left {
+  justify-content: flex-start;
+}
+
+.lp-pop-vis {
+  position: relative;
+  min-height: 430px;
+}
+
+.lp-tickets {
+  display: grid;
+  gap: 16px;
+  padding: 10px 0 0 20px;
+}
+
+.lp-ticket {
+  --notch: 12px;
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  border-radius: 18px;
+  color: #fff;
+  box-shadow: 0 24px 50px -24px #0007;
+  transform: rotate(var(--r));
+  transition: transform 0.35s cubic-bezier(.2, .8, .2, 1);
+  animation: lpTicketIn 0.7s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--d) * 120ms);
+  -webkit-mask: radial-gradient(circle var(--notch) at calc(100% - 120px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at calc(100% - 120px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle var(--notch) at calc(100% - 120px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at calc(100% - 120px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.lp-ticket:nth-child(2) {
+  margin-left: 34px;
+}
+
+.lp-ticket:hover {
+  transform: rotate(0) translateY(-4px) scale(1.02);
+}
+
+@keyframes lpTicketIn {
+  from { opacity: 0; transform: translateY(24px) rotate(var(--r)); }
+}
+
+.lt-main {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 18px 18px 20px;
+  min-width: 0;
+}
+
+.lt-emoji {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: #ffffff2e;
+}
+
+.lt-main small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.lt-main b {
+  display: block;
+  font: 800 17px/1.2 var(--font-display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lt-main em {
+  font-style: normal;
+  font-size: 12.5px;
+  opacity: 0.9;
+}
+
+.lt-main > div {
+  min-width: 0;
+}
+
+.lt-stub {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 14px 10px;
+  border-left: 2px dashed #ffffff66;
+  text-align: center;
+}
+
+.lt-stub b {
+  font: 800 18px var(--font-display);
+}
+
+.lt-stub small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.lt-stub em {
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff33;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lp-cal-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 270px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--lp-card);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--lp-shadow);
+  animation: lpFloat 6s ease-in-out infinite;
+}
+
+@keyframes lpFloat {
+  50% { transform: translateY(-8px); }
+}
+
+.lp-cal-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+}
+
+.lp-cal-top b {
+  color: var(--ink);
+}
+
+.lp-cal-top span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lp-cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.lp-cal-row i {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--faint);
+}
+
+.lp-cal-row i.wk {
+  color: #d97706;
+}
+
+.lp-cal-row.days {
+  margin-top: 6px;
+}
+
+.lp-cal-row.days span {
+  padding: 7px 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.lp-cal-row.days span.sel {
+  background: var(--lp-a);
+  border-color: var(--lp-a);
+  color: #fff;
+  animation: lpPick 2.6s ease-in-out infinite;
+}
+
+.lp-cal-row.days span.sel + span.sel {
+  animation-delay: 0.2s;
+}
+
+@keyframes lpPick {
+  0%, 100% { transform: none; }
+  10% { transform: scale(1.12); }
+  20% { transform: none; }
+}
+
+.lp-cal-sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.lp-cal-sum b {
+  font: 800 18px var(--font-display);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-ticket,
+  .lp-cal-card,
+  .lp-cal-row.days span.sel {
+    animation: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .lp-pop {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .lp-pop-vis {
+    min-height: 0;
+    padding-bottom: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lp-ticket {
+    grid-template-columns: 1fr 92px;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .lp-ticket:nth-child(2) {
+    margin-left: 12px;
+  }
+
+  .lp-tickets {
+    padding-left: 0;
+  }
+
+  .lt-main {
+    padding: 14px;
+  }
+
+  .lt-emoji {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .lp-cal-card {
+    position: relative;
+    width: auto;
+    margin-top: 18px;
+  }
+
+  .lp-pop-vis {
+    padding-bottom: 0;
+  }
+
+  .lp-typed-wrap {
+    right: 90px;
+    left: 44px;
+  }
+
+  .lp-pop-copy > p {
+    font-size: 16px;
+  }
+}
+
+.lp-typed-wrap .lp-typed {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 600px) {
+  .lp-ticket {
+    transform: rotate(calc(var(--r) / 3));
+    margin-right: 6px;
+  }
+}
