@@ -7541,3 +7541,277 @@ body.has-tray main {
 .st-review::before {
   display: none !important;
 }
+
+/* =========================================================
+   22. ADMIN PANEL — moderation of reports, listings, users
+   ========================================================= */
+html:not([data-role="admin"]) .nav[data-view="admin"],
+html[data-role="admin"] .nav[data-view="bookings"],
+html[data-role="admin"] .nav[data-view="owner"] {
+  display: none;
+}
+
+.adm-stats {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.adm-stats strong em {
+  font-style: normal;
+  font-size: 0.55em;
+  color: var(--faint);
+  margin-left: 2px;
+}
+
+.adm-stats .warn strong {
+  color: var(--warn);
+}
+
+.adm-tabs {
+  margin: 0 0 18px;
+  width: fit-content;
+}
+
+.adm-sub {
+  margin: -6px 0 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.adm-pane[hidden] {
+  display: none;
+}
+
+.adm-table td {
+  vertical-align: middle;
+}
+
+.muted-s {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.danger-o {
+  color: var(--err) !important;
+}
+
+.danger-o:hover {
+  border-color: var(--err-line) !important;
+  background: var(--err-soft) !important;
+}
+
+.st-hidden {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.adm-av {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.you {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--inset);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.role-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--inset);
+  color: var(--text);
+}
+
+.role-tag.r-owner {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.role-tag.r-admin {
+  background: #7c3aed1f;
+  color: #7c3aed;
+}
+
+[data-theme="dark"] .role-tag.r-admin {
+  color: #c4b5fd;
+}
+
+/* Report cards */
+.adm-rep {
+  display: grid;
+  gap: 8px;
+}
+
+.adm-rep.is-open {
+  border-left: 3px solid var(--warn);
+}
+
+.adm-rep.is-done {
+  opacity: 0.85;
+}
+
+.ar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ar-top small {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.ar-ref {
+  font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--inset);
+}
+
+.ar-reason {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--inset);
+  color: var(--ink);
+}
+
+.ar-reason.r-scam,
+.ar-reason.r-inappropriate {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.adm-rep h3 {
+  margin: 4px 0 0;
+  font: 700 16px/1.35 var(--font-display);
+  color: var(--ink);
+}
+
+.adm-rep h3 span {
+  font: 500 13px var(--font-body, inherit);
+  color: var(--muted);
+}
+
+.adm-rep blockquote {
+  margin: 2px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--inset);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--text);
+}
+
+.ar-nodet,
+.ar-by {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ar-by b {
+  color: var(--ink);
+}
+
+.ar-many {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.ar-res {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.adm-rep .rq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.adm-rep .rq-actions button {
+  margin: 0;
+}
+
+/* Owner notice when a listing was hidden */
+.report-notice.bad {
+  border-color: var(--err-line);
+  background: var(--err-soft);
+}
+
+.report-notice.bad > span {
+  color: var(--err);
+}
+
+@media (max-width: 900px) {
+  .adm-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .adm-tabs {
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+#admReports {
+  display: grid;
+  gap: 12px;
+}
+
+.adm-rep {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.adm-rep.is-open {
+  border-left: 3px solid var(--warn);
+}
+
+@media (max-width: 700px) {
+  .adm-tabs,
+  #admRepFilter {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .adm-tabs button,
+  #admRepFilter button {
+    padding-left: 6px;
+    padding-right: 6px;
+    justify-content: center;
+  }
+
+  .ar-top small {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
