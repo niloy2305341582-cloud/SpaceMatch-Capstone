@@ -97,7 +97,7 @@
         </div>
         <div class="lp-fl lp-fl1"><span class="lp-fl-ok">✓</span><div><b>Booking request sent</b><small>Uttara Corner Food Stall</small></div></div>
         <div class="lp-fl lp-fl2"><span class="lp-ring lp-ring-sm" style="--p:98"><b>98</b></span><div><b>Top match</b><small>5 of 5 factors fit</small></div></div>
-        <div class="lp-fl lp-fl3"><span class="flag">Over budget by ৳3,000</span></div>
+        <div class="lp-fl lp-fl3"><span class="lp-okchip">✓ ৳3,000 under budget</span></div>
       </div>
     </section>
 
@@ -124,7 +124,7 @@
           <article class="lp-step" data-step="1">
             <span class="lp-step-n">02</span>
             <h3>Get spaces ranked for you</h3>
-            <p>Every available listing is scored on five factors and sorted best-first, with a clear % match and honest warnings when something doesn't fit.</p>
+            <p>Every available listing is scored on five factors and sorted best-first, with a clear % match and a short note on what fits and what doesn't.</p>
             <div class="lp-step-vis"></div>
           </article>
           <article class="lp-step" data-step="2">
@@ -150,7 +150,7 @@
               <div class="lp-pcard-h"><b>Top matches</b><small>3 of 6 fit</small></div>
               <div class="lp-prow top"><span class="lp-ring" style="--p:98"><b>98%</b></span><div><b>Uttara Corner Food Stall</b><small>Uttara · ৳12,000/mo</small></div></div>
               <div class="lp-prow"><span class="lp-ring" style="--p:87"><b>87%</b></span><div><b>Uttara Mini Retail Space</b><small>Uttara · ৳14,000/mo</small></div></div>
-              <div class="lp-prow"><span class="lp-ring" style="--p:65"><b>65%</b></span><div><b>Banani Compact Kiosk</b><small>Banani · ৳15,000/mo</small><span class="flag">Missing Water</span></div></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:65"><b>65%</b></span><div><b>Banani Compact Kiosk</b><small>Banani · ৳15,000/mo</small><span class="lp-note">3 of 4 facilities</span></div></div>
             </div>
           </div>
           <div class="lp-panel" data-panel="2">
@@ -159,7 +159,7 @@
               <b class="lp-pname">Uttara Corner Food Stall</b>
               <div class="lp-pstats"><div><small>Rent</small><b>৳12,000</b></div><div><small>Size</small><b>120 sq ft</b></div><div><small>Match</small><b>98%</b></div></div>
               <span class="lp-pbtn">Request this space →</span>
-              <div class="lp-ptoast"><span>✓</span> Request sent · <em>Pending</em></div>
+              <div class="lp-ptoast"><span>✓</span> Request sent · <em class="ok">Owner notified</em></div>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@
           <label>Location<select name="location"><option value="">Any location</option><option selected>Uttara</option><option>Mirpur</option><option>Dhanmondi</option><option>Banani</option><option>Mohammadpur</option></select></label>
           <label>Business<select name="business"><option value="">Any business</option><option selected>Food Stall</option><option>Retail Shop</option><option>Kiosk</option><option>Salon</option></select></label>
           <label><span class="lp-lab">Max rent <output id="demoBudgetOut">৳15,000</output></span><input type="range" name="budget" min="5000" max="25000" step="500" value="15000"></label>
-          <label><span class="lp-lab">Size <output id="demoSizeOut">140 sq ft</output></span><input type="range" name="size" min="60" max="200" step="10" value="140"></label>
+          <label><span class="lp-lab">Size <output id="demoSizeOut">120 sq ft</output></span><input type="range" name="size" min="60" max="200" step="10" value="120"></label>
           <fieldset class="lp-demo-fac"><legend>Must-have</legend>
             <label><input type="checkbox" name="fac" value="Electricity" checked><span>⚡ Electricity</span></label>
             <label><input type="checkbox" name="fac" value="Water"><span>◉ Water</span></label>
@@ -211,21 +211,21 @@
           <p>Area, business type, rent, size and must-have facilities. Results re-rank as you type.</p>
           <div class="lp-bv lp-bv-chips"><span class="on">Uttara</span><span>Food Stall</span><span class="on">≤ ৳15k</span><span>140 sq ft</span><span class="on">⚡ Electricity</span><span>Water</span></div>
         </button>
-        <button class="lp-bc" type="button" data-feature="results" style="--tone:var(--lp-d)">
-          <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span>
-          <h3>Honest warnings</h3>
-          <div class="lp-bv lp-bv-flags"><span class="flag">Over budget by ৳3,000</span><span class="flag">Missing Electricity</span></div>
+        <button class="lp-bc" type="button" data-feature="results" style="--tone:#12b76a">
+          <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg></span>
+          <h3>Clear fit notes</h3>
+          <div class="lp-bv lp-bv-flags"><span class="lp-okchip">✓ ৳3,000 under budget</span><span class="lp-okchip">✓ Electricity</span><span class="lp-note">No parking</span></div>
         </button>
         <button class="lp-bc" type="button" data-feature="bookings" style="--tone:var(--lp-c)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span>
           <h3>Booking tracker</h3>
-          <div class="lp-bv lp-bv-rows"><div><span>Uttara Food Stall</span><em>Pending</em></div><div><span>Mirpur Retail Unit</span><em>Pending</em></div></div>
+          <div class="lp-bv lp-bv-rows"><div><span>Uttara Food Stall</span><em class="ok">Accepted</em></div><div><span>Mirpur Retail Unit</span><em class="wait">Awaiting reply</em></div></div>
         </button>
         <button class="lp-bc lp-bc-owner" type="button" data-feature="owner" style="--tone:var(--lp-b)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
           <h3>Owner dashboard</h3>
           <p>Publish a space in under a minute and manage every listing from one place.</p>
-          <div class="lp-bv lp-bv-table"><div><b>Banani Kiosk</b><span>৳15,000</span><em>Live</em></div><div><b>Uttara Corner Shop</b><span>৳12,000</span><em>Live</em></div></div>
+          <div class="lp-bv lp-bv-table"><div><b>Banani Kiosk</b><span>৳15,000</span><em class="ok">Live</em></div><div><b>Uttara Corner Shop</b><span>৳12,000</span><em class="ok">Live</em></div></div>
         </button>
         <button class="lp-bc" type="button" data-route="#/signup" style="--tone:var(--lp-a)">
           <span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>
@@ -280,15 +280,15 @@
           <div class="lp-aud-copy">
             <h3>Stop scrolling. Start matching.</h3>
             <p>Vendors, food sellers, retailers and first-time founders find the right spot without brokers, group chats or walking the streets.</p>
-            <ul class="lp-checks"><li>Search by area, budget, size and facilities</li><li>A % match on every single listing</li><li>Clear warnings before you waste a visit</li><li>Send and track booking requests</li></ul>
+            <ul class="lp-checks"><li>Search by area, budget, size and facilities</li><li>A % match on every single listing</li><li>Know what fits before you visit</li><li>Send and track booking requests</li></ul>
             <button class="lp-btn lp-btn-ink guest-only" type="button" data-route="#/signup" data-pick="renter">Find my space →</button>
             <button class="lp-btn lp-btn-ink user-only" type="button" data-route="#/app">Open the app →</button>
           </div>
           <div class="lp-aud-vis">
             <div class="lp-pcard">
               <div class="lp-pcard-h"><b>My bookings</b><small>2 requests</small></div>
-              <div class="lp-prow"><span class="lp-ring" style="--p:98"><b>98%</b></span><div><b>Uttara Corner Food Stall</b><small>৳12,000/mo · Requested today</small></div><em class="lp-pend">Pending</em></div>
-              <div class="lp-prow"><span class="lp-ring" style="--p:87"><b>87%</b></span><div><b>Uttara Mini Retail Space</b><small>৳14,000/mo · Requested today</small></div><em class="lp-pend">Pending</em></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:98"><b>98%</b></span><div><b>Uttara Corner Food Stall</b><small>৳12,000/mo · Accepted today</small></div><em class="lp-pend ok">Accepted</em></div>
+              <div class="lp-prow"><span class="lp-ring" style="--p:87"><b>87%</b></span><div><b>Uttara Mini Retail Space</b><small>৳14,000/mo · Requested today</small></div><em class="lp-pend wait">Awaiting reply</em></div>
             </div>
           </div>
         </div>
@@ -305,8 +305,8 @@
               <div class="lp-pcard-h"><b>Your listings</b><span class="lp-pbtn lp-pbtn-sm">＋ Add a space</span></div>
               <div class="lp-otable">
                 <div class="lp-oth"><span>Space</span><span>Rent</span><span>Status</span></div>
-                <div><b>Banani Compact Kiosk</b><span>৳15,000</span><em>Live</em></div>
-                <div><b>Uttara Corner Shop</b><span>৳12,000</span><em>Live</em></div>
+                <div><b>Banani Compact Kiosk</b><span>৳15,000</span><em class="ok">Live</em></div>
+                <div><b>Uttara Corner Shop</b><span>৳12,000</span><em class="ok">Live</em></div>
                 <div><b>Mirpur Market Unit</b><span>৳10,000</span><em>Live</em></div>
               </div>
               <div class="lp-ostats"><div><b>3</b><small>Listings</small></div><div><b>2</b><small>New requests</small></div></div>
@@ -336,7 +336,7 @@
         <p>Every match is broken down into the five things that matter, so you always know why a space ranks where it does.</p>
         <div class="lp-points">
           <div><span>🔍</span><div><b>Explainable</b><small>Location, budget, business, size and facilities, each with its own weight.</small></div></div>
-          <div><span>⚠️</span><div><b>Honest</b><small>Over budget or missing a facility? You'll see it before you visit.</small></div></div>
+          <div><span>✅</span><div><b>Transparent</b><small>See what fits and what doesn't before you visit, with no surprises later.</small></div></div>
           <div><span>🧭</span><div><b>You decide</b><small>Scores are suggestions. The final call is always yours.</small></div></div>
         </div>
       </div>
@@ -402,7 +402,7 @@
       <h2>Find the right space.<br><span class="lp-grad">Make room for your idea.</span></h2>
       <ul class="au-perks">
         <li>Every space ranked by how well it fits you</li>
-        <li>Clear warnings for budget and facilities</li>
+        <li>Clear notes on budget and facilities</li>
         <li>Request a space in one click</li>
       </ul>
     </div>
