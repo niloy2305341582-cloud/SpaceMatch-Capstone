@@ -34,10 +34,10 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2600)}
 
 /* ---------- 2. Marketplace ---------- */
-function hasReq(r){return !!(r.location||r.business||r.budget||r.size||r.fac.length)}
-function issues(s,r){const o=[];if(r.budget&&s.rent>r.budget)o.push('Over budget by '+money(s.rent-r.budget));const m=r.fac.filter(x=>!s.facilities.includes(x));if(m.length)o.push('Missing '+m.join(', '));return o}
+function hasReq(r){return !!(r.location||r.business||r.budget||r.size||r.fac.length||r.daily)}
+function issues(s,r){const o=[];if(r.budget&&s.rent>r.budget)o.push('Over budget by '+money(s.rent-r.budget));if(r.daily&&!s.daily)o.push('Monthly only');const m=r.fac.filter(x=>!s.facilities.includes(x));if(m.length)o.push('Missing '+m.join(', '));return o}
 function flagsHtml(a){return a.length?`<div class="flags">${a.map(x=>`<span class="flag">${safe(x)}</span>`).join('')}</div>`:''}
-function requirements(){return {location:$('location').value,business:$('business').value,budget:+$('budget').value||0,size:+$('size').value||0,fac:[...document.querySelectorAll('.facilities input:checked')].map(x=>x.value)}}
+function requirements(){return {location:$('location').value,business:$('business').value,budget:+$('budget').value||0,size:+$('size').value||0,fac:[...document.querySelectorAll('.facilities input:not(#dailyOnly):checked')].map(x=>x.value),daily:!!($('dailyOnly')&&$('dailyOnly').checked)}}
 function score(s,r){let l=r.location?(s.location===r.location?1:.25):1,b=r.budget?Math.max(0,Math.min(1,1-Math.max(0,s.rent-r.budget)/r.budget)):1,t=r.business?(s.business===r.business?1:.35):1,z=r.size?Math.max(0,1-Math.abs(s.size-r.size)/Math.max(s.size,r.size)):1,f=r.fac.length?r.fac.filter(x=>s.facilities.includes(x)).length/r.fac.length:1;return Math.round((l*.25+b*.25+t*.20+z*.15+f*.15)*100)}
 function render(){req=requirements();let active=hasReq(req),list=spaces.filter(isListed).map(s=>({...s,match:score(s,req),issues:issues(s,req)}));let sort=$('sort').value;if(sort==='rent')list.sort((a,b)=>a.rent-b.rent);else if(sort==='size')list.sort((a,b)=>b.size-a.size);else list.sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);
 const total=list.length,strict=active&&strictOn;if(strict)list=list.filter(s=>!misses(s,req).length);const hidden=total-list.length;renderChips(req);
@@ -55,7 +55,7 @@ document.querySelectorAll('.backdrop').forEach(x=>x.onclick=e=>{if(e.target===x)
 
 /* ---------- Card template (Explore, Saved, Similar) ---------- */
 function cardHtml(s,active,i=0){const val=priceInfo(s),why=active?whyLine(s,req):'',off=!isListed(s);
-  return `<article class="card${off?' is-off':''}" data-id="${s.id}" style="--i:${Math.min(i,8)}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active&&!off?`<b>${s.match??score(s,req)}% ${T('match')}</b>`:''}${heartBtn(s.id)}${off?'':cmpBtn(s.id)}${off?`<em class="off-tag">${spaceStatus(s)==='Booked'?'Booked':'Not available'}</em>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · ${off?T('unavail'):T('avail_now')}${isVerified(s.ownerId)?' · <span class="vtick" title="Verified owner">✓ Verified owner</span>':''}${avgRating(s.id)?` · <span class="rate">★ ${avgRating(s.id).toFixed(1)}</span>`:''}</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}${val&&val.diff<=-10?' &nbsp; <span class="val-tag">💰 Good value</span>':''}</div>${why}${flagsHtml(s.issues||[])}<div class="price-row"><div class="price">${money(s.rent)} <small>${T('per_month')}</small></div><span>${T('view_details')}</span></div></div></article>`}
+  return `<article class="card${off?' is-off':''}" data-id="${s.id}" style="--i:${Math.min(i,8)}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active&&!off?`<b>${s.match??score(s,req)}% ${T('match')}</b>`:''}${heartBtn(s.id)}${off?'':cmpBtn(s.id)}${off?`<em class="off-tag">${spaceStatus(s)==='Booked'?'Booked':'Not available'}</em>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · ${off?T('unavail'):T('avail_now')}${isVerified(s.ownerId)?' · <span class="vtick" title="Verified owner">✓ Verified owner</span>':''}${avgRating(s.id)?` · <span class="rate">★ ${avgRating(s.id).toFixed(1)}</span>`:''}</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}${val&&val.diff<=-10?' &nbsp; <span class="val-tag">💰 Good value</span>':''}${s.daily?` &nbsp; <span class="day-tag">📅 ${money(s.dayRate)}/day</span>`:''}</div>${why}${flagsHtml(s.issues||[])}<div class="price-row"><div class="price">${money(s.rent)} <small>${T('per_month')}</small></div><span>${T('view_details')}</span></div></div></article>`}
 
 /* ---------- 13. Why this match ----------
    Plain-language reasons behind each score: what fits (✓) and what doesn't (✕). */
@@ -65,6 +65,7 @@ function reasons(s,r){const o=[];
   if(r.business)o.push([s.business===r.business,s.business===r.business?`Suits a ${r.business.toLowerCase()}`:`Listed for ${s.business.toLowerCase()}`]);
   if(r.size){const d=s.size-r.size;o.push([d>=0,d>=0?`${s.size} sq ft${d?` (+${d})`:''}`:`${-d} sq ft smaller than needed`])}
   r.fac.forEach(f=>o.push([s.facilities.includes(f),s.facilities.includes(f)?`Has ${f.toLowerCase()}`:`No ${f.toLowerCase()}`]));
+  if(r.daily)o.push([!!s.daily,s.daily?`Daily from ${money(s.dayRate)}`:'Monthly only']);
   return o}
 function whyLine(s,r){const rs=reasons(s,r);if(!rs.length)return '';const pick=[...rs.filter(x=>!x[0]),...rs.filter(x=>x[0])].slice(0,3).sort((a,b)=>b[0]-a[0]);
   return `<p class="why">${pick.map(([ok,t])=>`<span class="${ok?'y':'n'}">${ok?'✓':'✕'} ${safe(t)}</span>`).join('')}</p>`}
@@ -258,7 +259,7 @@ $('mapAreas').addEventListener('click',e=>{const b=e.target.closest('[data-area]
    Switches the main interface labels (navigation, search, filters,
    headings, cards, menus). Listing content written by owners stays in
    the language it was written in. Choice saved in sm_lang. */
-const BN={nav_explore:'স্পেস খুঁজুন',nav_bookings:'আমার বুকিং',nav_saved:'সংরক্ষিত',nav_owner:'মালিকের ড্যাশবোর্ড',nav_admin:'অ্যাডমিন প্যানেল',workspace:'ওয়ার্কস্পেস',tip_t:'✦ স্মার্ট ম্যাচিং',tip_p:'আপনার কী দরকার বলুন। SpaceMatch উপযুক্ততা অনুযায়ী স্পেস সাজিয়ে দেয়।',
+const BN={f_daily:'দিন হিসেবে',nav_explore:'স্পেস খুঁজুন',nav_bookings:'আমার বুকিং',nav_saved:'সংরক্ষিত',nav_owner:'মালিকের ড্যাশবোর্ড',nav_admin:'অ্যাডমিন প্যানেল',workspace:'ওয়ার্কস্পেস',tip_t:'✦ স্মার্ট ম্যাচিং',tip_p:'আপনার কী দরকার বলুন। SpaceMatch উপযুক্ততা অনুযায়ী স্পেস সাজিয়ে দেয়।',
   hero_k:'✦ স্পেস খোঁজার স্মার্ট উপায়',hero_h:'সঠিক জায়গাটি খুঁজুন।<br><em>জায়গা করে দিন</em> আপনার আইডিয়ার জন্য।',hero_p:'আপনার এলাকা, বাজেট, ব্যবসা আর প্রয়োজন অনুযায়ী বাণিজ্যিক ও অস্থায়ী স্পেস খুঁজে নিন।',hero_btn:'আমার স্পেস খুঁজুন →',
   st_avail:'খালি স্পেস',st_loc:'এলাকা',st_ai:'স্মার্ট সুপারিশ',s_k:'আপনার জন্য খোঁজ',s_h:'কেমন স্পেস দরকার?',s_req:'০১ &nbsp; আপনার চাহিদা',nl_ph:'নিজের ভাষায় লিখুন, যেমন: মিরপুরে ১২ হাজারের মধ্যে দোকান, পানি লাগবে',search:'খুঁজুন',try:'উদাহরণ:',or_manual:'অথবা নিজে ফিল্টার বেছে নিন',
   f_loc:'পছন্দের এলাকা',f_bus:'ব্যবসার ধরন',f_rent:'সর্বোচ্চ মাসিক ভাড়া (৳)',f_size:'প্রয়োজনীয় আয়তন (বর্গফুট)',f_fac:'অবশ্যই যা লাগবে',f_go:'✦ AI সুপারিশ দেখুন',r_k:'আপনার প্রয়োজন অনুযায়ী',r_h:'প্রস্তাবিত স্পেস',exact:'শুধু পুরোপুরি মিল',sort:'সাজান',so_match:'সেরা মিল',so_rent:'কম ভাড়া',so_size:'বড় আয়তন',list:'তালিকা',map:'ম্যাপ',recent:'সম্প্রতি দেখা',
@@ -354,14 +355,14 @@ const onWaitlist=id=>current&&(waitlist[id]||[]).includes(current.id);
 function toggleWaitlist(id){const l=waitlist[id]||(waitlist[id]=[]),i=l.indexOf(current.id);if(i>-1)l.splice(i,1);else l.push(current.id);if(!l.length)delete waitlist[id];saveWL();
   const s=spaces.find(x=>x.id==id);if(s&&$('detailModal').classList.contains('show'))openDetail(s);toast(i>-1?'You left the waitlist.':'You\'re on the waitlist. We\'ll notify you when it\'s available.')}
 function checkWaitlist(){let ch=false;Object.keys(waitlist).forEach(id=>{const s=spaces.find(x=>x.id==id);if(!s){delete waitlist[id];ch=true;return}if(isListed(s)){waitlist[id].forEach(u=>notify(u,'⏳',`Good news: ${s.name} is available again.`,'explore'));delete waitlist[id];ch=true}});if(ch)saveWL()}
-const reqLabel=r=>[r.location,r.business,r.budget?'up to '+money(r.budget):'',r.size?r.size+'+ sq ft':'',...r.fac].filter(Boolean).join(' · ');
+const reqLabel=r=>[r.location,r.business,r.budget?'up to '+money(r.budget):'',r.size?r.size+'+ sq ft':'',...r.fac,r.daily?'by the day':''].filter(Boolean).join(' · ');
 const matchesAll=s=>r=>isListed(s)&&!misses(s,r).length;
 function saveSearch(){const r=requirements();if(!hasReq(r))return toast('Add at least one requirement first.');const l=searches[current.id]||(searches[current.id]=[]);
   if(l.some(x=>reqLabel(x.req)===reqLabel(r)))return toast('You already saved this search.');if(l.length>=5)return toast('You can save up to 5 searches. Remove one from the Saved page.');
   l.push({id:'s'+Date.now(),req:r,date:Date.now(),seen:spaces.filter(s=>matchesAll(s)(r)).map(s=>s.id)});saveSS();renderSearchChip();renderSaved();toast('Search saved. We\'ll notify you when a new space matches.')}
 function checkAlerts(){let ch=false;Object.entries(searches).forEach(([uid,l])=>l.forEach(x=>{spaces.filter(s=>matchesAll(s)(x.req)&&!x.seen.includes(s.id)).forEach(s=>{x.seen.push(s.id);ch=true;notify(uid,'🔎',`New match for “${reqLabel(x.req)}”: ${s.name}, ${money(s.rent)}/month.`,'explore')})}));if(ch)saveSS()}
 function renderSearchChip(){const b=$('saveSearchBtn');if(!b)return;const show=current&&current.role==='renter'&&hasReq(requirements());b.hidden=!show;if(!show)return;const done=(searches[current.id]||[]).some(x=>reqLabel(x.req)===reqLabel(requirements()));b.disabled=done;b.textContent=done?'✓ Search saved':'🔔 Save this search'}
-function applySearch(x){const r=x.req;$('location').value=r.location||'';$('business').value=r.business||'';$('budget').value=r.budget||'';$('size').value=r.size||'';document.querySelectorAll('.facilities input').forEach(c=>c.checked=r.fac.includes(c.value));view('explore');render();setTimeout(()=>document.querySelector('.results-head').scrollIntoView({behavior:'smooth'}),100)}
+function applySearch(x){const r=x.req;$('location').value=r.location||'';$('business').value=r.business||'';$('budget').value=r.budget||'';$('size').value=r.size||'';document.querySelectorAll('.facilities input').forEach(c=>c.checked=r.fac.includes(c.value));$('dailyOnly').checked=!!r.daily;view('explore');render();setTimeout(()=>document.querySelector('.results-head').scrollIntoView({behavior:'smooth'}),100)}
 function savedSearchesHtml(){const l=current&&searches[current.id]||[];if(!l.length)return '';return `<div class="ss-box"><div class="ss-head"><b>Saved searches</b><small>We'll notify you when a new space matches all of these.</small></div>${l.map(x=>{const n=spaces.filter(s=>matchesAll(s)(x.req)).length;return `<div class="ss-row"><button type="button" class="ss-apply" data-ss-apply="${x.id}"><span>🔎 ${safe(reqLabel(x.req))}</span><small>${n} matching now</small></button><button type="button" class="ss-del" data-ss-del="${x.id}" aria-label="Delete saved search">×</button></div>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-waitlist]');if(w){toggleWaitlist(w.dataset.waitlist);return}
   if(e.target.closest('#saveSearchBtn')){saveSearch();return}
@@ -405,6 +406,53 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-pc]');if(!
   if(k==='photo')$('pfPhotoInput').click();else if(k==='verify'){const f=$('vfForm');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.lic.focus(),300)}else $('pfVerify').scrollIntoView({behavior:'smooth'})}
   else{const fld=$('pfDetails')[k];fld.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>fld.focus(),300)}});
 
+
+/* ---------- 9. Pop-up / daily booking calendar ----------
+   For short-term use (melas, Eid bazars, weekend stalls, events) owners can
+   also rent a space by the day at a daily rate. Renters pick free days on a
+   calendar; accepted days are blocked for others, and the space stays listed
+   for other dates. A monthly booking blocks the whole calendar. */
+const DAILY_SEED={1:700,5:900,6:450};
+(function seedDaily(){if(localStorage.getItem('sm_daily_seed'))return;spaces.forEach(s=>{if(DAILY_SEED[s.id]&&s.ownerId==='demo-owner'&&s.dayRate===undefined){s.daily=true;s.dayRate=DAILY_SEED[s.id]}});try{localStorage.setItem('sm_daily_seed','1')}catch(e){}save()})();
+const PURPOSES=['Pop-up shop','Mela / fair','Eid bazar','Weekend stall','Event or sampling'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const shortDay=s=>fromIso(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function dayList(days){const d=days.slice().sort();if(d.length<=3)return d.map(shortDay).join(', ');return `${shortDay(d[0])} – ${shortDay(d[d.length-1])}`}
+function dailyMeta(b){return `<span class="day-meta">📅 ${b.days.length} day${b.days.length>1?'s':''}: ${dayList(b.days)}</span><span>💳 ${money(b.total)} total</span>${b.purpose?`<span>🎪 ${safe(b.purpose)}</span>`:''}`}
+// Days that can't be picked: accepted day bookings, or everything if booked monthly
+function takenDays(s){const t=new Set();bookings.filter(b=>b.spaceId===s.id&&b.type==='daily'&&b.status==='Accepted').forEach(b=>b.days.forEach(d=>t.add(d)));return t}
+function myPendingDays(s){const t=new Set();if(current)bookings.filter(b=>b.spaceId===s.id&&b.type==='daily'&&b.status==='Pending'&&b.userId===current.id).forEach(b=>b.days.forEach(d=>t.add(d)));return t}
+let cal={month:null,sel:new Set(),space:null};
+function initDayPane(s){const p=$('dayPane');if(!p)return;cal={month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:new Set(),space:s,ro:p.dataset.ro==='1'};if(cal.ro){p.hidden=false;renderCal()}}
+function renderCal(){const s=cal.space,p=$('dayPane');if(!p||!s)return;const taken=takenDays(s),mine=myPendingDays(s),today=iso(new Date()),m=cal.month,first=new Date(m.getFullYear(),m.getMonth(),1),startDow=(first.getDay()+6)%7,dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),maxD=iso(new Date(Date.now()+90*864e5));
+  const monthOff=s.available===false;let cells='';for(let i=0;i<startDow;i++)cells+='<span class="cd empty"></span>';
+  for(let d=1;d<=dim;d++){const k=iso(new Date(m.getFullYear(),m.getMonth(),d)),dow=(startDow+d-1)%7,past=k<today,far=k>maxD,tk=monthOff||taken.has(k),mp=mine.has(k),sel=cal.sel.has(k),wk=dow===4||dow===5;
+    const cls=['cd',past||far?'past':'',tk?'taken':'',mp?'mine':'',sel?'sel':'',wk?'wk':'',k===today?'today':''].filter(Boolean).join(' ');
+    const dis=cal.ro||past||far||tk||mp;cells+=`<button type="button" class="${cls}" data-day="${k}" ${dis?'disabled':''} aria-pressed="${sel}" aria-label="${fromIso(k).toDateString()}${tk?', booked':mp?', you requested':''}">${d}</button>`}
+  const n=cal.sel.size,total=n*s.dayRate,canPrev=m>new Date(new Date().getFullYear(),new Date().getMonth(),1),canNext=m<new Date(new Date().getFullYear(),new Date().getMonth()+2,1);
+  p.innerHTML=`<div class="cal"><div class="cal-head"><button type="button" class="cal-nav" data-cal="-1" ${canPrev?'':'disabled'} aria-label="Previous month">‹</button><b>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button type="button" class="cal-nav" data-cal="1" ${canNext?'':'disabled'} aria-label="Next month">›</button></div>
+  <div class="cal-dow">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<span class="${i===4||i===5?'wk':''}">${d}</span>`).join('')}</div><div class="cal-grid">${cells}</div>
+  <div class="cal-legend"><span><i class="lg-free"></i>Free</span><span><i class="lg-sel"></i>Selected</span><span><i class="lg-taken"></i>Booked</span>${mine.size?'<span><i class="lg-mine"></i>Your request</span>':''}<span><i class="lg-wk"></i>Weekend (Fri–Sat)</span></div></div>
+  ${cal.ro?`<p class="cal-ro">${taken.size?`${taken.size} day${taken.size>1?'s':''} booked by renters this period.`:'No days booked yet. Renters pick free days here.'} Daily rate ${money(s.dayRate)}.</p>`
+  :`<div class="cal-quick"><span>Quick pick:</span><button type="button" data-quick="weekend">This weekend</button><button type="button" data-quick="nextweekend">Next weekend</button><button type="button" data-quick="week">Next 7 days</button>${n?'<button type="button" data-quick="clear">Clear</button>':''}</div>
+  <form id="dayForm" class="req-form day-form" novalidate><div class="day-sum"><div><b>${n?`${n} day${n>1?'s':''} selected`:'Pick the days you need'}</b><small>${n?dayList([...cal.sel]):'Up to 14 days, within the next 3 months.'}</small></div><strong>${money(total)}</strong></div>
+  <label>What's it for?<select name="purpose">${PURPOSES.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <label><span>Message to the owner <em class="opt">optional</em></span><textarea name="message" rows="2" maxlength="300" placeholder="e.g. Eid bazar clothing stall, I'll bring my own table and lights."></textarea></label>
+  <p class="req-err" role="alert" hidden></p><button class="primary" type="submit" ${n?'':'disabled'}>Request ${n||''} day${n===1?'':'s'}${n?` · ${money(total)}`:''} →</button></form>`}`}
+function pickRange(days){const s=cal.space,taken=takenDays(s),mine=myPendingDays(s),today=iso(new Date());cal.sel=new Set(days.filter(k=>k>=today&&!taken.has(k)&&!mine.has(k)&&s.available!==false));if(days.length&&!cal.sel.size)toast('Those days are already booked. Try other dates.');const f=fromIso(days[0]||today);cal.month=new Date(f.getFullYear(),f.getMonth(),1);renderCal()}
+function nextFriSat(offset){const d=new Date();d.setHours(0,0,0,0);let add=(5-d.getDay()+7)%7;if(d.getDay()===6)add=-1;d.setDate(d.getDate()+add+offset*7);const fri=new Date(d),sat=new Date(d);sat.setDate(fri.getDate()+1);return [iso(fri),iso(sat)]}
+$('detail').addEventListener('click',e=>{const md=e.target.closest('[data-bmode]');if(md){const day=md.dataset.bmode==='day';document.querySelectorAll('[data-bmode]').forEach(b=>{b.classList.toggle('on',b===md);b.setAttribute('aria-selected',String(b===md))});$('dayPane').hidden=!day;$('monthPane').hidden=day;if(day)renderCal();return}
+  const dy=e.target.closest('[data-day]');if(dy&&!dy.disabled){const k=dy.dataset.day;if(cal.sel.has(k))cal.sel.delete(k);else{if(cal.sel.size>=14)return toast('You can book up to 14 days in one request.');cal.sel.add(k)}renderCal();return}
+  const cn=e.target.closest('[data-cal]');if(cn&&!cn.disabled){cal.month=new Date(cal.month.getFullYear(),cal.month.getMonth()+ +cn.dataset.cal,1);renderCal();return}
+  const q=e.target.closest('[data-quick]');if(q){const t=q.dataset.quick;if(t==='clear'){cal.sel.clear();renderCal()}else if(t==='weekend')pickRange(nextFriSat(0));else if(t==='nextweekend')pickRange(nextFriSat(1));else{const a=[];for(let i=1;i<=7;i++)a.push(iso(new Date(Date.now()+i*864e5)));pickRange(a)}}});
+$('detail').addEventListener('submit',e=>{if(e.target.id!=='dayForm')return;e.preventDefault();const f=e.target,s=cal.space,err=f.querySelector('.req-err'),days=[...cal.sel].sort(),taken=takenDays(s);
+  if(!days.length){err.textContent='Pick at least one day.';err.hidden=false;return}if(days.some(d=>taken.has(d))||s.available===false){err.textContent='Some of those days were just booked. Please pick again.';err.hidden=false;cal.sel.clear();renderCal();return}
+  const total=days.length*s.dayRate;bookings.push({id:Date.now(),type:'daily',spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.dayRate,dayRate:s.dayRate,days,total,purpose:f.purpose.value,start:days[0],duration:0,message:f.message.value.trim(),status:'Pending',date:new Date().toISOString()});
+  notify(s.ownerId,'📅',`${current.name} requested ${days.length} day${days.length>1?'s':''} at ${s.name} (${dayList(days)}).`,'owner');
+  if(!save()){bookings.pop();err.textContent='Could not save. Browser storage may be full.';err.hidden=false;return}
+  render();cal.sel.clear();renderCal();toast(`Request sent for ${days.length} day${days.length>1?'s':''}. The owner will reply soon.`)});
+
 /* ---------- 2a. Exact-match filter ----------
    Off (default): every space is shown, ranked by match score,
    with problems flagged on the card.
@@ -412,13 +460,13 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-pc]');if(!
    Each requirement appears as a chip that can be removed on its own. */
 let strictOn=localStorage.getItem('sm_strict')==='1';
 // Requirements a space does not meet (used by the exact-match filter)
-function misses(s,r){const o=[];if(r.location&&s.location!==r.location)o.push('location');if(r.business&&s.business!==r.business)o.push('business');if(r.budget&&s.rent>r.budget)o.push('budget');if(r.size&&s.size<r.size)o.push('size');r.fac.forEach(f=>{if(!s.facilities.includes(f))o.push(f)});return o}
-function chipList(r){const c=[];if(r.location)c.push(['location','⌖ '+r.location]);if(r.business)c.push(['business',r.business]);if(r.budget)c.push(['budget','Up to '+money(r.budget)]);if(r.size)c.push(['size',r.size+'+ sq ft']);r.fac.forEach(f=>c.push(['fac:'+f,f]));return c}
+function misses(s,r){const o=[];if(r.daily&&!s.daily)o.push('daily');if(r.location&&s.location!==r.location)o.push('location');if(r.business&&s.business!==r.business)o.push('business');if(r.budget&&s.rent>r.budget)o.push('budget');if(r.size&&s.size<r.size)o.push('size');r.fac.forEach(f=>{if(!s.facilities.includes(f))o.push(f)});return o}
+function chipList(r){const c=[];if(r.daily)c.push(['daily','📅 By the day']);if(r.location)c.push(['location','⌖ '+r.location]);if(r.business)c.push(['business',r.business]);if(r.budget)c.push(['budget','Up to '+money(r.budget)]);if(r.size)c.push(['size',r.size+'+ sq ft']);r.fac.forEach(f=>c.push(['fac:'+f,f]));return c}
 function renderChips(r){const box=$('activeFilters'),c=chipList(r);box.hidden=!c.length;if(!c.length)return;
   box.innerHTML=`<span class="af-label">${strictOn?'Showing exact matches for':'Ranking by'}</span>${c.map(([k,l])=>`<button type="button" class="af-chip" data-clear-filter="${k}" aria-label="Remove ${safe(l)}">${safe(l)}<i aria-hidden="true">×</i></button>`).join('')}<button type="button" class="link af-clear" data-clear-filter="all">Clear all</button>`}
 function clearFilter(k){if(k==='all'){['location','business','budget','size'].forEach(id=>$(id).value='');document.querySelectorAll('.facilities input').forEach(x=>x.checked=false)}
   else if(k.startsWith('fac:')){const x=document.querySelector(`.facilities input[value="${k.slice(4)}"]`);if(x)x.checked=false}
-  else $(k).value='';$('nlResult').hidden=true;render()}
+  else if(k==='daily')$('dailyOnly').checked=false;else $(k).value='';$('nlResult').hidden=true;render()}
 function setStrict(on){strictOn=on;try{localStorage.setItem('sm_strict',on?'1':'0')}catch(e){}const t=$('strictToggle');t.setAttribute('aria-checked',on);t.classList.toggle('on',on)}
 setStrict(strictOn);
 $('strictToggle').onclick=()=>{setStrict(!strictOn);render();if(!hasReq(requirements()))toast(strictOn?'Exact matching is on. Add requirements above to filter spaces.':'Exact matching is off.')};
@@ -454,6 +502,7 @@ function parseQuery(raw){let t=' '+bnDigits(raw.toLowerCase()).replace(/(\d),(?=
   out.location=findKey(NL.location,t)||'';if(!out.location)out.unknownArea=findKey(NL.otherAreas,t)||'';
   out.business=findKey(NL.business,t)||'';
   out.fac=Object.keys(NL.fac).filter(k=>NL.fac[k].some(w=>t.includes(w)));
+  out.daily=['pop-up','popup','pop up','daily','per day','by the day','mela','fair','eid','weekend','event','din hishebe','দিন','মেলা','ঈদ','উইকেন্ড'].some(w=>t.includes(w));
   return out}
 function runSmartSearch(q){q=q.trim();const box=$('nlResult');if(!q){box.hidden=true;return}
   const p=parseQuery(q),got=[];
@@ -462,7 +511,7 @@ function runSmartSearch(q){q=q.trim();const box=$('nlResult');if(!q){box.hidden=
   if(p.business){$('business').value=p.business;got.push(p.business)}
   if(p.budget){$('budget').value=p.budget;got.push('Up to '+money(p.budget))}
   if(p.size){$('size').value=p.size;got.push(p.size+'+ sq ft')}
-  p.fac.forEach(f=>got.push(f));
+  p.fac.forEach(f=>got.push(f));$('dailyOnly').checked=p.daily;if(p.daily)got.push('📅 By the day');
   withSkeleton(render);
   const area=p.unknownArea?`<p class="nl-warn">There are no listings in ${p.unknownArea} yet, so all areas are shown.</p>`:'';
   box.hidden=false;box.classList.toggle('none',!got.length);
@@ -648,10 +697,10 @@ save();try{localStorage.setItem('sm_seeded','1')}catch(e){}})();
 /* Space details + request form */
 function openDetail(s){activeId=s.id;addRecent(s.id);countView(s);const sc=score(s,req),pending=current&&myBookings().find(b=>b.spaceId===s.id&&b.status==='Pending');let action='';
 if(current&&current.role==='admin')action=`<div class="req-note"><span>🛡</span><div>You're viewing this listing as an administrator.<br><button class="link" type="button" data-go="admin" data-close="detailModal">Open admin panel →</button></div></div>`;
-else if(current&&current.role==='owner')action=s.ownerId===current.id?`<div class="req-note"><span>🏠</span><div>This is one of your listings.<br><button class="link" type="button" data-edit="${s.id}" data-close="detailModal">Edit listing →</button></div></div>`:`<p class="req-note">Booking requests are sent from renter accounts.</p>`;
+else if(current&&current.role==='owner')action=s.ownerId===current.id?`<div class="req-note"><span>🏠</span><div>This is one of your listings.<br><button class="link" type="button" data-edit="${s.id}" data-close="detailModal">Edit listing →</button></div></div>${s.daily?'<div id="dayPane" data-ro="1"></div>':''}`:`<p class="req-note">Booking requests are sent from renter accounts.</p>`;
 else if(current&&current.role==='renter'&&!isListed(s)){const on=onWaitlist(s.id);action=`<div class="req-note wl"><span>⏳</span><div><b>${spaceStatus(s)==='Booked'?'This space is booked right now.':'This space isn\'t available right now.'}</b><br>${on?'You\'ll get a notification as soon as it\'s available again.':'Join the waitlist and we\'ll notify you when it opens up.'}<br><button class="${on?'outline':'primary'} sm wl-btn" type="button" data-waitlist="${s.id}">${on?'✓ On the waitlist · Leave':'🔔 Notify me when available'}</button></div></div>`}
 else if(pending)action=`<div class="req-note ok"><span>✓</span><div>You requested this space ${timeAgo(pending.date)}. The owner hasn't replied yet.<br><button class="link" type="button" data-go="bookings" data-close="detailModal">View in My bookings →</button></div></div>`;
-else action=`<button class="primary" id="bookNow" type="button">Request this space →</button>
+else action=`${s.daily?`<div class="mode-seg" role="tablist" aria-label="Booking type"><button type="button" role="tab" class="on" data-bmode="month" aria-selected="true">🗓 Monthly · ${money(s.rent)}</button><button type="button" role="tab" data-bmode="day" aria-selected="false">📅 By the day · ${money(s.dayRate)}</button></div><div id="dayPane" hidden></div>`:''}<div id="monthPane"><button class="primary" id="bookNow" type="button">Request this space →</button>
 <form id="reqForm" class="req-form" novalidate hidden>
   <div class="req-form-head"><b>Send a booking request</b><small>The owner reviews it and replies in My bookings.</small></div>
   <div class="two"><label>Preferred start date<input type="date" name="start" min="${todayISO()}" required></label>
@@ -663,10 +712,10 @@ else action=`<button class="primary" id="bookNow" type="button">Request this spa
   <p class="req-err" role="alert" hidden></p>
   <div class="req-sum"><span>Monthly rent</span><b>${money(s.rent)}</b><span>Estimated total</span><b class="req-total">${money(s.rent*3)}</b></div>
   <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
-</form>`;
+</form></div>`;
 const ph=s.photos||[],gallery=ph.length?`<div class="gal"><div class="gal-main" id="galMain" style="background-image:url(${ph[0]})"></div>${ph.length>1?`<div class="gal-thumbs">${ph.map((p,i)=>`<button type="button" class="gal-t${i?'':' on'}" data-gal="${i}" style="background-image:url(${p})" aria-label="Show photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div>`;
 $('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${s.ownerId?`<button type="button" class="name-link owner-chip" data-user="${s.ownerId}">${avHtml(userById(s.ownerId)||{name:s.ownerName||s.owner},'mini-av')}${safe(s.ownerName||s.owner)}</button>${isVerified(s.ownerId)?' <span class="vbadge" title="Owner identity checked by SpaceMatch">✓ Verified</span>':''}`:safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${hasReq(req)?whyBlock(s,req):''}${priceBlock(s)}<div class="cmp-detail">${isListed(s)?cmpBtn(s.id,true):''}${current&&current.role==='renter'?heartBtn(s.id).replace('class="heart','class="heart big').replace(/>[♡♥]</,isSaved(s.id)?'>♥ Saved<':'>♡ Save<'):''}${shareBlock(s)}</div>${action}${reviewsBlock(s)}${similarBlock(s)}${reportRow(s)}`;
-$('detailModal').classList.add('show')}
+initDayPane(s);$('detailModal').classList.add('show')}
 $('cards').onclick=e=>{if(e.target.closest('[data-cmp],[data-save]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
 $('detail').addEventListener('click',e=>{
   if(e.target.id==='bookNow'){const f=$('reqForm');e.target.hidden=true;f.hidden=false;if(!f.start.value)f.start.value=inDaysISO(7);f.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -685,11 +734,11 @@ function askConfirm({kicker='CONFIRM',title,text,ok='Confirm',danger=false,note=
 $('cfOk').onclick=()=>{const cb=confirmCb,note=$('cfNote').value.trim();confirmCb=null;$('confirmModal').classList.remove('show');if(cb)cb(note)};
 
 /* Owner actions */
-function acceptRequest(id){const b=bookings.find(x=>x.id===id),s=spaces.find(x=>x.id===b.spaceId),others=bookings.filter(x=>x.spaceId===b.spaceId&&x.id!==id&&x.status==='Pending');
-  askConfirm({kicker:'ACCEPT REQUEST',title:`Accept ${b.renterName||'this renter'}'s request?`,text:`${s?s.name:b.name} will be marked as booked and removed from search.${others.length?` ${others.length} other pending request${others.length>1?'s':''} for this space will be declined automatically.`:''}`,ok:'Accept request',note:true},note=>{
-    const now=new Date().toISOString();b.status='Accepted';b.decidedAt=now;b.note=note;b.unseen=true;if(s)s.available=false;notify(b.userId,'🎉',`Your request for ${b.name} was accepted.`,'bookings');
-    others.forEach(o=>{o.status='Declined';o.decidedAt=now;o.note='This space has been booked by another renter.';o.unseen=true;notify(o.userId,'✕',`${o.name} was booked by another renter.`,'bookings')});
-    save();render();toast(`Request accepted. ${s?s.name:b.name} is now booked.`)})}
+function acceptRequest(id){const b=bookings.find(x=>x.id===id),s=spaces.find(x=>x.id===b.spaceId),isDay=b.type==='daily',others=bookings.filter(x=>x.spaceId===b.spaceId&&x.id!==id&&x.status==='Pending'&&(!isDay||(x.type==='daily'&&x.days.some(d=>b.days.includes(d)))));
+  askConfirm({kicker:'ACCEPT REQUEST',title:`Accept ${b.renterName||'this renter'}'s request?`,text:`${isDay?`${b.days.length} day${b.days.length>1?'s':''} (${dayList(b.days)}) will be blocked on the calendar. The space stays listed for other dates.`:`${s?s.name:b.name} will be marked as booked and removed from search.`}${others.length?` ${others.length} other pending request${others.length>1?'s':''} ${isDay?'for the same days':'for this space'} will be declined automatically.`:''}`,ok:'Accept request',note:true},note=>{
+    const now=new Date().toISOString();b.status='Accepted';b.decidedAt=now;b.note=note;b.unseen=true;if(s&&!isDay)s.available=false;notify(b.userId,'🎉',`Your request for ${b.name} was accepted.`,'bookings');
+    others.forEach(o=>{o.status='Declined';o.decidedAt=now;o.note=isDay?'Those days were booked by another renter.':'This space has been booked by another renter.';o.unseen=true;notify(o.userId,'✕',`${o.name} was booked by another renter.`,'bookings')});
+    save();render();toast(isDay?`Request accepted. ${b.days.length} day${b.days.length>1?'s':''} blocked on the calendar.`:`Request accepted. ${s?s.name:b.name} is now booked.`)})}
 function declineRequest(id){const b=bookings.find(x=>x.id===id);
   askConfirm({kicker:'DECLINE REQUEST',title:`Decline ${b.renterName||'this renter'}'s request?`,text:'The renter will see that their request was declined. You can add a short reason.',ok:'Decline request',danger:true,note:true},note=>{
     b.status='Declined';b.decidedAt=new Date().toISOString();b.note=note;b.unseen=true;notify(b.userId,'✕',`Your request for ${b.name} was declined.`,'bookings');save();render();toast('Request declined.')})}
@@ -707,8 +756,8 @@ function bookingCard(b){const reply=b.status==='Accepted'?`<div class="bk-reply 
   :b.status==='Declined'?`<div class="bk-reply bad">✕ <div><b>Request declined.</b> ${b.note?`<em>“${safe(b.note)}”</em>`:'The owner chose another renter or the space is no longer available.'}</div></div>`
   :b.status==='Cancelled'?`<div class="bk-reply">You cancelled this request.</div>`:'';
   return `<article class="bk${b.unseen?' is-new':''}">
-  <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${money(b.rent)}/month${(()=>{const sp=spaces.find(x=>x.id===b.spaceId);return sp&&sp.ownerId?` · Owner: <button type="button" class="name-link" data-user="${sp.ownerId}">${safe(sp.ownerName||'Owner')}</button>`:''})()}</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
-  <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span>👀 Visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Requested ${timeAgo(b.date)}</span></div>
+  <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${b.type==='daily'?`${money(b.total)} total · pop-up`:`${money(b.rent)}/month`}${(()=>{const sp=spaces.find(x=>x.id===b.spaceId);return sp&&sp.ownerId?` · Owner: <button type="button" class="name-link" data-user="${sp.ownerId}">${safe(sp.ownerName||'Owner')}</button>`:''})()}</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
+  <div class="bk-meta">${b.type==='daily'?dailyMeta(b):`<span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>`}${b.visit?`<span>👀 Visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Requested ${timeAgo(b.date)}</span></div>
   ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}${offerBlock(b,'renter')}
   ${stepsHtml(b)}${reply}
   ${b.status==='Pending'?`<div class="bk-actions"><span class="bk-wait">Waiting for the owner to reply</span>${!b.offerState||b.offerState==='declined'?`<button class="outline sm" type="button" data-offer-new="${b.id}">💸 Make an offer</button>`:''}${chatBtn(b)}<button class="outline sm" type="button" data-cancel="${b.id}">Cancel request</button></div>`:`<div class="bk-actions">${b.status==='Accepted'?reviewBtn(b):''}${b.status!=='Cancelled'?chatBtn(b):''}</div>`}
@@ -726,8 +775,8 @@ function requestCard(b){const s=spaces.find(x=>x.id===b.spaceId);
   ${avHtml(userById(b.userId)||{name:b.renterName||'Renter'},'rq-av')}
   <div class="rq-body">
     <div class="rq-top"><div><button type="button" class="name-link" data-user="${b.userId}" data-uname="${safe(b.renterName||'Renter')}"><b>${safe(b.renterName||'Renter')}</b></button><small>${safe(b.renterEmail||'')}</small></div>${statusPill(b.status)}</div>
-    <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${money(b.rent)}/month${b.listRent&&b.rent<b.listRent?` <span class="agreed">agreed, listed ${money(b.listRent)}</span>`:''}</p>
-    <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span class="visit-tag">👀 Wants to visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Received ${timeAgo(b.date)}</span></div>
+    <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${b.type==='daily'?`${money(b.total)} for ${b.days.length} day${b.days.length>1?'s':''}`:`${money(b.rent)}/month`}${b.listRent&&b.rent<b.listRent?` <span class="agreed">agreed, listed ${money(b.listRent)}</span>`:''}</p>
+    <div class="bk-meta">${b.type==='daily'?dailyMeta(b):`<span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>`}${b.visit?`<span class="visit-tag">👀 Wants to visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Received ${timeAgo(b.date)}</span></div>
     ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}${offerBlock(b,'owner')}
     ${b.status==='Pending'?`<div class="rq-actions"><button class="primary sm" type="button" data-accept="${b.id}">Accept</button><button class="outline sm" type="button" data-decline="${b.id}">Decline</button>${chatBtn(b)}</div>`
       :`${b.status==='Accepted'?`<div class="rq-actions">${chatBtn(b)}</div>`:''}<p class="rq-done">${b.status==='Accepted'?'✓ Accepted':b.status==='Declined'?'Declined':'Cancelled by the renter'} ${b.decidedAt?timeAgo(b.decidedAt):''}${b.note?` · “${safe(b.note)}”`:''}</p>`}
@@ -758,6 +807,7 @@ function openListingForm(s){const f=$('addForm');f.reset();lfEditId=s?s.id:null;
   $('lfTitle').textContent=s?'Edit space':'Add a new space';
   $('lfSub').textContent=s?'Update the details. Changes show up for renters right away.':'Fill in the details renters care about most. You can edit them any time.';
   $('lfSubmit').textContent=s?'Save changes':'Publish listing';
+  f.daily.checked=!!(s&&s.daily);f.dayRate.value=s&&s.dayRate||'';$('lfDayRow').hidden=!f.daily.checked;
   if(s){f.name.value=s.name;f.location.value=s.location;f.business.value=s.business;f.rent.value=s.rent;f.size.value=s.size;f.description.value=s.desc||'';
     f.querySelectorAll('[name=fac]').forEach(c=>c.checked=(s.facilities||[]).some(x=>String(x).trim().toLowerCase()===c.value.toLowerCase()))}
   renderPhotos();$('addModal').classList.add('show');setTimeout(()=>f.name.focus(),60)}
@@ -770,12 +820,14 @@ $('lfFile').addEventListener('change',async e=>{const files=[...e.target.files];
     try{lfPhotos.push(await shrink(file))}catch(_){lfErr("That photo couldn't be read. Try a JPG or PNG.")}}
   renderPhotos()});
 $('lfGrid').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){lfPhotos.splice(+b.dataset.rm,1);renderPhotos()}});
+$('addForm').daily.addEventListener('change',e=>{$('lfDayRow').hidden=!e.target.checked;if(e.target.checked)setTimeout(()=>$('addForm').dayRate.focus(),50)});
 $('addForm').onsubmit=e=>{e.preventDefault();const f=e.target,name=f.name.value.trim(),rent=+f.rent.value,size=+f.size.value;
   if(name.length<3){lfErr('Give the space a name (at least 3 characters).');return f.name.focus()}
   if(!f.location.value){lfErr('Choose the area where the space is.');return f.location.focus()}
   if(!(rent>=500)){lfErr('Enter the monthly rent in taka (at least ৳500).');return f.rent.focus()}
   if(!(size>=10)){lfErr('Enter the size in square feet (at least 10).');return f.size.focus()}
-  const data={name,location:f.location.value,business:f.business.value,rent,size,facilities:[...f.querySelectorAll('[name=fac]:checked')].map(c=>c.value),desc:f.description.value.trim()||'Commercial space available for rent.',photos:lfPhotos.slice()};
+  if(f.daily.checked&&!(+f.dayRate.value>=100)){lfErr('Enter a daily rate in taka (at least ৳100).');return f.dayRate.focus()}
+  const data={name,location:f.location.value,business:f.business.value,rent,size,facilities:[...f.querySelectorAll('[name=fac]:checked')].map(c=>c.value),desc:f.description.value.trim()||'Commercial space available for rent.',photos:lfPhotos.slice(),daily:f.daily.checked,dayRate:f.daily.checked?Math.round(+f.dayRate.value):0};
   let s,before=null;
   if(lfEditId){s=spaces.find(x=>x.id===lfEditId);before={...s};Object.assign(s,data)}
   else{s={id:Date.now(),...data,owner:'You',ownerId:current?current.id:null,ownerName:current?current.name:'You',available:true,paused:false,v:['v1','v2','v3','v4','v5','v6'][spaces.length%6]};spaces.push(s)}
