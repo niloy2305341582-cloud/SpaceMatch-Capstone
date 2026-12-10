@@ -120,6 +120,46 @@ document.querySelectorAll('[data-nl]').forEach(b=>b.onclick=()=>{$('nlInput').va
 // Editing filters by hand clears the "Understood" note
 document.querySelectorAll('#search .filters select,#search .filters input,.facilities input').forEach(x=>x.addEventListener('change',()=>{$('nlResult').hidden=true}));
 
+
+/* ---------- 2f. Report a listing ----------
+   Any logged-in user except the owner can report a listing from its
+   details window (wrong price, already rented, misleading photos, scam…).
+   One report per person per listing. Reports are saved in sm_reports
+   with status "Open" for the admin panel to review. Owners see an
+   "Under review" label, but not who reported it. */
+const REPORT_REASONS=[
+  ['inaccurate','Wrong price or details','Rent, size or facilities differ from the listing.'],
+  ['unavailable','Already rented or unavailable','The space is no longer on the market.'],
+  ['photos','Misleading photos','Photos don\'t show the real space.'],
+  ['scam','Suspected scam','Asked for advance payment, fake owner, or similar.'],
+  ['inappropriate','Inappropriate content','Offensive, illegal or unrelated listing.'],
+  ['other','Something else','Tell us what\'s wrong below.']];
+let reports=load('sm_reports',[]);
+const saveReports=()=>{try{localStorage.setItem('sm_reports',JSON.stringify(reports));return true}catch(e){return false}};
+const openReports=id=>reports.filter(r=>r.spaceId===id&&r.status==='Open').length;
+const myReport=id=>current&&reports.find(r=>r.spaceId===id&&r.reporterId===current.id);
+function reportRow(s){if(!current||s.ownerId===current.id)return '';const r=myReport(s.id);
+  return r?`<div class="report-row done"><span>⚑</span>You reported this listing ${timeAgo(r.date)} (${r.ref}). ${r.status==='Open'?'Our team is reviewing it.':'This report has been reviewed.'}</div>`
+    :`<div class="report-row"><button class="link report-link" type="button" data-report="${s.id}">⚑ Report this listing</button></div>`}
+function openReport(id){const s=spaces.find(x=>x.id==id);if(!s||!current)return;
+  if(myReport(s.id))return toast('You have already reported this listing.');
+  const f=$('reportForm');f.reset();f.dataset.id=s.id;$('rpSpace').textContent=`${s.name} · ${s.location}`;
+  $('rpReasons').innerHTML=REPORT_REASONS.map(([k,t,d])=>`<label class="rp-opt"><input type="radio" name="reason" value="${k}"><span><b>${t}</b><small>${d}</small></span></label>`).join('');
+  $('rpErr').hidden=true;$('rpCount').textContent='0 / 500';$('rpStep1').hidden=false;$('rpDone').hidden=true;
+  $('reportModal').classList.add('show');setTimeout(()=>f.querySelector('input[name=reason]').focus(),50)}
+$('reportForm').details.addEventListener('input',e=>{$('rpCount').textContent=`${e.target.value.length} / 500`;$('rpErr').hidden=true});
+$('reportForm').addEventListener('change',e=>{if(e.target.name==='reason'){$('rpErr').hidden=true;$('rpDetailsLbl').classList.toggle('need',['scam','other'].includes(e.target.value))}});
+$('reportForm').onsubmit=e=>{e.preventDefault();const f=e.target,s=spaces.find(x=>x.id==f.dataset.id),box=$('rpErr'),reason=(f.querySelector('input[name=reason]:checked')||{}).value,details=f.details.value.trim();
+  if(!s)return;
+  if(!reason){box.textContent='Choose a reason for your report.';box.hidden=false;return}
+  if(['scam','other'].includes(reason)&&details.length<10){box.textContent='Please describe the problem in a few words (at least 10 characters).';box.hidden=false;f.details.focus();return}
+  const ref='R-'+(1040+reports.length+1);
+  reports.push({id:'r'+Date.now(),ref,spaceId:s.id,spaceName:s.name,ownerId:s.ownerId||null,reporterId:current.id,reporterName:current.name,reporterEmail:current.email,reason,reasonLabel:REPORT_REASONS.find(r=>r[0]===reason)[1],details,status:'Open',date:Date.now()});
+  if(!saveReports()){reports.pop();box.textContent='Could not save your report. Browser storage may be full.';box.hidden=false;return}
+  $('rpRef').textContent=ref;$('rpStep1').hidden=true;$('rpDone').hidden=false;
+  if($('detailModal').classList.contains('show')&&activeId==s.id)openDetail(s);render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(b)openReport(b.dataset.report)});
+
 /* ---------- 2d. Compare spaces ----------
    Pick up to 3 listings from the cards (or the details window).
    A tray at the bottom shows the picks; "Compare" opens a side-by-side
@@ -219,7 +259,7 @@ else action=`<button class="primary" id="bookNow" type="button">Request this spa
   <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
 </form>`;
 const ph=s.photos||[],gallery=ph.length?`<div class="gal"><div class="gal-main" id="galMain" style="background-image:url(${ph[0]})"></div>${ph.length>1?`<div class="gal-thumbs">${ph.map((p,i)=>`<button type="button" class="gal-t${i?'':' on'}" data-gal="${i}" style="background-image:url(${p})" aria-label="Show photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div>`;
-$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${isListed(s)?`<div class="cmp-detail">${cmpBtn(s.id,true)}</div>`:''}${action}`;
+$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${isListed(s)?`<div class="cmp-detail">${cmpBtn(s.id,true)}</div>`:''}${action}${reportRow(s)}`;
 $('detailModal').classList.add('show')}
 $('cards').onclick=e=>{if(e.target.closest('[data-cmp]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
 $('detail').addEventListener('click',e=>{
@@ -296,7 +336,8 @@ function renderOwner(){const mine=myListings(),reqs=requestsForMe().slice().sort
   const emptyTxt={Pending:['You\'re all caught up','New booking requests from renters will appear here.'],Accepted:['No accepted requests yet','Requests you accept will be listed here.'],Declined:['No declined requests','Requests you decline will be listed here.'],all:['No booking requests yet','When renters request your spaces, they will show up here.']}[reqFilter];
   $('reqList').innerHTML=list.length?list.map(requestCard).join(''):`<div class="rq-empty"><span>📭</span><b>${emptyTxt[0]}</b><small>${emptyTxt[1]}</small></div>`;
   const pendFor=id=>reqs.filter(b=>b.spaceId===id&&b.status==='Pending').length;
-  $('ownerList').innerHTML=`<table class="owner-table"><tr><th>SPACE</th><th>LOCATION</th><th>RENT / MONTH</th><th>SIZE</th><th>STATUS</th><th class="td-act">ACTIONS</th></tr>${mine.length?mine.map(s=>{const st=spaceStatus(s),p=pendFor(s.id);return `<tr><td><div class="ot-space"><span class="ot-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><div><b>${safe(s.name)}</b><small>${safe(s.business)} · ${(s.photos||[]).length} photo${(s.photos||[]).length===1?'':'s'}</small></div></div></td><td>${safe(s.location)}</td><td>${money(s.rent)}</td><td>${s.size} sq ft</td><td>${st==='Booked'?'<span class="st st-booked">Booked</span>':st==='Paused'?'<span class="st st-cancelled">Paused</span>':'<span class="available">Available</span>'}${st==='Available'&&p?` <span class="st st-pending">${p} pending</span>`:''}</td><td class="td-act"><div class="ot-acts"><button class="outline sm" type="button" data-edit="${s.id}">Edit</button>${st==='Booked'?`<button class="outline sm" type="button" data-relist="${s.id}">Make available</button>`:`<button class="outline sm" type="button" data-pause="${s.id}">${st==='Paused'?'Resume':'Pause'}</button>`}<button class="icon-del" type="button" data-delete="${s.id}" aria-label="Delete ${safe(s.name)}" title="Delete listing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></td></tr>`}).join(''):'<tr><td colspan="6">No listings yet. Add your first space to start receiving requests.</td></tr>'}</table>`}
+  const rep=mine.filter(s=>openReports(s.id)).length,rn=$('reportNotice');rn.hidden=!rep;if(rep)rn.innerHTML=`<span>⚑</span><div><b>${rep===1?'One of your listings is':rep+' of your listings are'} under review</b><small>A renter reported a problem. Check that the price, size, facilities and photos are accurate. Our team will contact you if anything needs to change.</small></div>`;
+  $('ownerList').innerHTML=`<table class="owner-table"><tr><th>SPACE</th><th>LOCATION</th><th>RENT / MONTH</th><th>SIZE</th><th>STATUS</th><th class="td-act">ACTIONS</th></tr>${mine.length?mine.map(s=>{const st=spaceStatus(s),p=pendFor(s.id);return `<tr><td><div class="ot-space"><span class="ot-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><div><b>${safe(s.name)}</b><small>${safe(s.business)} · ${(s.photos||[]).length} photo${(s.photos||[]).length===1?'':'s'}</small></div></div></td><td>${safe(s.location)}</td><td>${money(s.rent)}</td><td>${s.size} sq ft</td><td>${st==='Booked'?'<span class="st st-booked">Booked</span>':st==='Paused'?'<span class="st st-cancelled">Paused</span>':'<span class="available">Available</span>'}${st==='Available'&&p?` <span class="st st-pending">${p} pending</span>`:''}${openReports(s.id)?` <span class="st st-review" title="A renter reported this listing. Our team is reviewing it.">⚑ Under review</span>`:''}</td><td class="td-act"><div class="ot-acts"><button class="outline sm" type="button" data-edit="${s.id}">Edit</button>${st==='Booked'?`<button class="outline sm" type="button" data-relist="${s.id}">Make available</button>`:`<button class="outline sm" type="button" data-pause="${s.id}">${st==='Paused'?'Resume':'Pause'}</button>`}<button class="icon-del" type="button" data-delete="${s.id}" aria-label="Delete ${safe(s.name)}" title="Delete listing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></td></tr>`}).join(''):'<tr><td colspan="6">No listings yet. Add your first space to start receiving requests.</td></tr>'}</table>`}
 
 
 /* ---------- 2c. Listing management (FR 10–12) ----------
@@ -346,7 +387,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-edit],[dat
   if(t.dataset.edit)openListingForm(spaces.find(x=>x.id===+t.dataset.edit));else if(t.dataset.pause)togglePause(+t.dataset.pause);else deleteListing(+t.dataset.delete)});
 
 /* Reset demo data (handy before a presentation) */
-$('resetDemo').onclick=()=>{closeMenu();askConfirm({kicker:'RESET DEMO',title:'Reset all demo data?',text:'Listings, photos, booking requests and statuses in this browser go back to the original sample data. Accounts stay as they are.',ok:'Reset data',danger:true},()=>{try{['sm_bookings','sm_avail','sm_seeded','sm_spaces_v2','sm_spaces'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()})};
+$('resetDemo').onclick=()=>{closeMenu();askConfirm({kicker:'RESET DEMO',title:'Reset all demo data?',text:'Listings, photos, booking requests, reports and statuses in this browser go back to the original sample data. Accounts stay as they are.',ok:'Reset data',danger:true},()=>{try{['sm_bookings','sm_avail','sm_seeded','sm_spaces_v2','sm_spaces','sm_reports','sm_compare'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()})};
 
 
 /* ---------- 3. Light / Dark theme ---------- */
