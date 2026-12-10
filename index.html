@@ -536,7 +536,7 @@
     </div>
     <div id="reqList"></div>
   </div>
-  <div class="panel"><h2>Your space listings</h2><div id="ownerList"></div></div>
+  <div class="panel"><h2>Your space listings</h2><div class="report-notice" id="reportNotice" hidden></div><div id="ownerList"></div></div>
 </section>
 <section class="view" id="profile">
   <div class="page-head"><div><small>ACCOUNT</small><h1>My profile</h1><p>Manage your personal details and password.</p></div></div>
@@ -587,6 +587,17 @@
 <div class="backdrop" id="confirmModal"><div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle"><button class="x" data-close="confirmModal" aria-label="Close">×</button><small id="cfKicker">CONFIRM</small><h2 id="cfTitle">Are you sure?</h2><p id="cfText"></p><label class="cf-note" id="cfNoteWrap" hidden><span>Message to the renter <em class="opt">optional</em></span><textarea id="cfNote" rows="2" maxlength="200"></textarea></label><div class="req-actions"><button class="outline" type="button" data-close="confirmModal">Cancel</button><button class="primary" type="button" id="cfOk">Confirm</button></div></div></div>
 <div class="backdrop" id="cmpModal"><div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="cmpTitle"><button class="x" data-close="cmpModal" aria-label="Close">×</button><small>COMPARE SPACES</small><h2 id="cmpTitle">Side-by-side comparison</h2><p>The best value in each row is highlighted.</p><ul class="cmp-summary" id="cmpSummary"></ul><div class="cmp-scroll" id="cmpTable"></div></div></div>
 <div class="backdrop" id="detailModal"><div class="modal"><button class="x" data-close="detailModal">×</button><div id="detail"></div></div></div>
+<div class="backdrop" id="reportModal"><div class="modal modal-report" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><button class="x" data-close="reportModal" aria-label="Close">×</button>
+  <form id="reportForm" novalidate><div id="rpStep1">
+    <small>REPORT LISTING</small><h2 id="rpTitle">What's wrong with this listing?</h2><p class="rp-space" id="rpSpace"></p>
+    <fieldset class="rp-reasons" id="rpReasons"><legend class="sr">Reason</legend></fieldset>
+    <label class="rp-details" id="rpDetailsLbl"><span>Add details <em class="opt">optional</em><em class="req-tag">required</em></span><textarea name="details" rows="3" maxlength="500" placeholder="What did you notice? e.g. the owner asked for 3 months' rent before a visit."></textarea><small class="rp-count" id="rpCount">0 / 500</small></label>
+    <p class="req-err" id="rpErr" role="alert" hidden></p>
+    <p class="rp-privacy">🔒 The owner won't see your name. Reports are reviewed by the SpaceMatch team.</p>
+    <div class="req-actions"><button class="outline" type="button" data-close="reportModal">Cancel</button><button class="primary danger-btn" type="submit">Submit report</button></div>
+  </div>
+  <div class="rp-done" id="rpDone" hidden><div class="rp-check">✓</div><h2>Thanks, we've received your report</h2><p>Reference <b id="rpRef"></b>. Our team usually reviews reports within 24 hours and takes action if the listing breaks our rules.</p><button class="primary" type="button" data-close="reportModal">Done</button></div></form>
+</div></div>
 <div class="backdrop" id="addModal"><div class="modal modal-lg"><button class="x" data-close="addModal" aria-label="Close">×</button><small>OWNER TOOLS</small><h2 id="lfTitle">Add a new space</h2><p id="lfSub">Fill in the details renters care about most. You can edit them any time.</p>
 <form id="addForm" novalidate>
 <label>Space name<input name="name" maxlength="60" placeholder="e.g. Uttara Corner Shop" required></label>
