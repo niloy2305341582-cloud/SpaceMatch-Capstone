@@ -9906,3 +9906,349 @@ html[data-lang="bn"] body {
   font-size: 12px;
   color: var(--faint);
 }
+
+/* =========================================================
+   29. POP-UP / DAILY BOOKING CALENDAR
+   ========================================================= */
+.day-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f59e0b1f;
+  color: #b45309;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .day-tag {
+  color: #fcd34d;
+}
+
+.daily-f {
+  border-style: dashed !important;
+}
+
+.mode-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 16px 0 12px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--inset);
+}
+
+.mode-seg button {
+  padding: 10px 8px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 4px);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-seg button.on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+#dayPane[hidden],
+#monthPane[hidden] {
+  display: none;
+}
+
+.cal {
+  margin-top: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cal-head b {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.cal-nav {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cal-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cal-dow,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-dow span {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--faint);
+  padding-bottom: 4px;
+}
+
+.cal-dow span.wk {
+  color: #d97706;
+}
+
+.cd {
+  aspect-ratio: 1;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+
+.cd.empty {
+  border: 0;
+  background: none;
+}
+
+.cd.wk:not(.past):not(.taken):not(.sel) {
+  background: #f59e0b12;
+}
+
+.cd:not(:disabled):hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.cd.today {
+  outline: 2px solid var(--accent-border);
+  outline-offset: -2px;
+}
+
+.cd.past {
+  color: var(--faint);
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+  opacity: 0.55;
+}
+
+.cd.taken {
+  color: var(--err);
+  border-color: transparent;
+  background: repeating-linear-gradient(135deg, var(--err-soft) 0 6px, transparent 6px 12px);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.cd.mine {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  cursor: default;
+}
+
+.cd.sel {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cal-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 4px;
+  vertical-align: -1px;
+  border: 1px solid var(--line);
+}
+
+.lg-free { background: var(--surface); }
+.lg-sel { background: var(--accent); border-color: var(--accent) !important; }
+.lg-taken { background: repeating-linear-gradient(135deg, var(--err-soft) 0 3px, transparent 3px 6px); border-color: transparent !important; }
+.lg-mine { background: var(--accent-soft); border-color: var(--accent-border) !important; }
+.lg-wk { background: #f59e0b22; border-color: transparent !important; }
+
+.cal-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.cal-quick span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cal-quick button {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.cal-quick button:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.cal-ro {
+  margin: 10px 0 0 !important;
+  font-size: 13px !important;
+  color: var(--muted) !important;
+}
+
+.day-form {
+  margin-top: 12px;
+}
+
+.day-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--inset);
+}
+
+.day-sum b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.day-sum small {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--muted) !important;
+}
+
+.day-sum strong {
+  font: 800 20px var(--font-display);
+  color: var(--ink);
+}
+
+.day-form .primary:disabled {
+  opacity: 0.45;
+}
+
+.day-meta {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* Listing form */
+.lf-daily {
+  display: flex !important;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.lf-daily input {
+  margin-top: 3px;
+  width: auto !important;
+}
+
+.lf-daily b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.lf-daily small {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--muted) !important;
+}
+
+.lf-dayrow[hidden] {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .cd {
+    min-height: 0;
+    font-size: 12.5px;
+    border-radius: 7px;
+  }
+
+  .mode-seg button {
+    font-size: 12.5px;
+  }
+}
+
+/* Calendar: keep 7 equal columns inside the details window */
+.cal-dow,
+.cal-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+}
+
+.cal-grid .cd {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  aspect-ratio: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none;
+}
+
+@media (max-width: 560px) {
+  .cal-grid .cd {
+    height: 36px !important;
+  }
+
+  .cal {
+    padding: 10px;
+  }
+}
