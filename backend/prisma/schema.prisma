@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RENTER
+  OWNER
+  ADMIN
+}
+
+enum ListingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  phone        String?
+  role         Role      @default(RENTER)
+  isActive     Boolean   @default(true)
+  spaces       Space[]
+  bookings     Booking[] @relation("RenterBookings")
+  reports      Report[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([role, isActive])
+}
+
+model Space {
+  id                String        @id @default(cuid())
+  ownerId           String
+  owner             User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name              String
+  description       String
+  location          String
+  address           String
+  rent              Float
+  size              Int
+  businessType      String
+  facilities        String[]      @default([])
+  images            String[]      @default([])
+  minDurationMonths Int           @default(1)
+  maxDurationMonths Int           @default(12)
+  isAvailable       Boolean       @default(true)
+  status            ListingStatus @default(PENDING)
+  bookings          Booking[]
+  reports           Report[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([status, isAvailable])
+  @@index([location, businessType])
+  @@index([ownerId])
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  renterId  String
+  renter    User          @relation("RenterBookings", fields: [renterId], references: [id], onDelete: Cascade)
+  spaceId   String
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  message   String?       @db.VarChar(1000)
+  status    BookingStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([renterId, status])
+  @@index([spaceId, status])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  spaceId    String
+  space      Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String?      @db.VarChar(1000)
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([status, createdAt])
+}
