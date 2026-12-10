@@ -147,7 +147,7 @@ let chatId=null;
 const thread=b=>{const t=b.msgs?b.msgs.slice():[];if(b.message)t.unshift({from:b.userId,name:b.renterName,text:b.message,date:new Date(b.date).getTime(),first:true});return t};
 function chatBtn(b){const n=(b.msgs||[]).length+(b.message?1:0);return `<button class="outline sm chat-btn" type="button" data-chat="${b.id}">💬 Messages${n?` <b>${n}</b>`:''}</button>`}
 function openChat(id){const b=bookings.find(x=>x.id==id);if(!b)return;chatId=b.id;const s=spaces.find(x=>x.id===b.spaceId),other=current.id===b.userId?(s&&s.ownerName||'the owner'):b.renterName;
-  $('chatTitle').textContent=other;$('chatSub').textContent=`${b.name} · ${b.status}`;renderChat();$('chatModal').classList.add('show');setTimeout(()=>$('chatInput').focus(),60)}
+  $('chatTitle').innerHTML=`<button type="button" class="name-link" data-user="${current.id===b.userId?(s&&s.ownerId||''):b.userId}" data-uname="${safe(other)}">${safe(other)}</button>`;$('chatSub').textContent=`${b.name} · ${b.status}`;renderChat();$('chatModal').classList.add('show');setTimeout(()=>$('chatInput').focus(),60)}
 function renderChat(){const b=bookings.find(x=>x.id===chatId);if(!b)return;const t=thread(b);
   $('chatLog').innerHTML=t.length?t.map(m=>`<div class="msg${m.from===current.id?' me':''}"><p>${safe(m.text)}</p><small>${m.from===current.id?'You':safe(m.name)} · ${timeAgo(m.date)}${m.first?' · with the request':''}</small></div>`).join(''):'<p class="chat-empty">No messages yet. Say hello and ask anything about the space.</p>';
   const log=$('chatLog');log.scrollTop=log.scrollHeight}
@@ -168,7 +168,7 @@ function avgRating(id){const l=spaceReviews(id);return l.length?l.reduce((a,r)=>
 const stars=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
 function reviewBtn(b){const r=reviews.find(x=>x.spaceId===b.spaceId&&x.userId===current.id);return r?`<span class="rv-done">★ You rated this ${r.rating}/5</span>`:`<button class="primary sm" type="button" data-review="${b.id}">★ Rate this space</button>`}
 function reviewsBlock(s){const l=spaceReviews(s.id);if(!l.length)return '';const a=avgRating(s.id);
-  return `<div class="rv-box"><div class="rv-head"><b>${a.toFixed(1)}</b><span class="rv-stars" aria-label="${a.toFixed(1)} out of 5">${stars(a)}</span><small>${l.length} review${l.length>1?'s':''} from renters who booked</small></div>${l.slice(0,3).map(r=>`<div class="rv"><div><b>${safe(r.name)}</b><span class="rv-stars sm">${stars(r.rating)}</span><small>${timeAgo(r.date)}</small></div><p>${safe(r.text)}</p></div>`).join('')}</div>`}
+  return `<div class="rv-box"><div class="rv-head"><b>${a.toFixed(1)}</b><span class="rv-stars" aria-label="${a.toFixed(1)} out of 5">${stars(a)}</span><small>${l.length} review${l.length>1?'s':''} from renters who booked</small></div>${l.slice(0,3).map(r=>`<div class="rv"><div>${avHtml(userById(r.userId)||{name:r.name},'mini-av')}<button type="button" class="name-link" data-user="${r.userId}"><b>${safe(r.name)}</b></button><span class="rv-stars sm">${stars(r.rating)}</span><small>${timeAgo(r.date)}</small></div><p>${safe(r.text)}</p></div>`).join('')}</div>`}
 let rvBooking=null,rvStars=0;
 function openReview(id){rvBooking=bookings.find(x=>x.id==id);if(!rvBooking)return;rvStars=0;$('rvSpace').textContent=rvBooking.name;$('rvForm').reset();$('rvErr').hidden=true;paintStars(0);$('reviewModal').classList.add('show')}
 function paintStars(n){document.querySelectorAll('#rvStarBtns button').forEach((b,i)=>{b.classList.toggle('on',i<n);b.setAttribute('aria-checked',String(i+1===rvStars))});$('rvStarLbl').textContent=['Tap a star to rate','Poor','Fair','Good','Very good','Excellent'][n]}
@@ -275,6 +275,42 @@ function applyLang(){root.lang=lang==='bn'?'bn':'en';root.dataset.lang=lang;
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
   if(current){$('crumb').textContent=T({explore:'nav_explore',bookings:'nav_bookings',owner:'nav_owner',profile:'pf_h',admin:'nav_admin',saved:'sv_h'}[curView]||'nav_explore');render()}}
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('sm_lang',lang)}catch(e){}applyLang();toast(lang==='bn'?'ভাষা: বাংলা। লিস্টিংয়ের বিবরণ মালিকের লেখা ভাষায় থাকবে।':'Language: English')});
+
+
+/* ---------- Profile photos & public profiles ----------
+   Users upload a profile photo (resized to 256px, saved with the account).
+   Anyone signed in can open another user's public profile from a listing,
+   request, booking, chat, review or the admin list. Email and phone are
+   shown only when the two people share an accepted booking (or to admins). */
+const userById=id=>users.find(u=>u.id===id);
+function avHtml(u,cls){u=u||{name:'User'};return u.avatar?`<span class="${cls} has-img" style="background-image:url(${u.avatar})" aria-hidden="true"></span>`:`<span class="${cls}" aria-hidden="true">${safe(initials(u.name||'User'))}</span>`}
+function paintAv(el,u){if(!el)return;if(u&&u.avatar){el.style.backgroundImage=`url(${u.avatar})`;el.classList.add('has-img');el.textContent=''}else{el.style.backgroundImage='';el.classList.remove('has-img');el.textContent=initials(u?u.name:'U')}}
+$('pfPhotoInput').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\//.test(f.type))return toast('Choose an image file (JPG or PNG).');if(f.size>8*1024*1024)return toast('That image is too large. Choose one under 8 MB.');
+  try{const url=await squareAvatar(f);const old=current.avatar;current.avatar=url;if(!saveUsers()){current.avatar=old;return toast('Could not save the photo. Browser storage may be full.')}applyUser();renderProfile();render();toast('Profile photo updated.')}catch(err){toast('Could not read that image. Try another one.')}});
+$('pfPhotoRm').onclick=()=>{delete current.avatar;saveUsers();applyUser();renderProfile();render();toast('Profile photo removed.')};
+$('pfDetails').bio.addEventListener('input',e=>{$('pfBioCount').textContent=`${e.target.value.length} / 200`});
+// Centre-crop to a square and resize to 256px so it stays small in storage
+function squareAvatar(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+function sharedBooking(a,b){return bookings.some(x=>x.status==='Accepted'&&((x.userId===a&&spaces.some(s=>s.id===x.spaceId&&s.ownerId===b))||(x.userId===b&&spaces.some(s=>s.id===x.spaceId&&s.ownerId===a))))}
+function openUser(id,fallbackName){let u=userById(id);const known=!!u;
+  if(!u){const bk=bookings.find(x=>x.userId===id),sp=spaces.find(x=>x.ownerId===id);u={id,name:fallbackName||(sp&&sp.ownerName)||(bk&&bk.renterName)||'SpaceMatch user',role:sp?'owner':'renter'}}
+  const me=current&&current.id===u.id,canContact=me||(current&&current.role==='admin')||(current&&sharedBooking(current.id,u.id));
+  const owner=u.role==='owner',mine=spaces.filter(s=>s.ownerId===u.id),live=mine.filter(isListed),rv=reviews.filter(r=>mine.some(s=>s.id===r.spaceId)),avg=rv.length?rv.reduce((a,r)=>a+r.rating,0)/rv.length:0;
+  const reqs=bookings.filter(b=>mine.some(s=>s.id===b.spaceId)),decided=reqs.filter(b=>b.status==='Accepted'||b.status==='Declined'),resp=reqs.length?Math.round(decided.length/reqs.length*100):null;
+  const rb=bookings.filter(b=>b.userId===u.id),written=reviews.filter(r=>r.userId===u.id);
+  const stats=owner?[[live.length,'Live listings'],[avg?avg.toFixed(1)+' ★':'—','Rating'],[resp===null?'—':resp+'%','Replied']]:u.role==='admin'?[['🛡','Team'],['—',''],['—','']]:[[rb.length,'Requests'],[rb.filter(b=>b.status==='Accepted').length,'Bookings'],[written.length,'Reviews']];
+  $('upBody').innerHTML=`<div class="up-cover" aria-hidden="true"></div>${avHtml(u,'up-av')}<h2 id="upName">${safe(u.name)}${me?' <em class="you">You</em>':''}</h2>
+  <p class="up-role">${u.role==='admin'?'SpaceMatch team':owner?'Space owner':'Renter'}${u.business?` · ${safe(u.business)}`:''}${u.suspended?' · <span class="st st-hidden">Suspended</span>':''}</p>
+  ${u.bio?`<p class="up-bio">${safe(u.bio)}</p>`:!known?'<p class="up-bio muted">This person hasn\'t set up a full profile yet.</p>':''}
+  ${u.role!=='admin'?`<div class="pf-stats up-stats">${stats.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>`:''}
+  <dl class="pf-meta up-meta"><div><dt>Member since</dt><dd>${u.created?fmtDate(u.created):'—'}</dd></div>
+  ${canContact?`<div><dt>Email</dt><dd>${safe(u.email||'—')}</dd></div><div><dt>Phone</dt><dd>${safe(u.phone||'Not added')}</dd></div>`:''}</dl>
+  ${!canContact?'<p class="up-lock">🔒 Contact details are shared after a booking is accepted. Use Messages on a request to talk before then.</p>':''}
+  ${owner&&live.length?`<div class="up-list"><b>Listings by ${safe(u.name.split(' ')[0])}</b>${live.map(s=>`<button type="button" class="sim-item" data-open="${s.id}" data-close="userModal"><span class="sim-th ot-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><span class="sim-t"><b>${safe(s.name)}</b><small>${safe(s.location)} · ${s.size} sq ft${avgRating(s.id)?` · ★ ${avgRating(s.id).toFixed(1)}`:''}</small></span><span class="sim-p">${money(s.rent)}</span></button>`).join('')}</div>`:''}
+  ${me?'<button class="outline up-edit" type="button" data-go="profile" data-close="userModal">Edit my profile</button>':''}`;
+  $('userModal').classList.add('show')}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-user]');if(!l||!l.dataset.user)return;e.preventDefault();e.stopPropagation();openUser(l.dataset.user,l.dataset.uname)},true);
 
 /* ---------- 2a. Exact-match filter ----------
    Off (default): every space is shown, ranked by match score,
@@ -411,7 +447,7 @@ function renderAdmin(){if(!current||current.role!=='admin')return;
     return `<tr><td><div class="ot-space"><span class="ot-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><div><b>${safe(s.name)}</b><small>${safe(s.business)} · ${safe(s.location)}</small></div></div></td><td>${safe(s.ownerName||s.owner||'—')}${susp?' <span class="st st-hidden">Suspended</span>':''}</td><td>${money(s.rent)}</td><td>${st==='Hidden'?'<span class="st st-hidden">Hidden</span>':st==='Booked'?'<span class="st st-booked">Booked</span>':st==='Paused'?'<span class="st st-cancelled">Paused by owner</span>':susp?'<span class="st st-cancelled">Not shown</span>':'<span class="available">Live</span>'}</td><td>${n?`<span class="st st-review">${n} open</span>`:all?`<span class="muted-s">${all} resolved</span>`:'<span class="muted-s">—</span>'}</td><td class="td-act"><div class="ot-acts"><button class="outline sm" type="button" data-adm-view="${s.id}">View</button>${s.adminHidden?`<button class="outline sm" type="button" data-adm-restore="${s.id}">Restore</button>`:`<button class="outline sm danger-o" type="button" data-adm-hide="${s.id}">Hide</button>`}</div></td></tr>`}).join('')}</table>`;
   // Users
   $('admUsers').innerHTML=`<table class="owner-table adm-table"><tr><th>ACCOUNT</th><th>ROLE</th><th>JOINED</th><th>ACTIVITY</th><th>STATUS</th><th class="td-act">ACTIONS</th></tr>${users.map(u=>{const act=u.role==='owner'?`${spaces.filter(s=>s.ownerId===u.id).length} listings`:u.role==='renter'?`${bookings.filter(b=>b.userId===u.id).length} requests · ${reports.filter(r=>r.reporterId===u.id).length} reports`:'—';
-    return `<tr><td><div class="ot-space"><span class="adm-av">${initials(u.name)}</span><div><b>${safe(u.name)}${u.id===current.id?' <em class="you">You</em>':''}</b><small>${safe(u.email)}</small></div></div></td><td><span class="role-tag r-${u.role}">${u.role==='admin'?'Admin':u.role==='owner'?'Owner':'Renter'}</span></td><td>${u.created?fmtDate(u.created):'—'}</td><td>${act}</td><td>${u.suspended?'<span class="st st-hidden">Suspended</span>':'<span class="available">Active</span>'}</td><td class="td-act"><div class="ot-acts">${u.role==='admin'?'<span class="muted-s">—</span>':u.suspended?`<button class="outline sm" type="button" data-adm-unsus="${u.id}">Reactivate</button>`:`<button class="outline sm danger-o" type="button" data-adm-sus="${u.id}">Suspend</button>`}</div></td></tr>`}).join('')}</table>`}
+    return `<tr><td><div class="ot-space">${avHtml(u,'adm-av')}<div><b><button type="button" class="name-link" data-user="${u.id}">${safe(u.name)}</button>${u.id===current.id?' <em class="you">You</em>':''}</b><small>${safe(u.email)}</small></div></div></td><td><span class="role-tag r-${u.role}">${u.role==='admin'?'Admin':u.role==='owner'?'Owner':'Renter'}</span></td><td>${u.created?fmtDate(u.created):'—'}</td><td>${act}</td><td>${u.suspended?'<span class="st st-hidden">Suspended</span>':'<span class="available">Active</span>'}</td><td class="td-act"><div class="ot-acts">${u.role==='admin'?'<span class="muted-s">—</span>':u.suspended?`<button class="outline sm" type="button" data-adm-unsus="${u.id}">Reactivate</button>`:`<button class="outline sm danger-o" type="button" data-adm-sus="${u.id}">Suspend</button>`}</div></td></tr>`}).join('')}</table>`}
 function reportCard(r){const s=spaces.find(x=>x.id===r.spaceId),same=reports.filter(x=>x.spaceId===r.spaceId&&x.status==='Open').length,open=r.status==='Open';
   return `<article class="rq-card adm-rep ${open?'is-open':'is-done'}"><div class="ar-top"><span class="ar-ref">${r.ref}</span><span class="ar-reason r-${r.reason}">${safe(r.reasonLabel)}</span>${open?'<span class="st st-review">Open</span>':`<span class="st ${r.status==='Actioned'?'st-hidden':'st-accepted'}">${r.status==='Actioned'?'Action taken':'Dismissed'}</span>`}<small>${timeAgo(r.date)}</small></div>
   <h3>${safe(s?s.name:r.spaceName)}${s?` <span>· ${safe(s.location)} · ${money(s.rent)}/month · Owner: ${safe(s.ownerName||s.owner)}</span>`:' <span>· listing deleted</span>'}</h3>
@@ -534,7 +570,7 @@ else action=`<button class="primary" id="bookNow" type="button">Request this spa
   <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
 </form>`;
 const ph=s.photos||[],gallery=ph.length?`<div class="gal"><div class="gal-main" id="galMain" style="background-image:url(${ph[0]})"></div>${ph.length>1?`<div class="gal-thumbs">${ph.map((p,i)=>`<button type="button" class="gal-t${i?'':' on'}" data-gal="${i}" style="background-image:url(${p})" aria-label="Show photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div>`;
-$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${hasReq(req)?whyBlock(s,req):''}${priceBlock(s)}<div class="cmp-detail">${isListed(s)?cmpBtn(s.id,true):''}${current&&current.role==='renter'?heartBtn(s.id).replace('class="heart','class="heart big').replace(/>[♡♥]</,isSaved(s.id)?'>♥ Saved<':'>♡ Save<'):''}${shareBlock(s)}</div>${action}${reviewsBlock(s)}${similarBlock(s)}${reportRow(s)}`;
+$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${s.ownerId?`<button type="button" class="name-link owner-chip" data-user="${s.ownerId}">${avHtml(userById(s.ownerId)||{name:s.ownerName||s.owner},'mini-av')}${safe(s.ownerName||s.owner)}</button>`:safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${hasReq(req)?whyBlock(s,req):''}${priceBlock(s)}<div class="cmp-detail">${isListed(s)?cmpBtn(s.id,true):''}${current&&current.role==='renter'?heartBtn(s.id).replace('class="heart','class="heart big').replace(/>[♡♥]</,isSaved(s.id)?'>♥ Saved<':'>♡ Save<'):''}${shareBlock(s)}</div>${action}${reviewsBlock(s)}${similarBlock(s)}${reportRow(s)}`;
 $('detailModal').classList.add('show')}
 $('cards').onclick=e=>{if(e.target.closest('[data-cmp],[data-save]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
 $('detail').addEventListener('click',e=>{
@@ -576,7 +612,7 @@ function bookingCard(b){const reply=b.status==='Accepted'?`<div class="bk-reply 
   :b.status==='Declined'?`<div class="bk-reply bad">✕ <div><b>Request declined.</b> ${b.note?`<em>“${safe(b.note)}”</em>`:'The owner chose another renter or the space is no longer available.'}</div></div>`
   :b.status==='Cancelled'?`<div class="bk-reply">You cancelled this request.</div>`:'';
   return `<article class="bk${b.unseen?' is-new':''}">
-  <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${money(b.rent)}/month</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
+  <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${money(b.rent)}/month${(()=>{const sp=spaces.find(x=>x.id===b.spaceId);return sp&&sp.ownerId?` · Owner: <button type="button" class="name-link" data-user="${sp.ownerId}">${safe(sp.ownerName||'Owner')}</button>`:''})()}</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
   <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span>👀 Visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Requested ${timeAgo(b.date)}</span></div>
   ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
   ${stepsHtml(b)}${reply}
@@ -592,9 +628,9 @@ function markSeen(){renderBookings();let ch=false;myBookings().forEach(b=>{if(b.
 /* Owner: dashboard */
 function requestCard(b){const s=spaces.find(x=>x.id===b.spaceId);
   return `<article class="rq${b.status==='Pending'?' is-pending':''}">
-  <span class="rq-av">${safe(initials(b.renterName||'Renter'))}</span>
+  ${avHtml(userById(b.userId)||{name:b.renterName||'Renter'},'rq-av')}
   <div class="rq-body">
-    <div class="rq-top"><div><b>${safe(b.renterName||'Renter')}</b><small>${safe(b.renterEmail||'')}</small></div>${statusPill(b.status)}</div>
+    <div class="rq-top"><div><button type="button" class="name-link" data-user="${b.userId}" data-uname="${safe(b.renterName||'Renter')}"><b>${safe(b.renterName||'Renter')}</b></button><small>${safe(b.renterEmail||'')}</small></div>${statusPill(b.status)}</div>
     <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${money(b.rent)}/month</p>
     <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span class="visit-tag">👀 Wants to visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Received ${timeAgo(b.date)}</span></div>
     ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
@@ -674,12 +710,12 @@ try{const mq=matchMedia('(prefers-color-scheme: dark)'),follow=e=>{let saved=nul
 
 /* ---------- 4. Accounts (DEMO: stored in this browser only, not secure) ---------- */
 function hashPw(p){let h=5381;for(const c of p)h=((h<<5)+h+c.charCodeAt(0))|0;return 'h'+(h>>>0).toString(36)}
-function saveUsers(){try{localStorage.setItem('sm_users',JSON.stringify(users))}catch(e){}}
+function saveUsers(){try{localStorage.setItem('sm_users',JSON.stringify(users));return true}catch(e){return false}}
 function initials(n){return String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'U'}
 function firstName(){return current?current.name.split(' ')[0]:''}
 try{const sid=localStorage.getItem('sm_session');current=users.find(u=>u.id===sid)||null}catch(e){}if(current&&current.suspended){current=null;try{localStorage.removeItem('sm_session')}catch(e){}}
 function setSession(u){current=u;try{u?localStorage.setItem('sm_session',u.id):localStorage.removeItem('sm_session')}catch(e){}applyUser()}
-function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',admin=current.role==='admin',roleTxt=admin?'Administrator':owner?'Space owner account':'Renter account';$('sideAvatar').textContent=ini;$('hdrAvatar').textContent=ini;$('lpAvatar').textContent=ini;$('lpAvatar').title='Signed in as '+current.name;$('sideName').textContent=current.name;$('sideRole').textContent=admin?'Administrator':owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt;renderNotifs()}
+function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',admin=current.role==='admin',roleTxt=admin?'Administrator':owner?'Space owner account':'Renter account';['sideAvatar','hdrAvatar','lpAvatar'].forEach(id=>paintAv($(id),current));$('lpAvatar').title='Signed in as '+current.name;$('sideName').textContent=current.name;$('sideRole').textContent=admin?'Administrator':owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt;renderNotifs()}
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authError(msg,field){const el=$('authError');document.querySelectorAll('.auth-form [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(!msg){el.hidden=true;return}el.textContent=msg;el.hidden=false;if(field){field.setAttribute('aria-invalid','true');field.focus()}}
 function afterLogin(isNew){$('loginForm').reset();$('signupForm').reset();authError('');go('#/app');view(homeView());render();let pend=null;try{pend=sessionStorage.getItem('sm_pending');sessionStorage.removeItem('sm_pending')}catch(e){}const ps=pend&&spaces.find(x=>x.id==pend);if(ps)setTimeout(()=>openDetail(ps),300);else setTimeout(()=>startTour(),700);toast(isNew?`Welcome to SpaceMatch, ${firstName()}!`:`Welcome back, ${firstName()}!`)}
@@ -703,7 +739,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();documen
 const phoneOk=p=>/^(?:\+?88)?01[3-9]\d{8}$/.test(p.replace(/[\s-]/g,''));
 const pfF=$('pfDetails'),pwF=$('pfPassword');
 function renderProfile(){if(!current)return;const u=current,owner=u.role==='owner';
-  $('pfAvatar').textContent=initials(u.name);$('pfName').textContent=u.name;$('pfEmail').textContent=u.email;
+  paintAv($('pfAvatar'),u);$('pfPhotoRm').hidden=!u.avatar;pfF.bio.value=u.bio||'';$('pfBioCount').textContent=`${(u.bio||'').length} / 200`;$('pfViewPublic').dataset.user=u.id;$('pfName').textContent=u.name;$('pfEmail').textContent=u.email;
   $('pfRole').textContent=u.role==='admin'?'Administrator':owner?'Space owner account':'Renter account';
   $('pfSince').textContent=u.created?fmtDate(u.created):'—';$('pfPhoneShow').textContent=u.phone||'Not added';$('pfBizShow').textContent=u.business||'Not added';
   let stats;
@@ -713,7 +749,7 @@ function renderProfile(){if(!current)return;const u=current,owner=u.role==='owne
   $('pfStats').innerHTML=stats.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join('');
   pfF.name.value=u.name;pfF.email.value=u.email;pfF.phone.value=u.phone||'';pfF.business.value=u.business||'';
   $('pfDetailsSave').disabled=true;$('pfDetailsErr').hidden=true;pfF.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}
-function pfDirty(){const u=current,f=pfF;return f.name.value.trim()!==u.name||f.email.value.trim().toLowerCase()!==u.email||f.phone.value.trim()!==(u.phone||'')||f.business.value.trim()!==(u.business||'')}
+function pfDirty(){const u=current,f=pfF;return f.name.value.trim()!==u.name||f.email.value.trim().toLowerCase()!==u.email||f.phone.value.trim()!==(u.phone||'')||f.business.value.trim()!==(u.business||'')||f.bio.value.trim()!==(u.bio||'')}
 function formErr(box,msg,field,form){box.textContent=msg;box.hidden=false;form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(field){field.setAttribute('aria-invalid','true');field.focus()}}
 pfF.addEventListener('input',()=>{$('pfDetailsSave').disabled=!pfDirty()});
 pfF.addEventListener('reset',e=>{e.preventDefault();renderProfile()});
@@ -722,7 +758,7 @@ pfF.onsubmit=e=>{e.preventDefault();const f=pfF,box=$('pfDetailsErr'),name=f.nam
   if(!emailOk(email))return formErr(box,'Enter a valid email address.',f.email,f);
   if(users.some(x=>x.id!==current.id&&x.email===email))return formErr(box,'Another account already uses this email.',f.email,f);
   if(phone&&!phoneOk(phone))return formErr(box,'Enter a valid Bangladeshi mobile number, e.g. 01712345678.',f.phone,f);
-  Object.assign(current,{name,email,phone,business});
+  Object.assign(current,{name,email,phone,business,bio:f.bio.value.trim().slice(0,200)});
   bookings.forEach(b=>{if(b.userId===current.id){b.renterName=name;b.renterEmail=email}});
   spaces.forEach(s=>{if(s.ownerId===current.id)s.ownerName=name});
   saveUsers();save();applyUser();renderProfile();render();toast('Profile updated.')};
