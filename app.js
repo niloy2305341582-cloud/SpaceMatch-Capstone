@@ -13,6 +13,7 @@ const seed=[
 {id:4,name:'Uttara Mini Retail Space',location:'Uttara',rent:14000,size:140,business:'Retail Shop',facilities:['Electricity','Water','Parking'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A bright, flexible retail space with parking access and basic facilities.',v:'v4'},
 {id:5,name:'Banani Compact Business Kiosk',location:'Banani',rent:15000,size:110,business:'Kiosk',facilities:['Electricity','Washroom'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'A small kiosk for a service counter, accessories, or compact business concept.',v:'v5'},
 {id:6,name:'Mohammadpur Studio Shop',location:'Mohammadpur',rent:9000,size:90,business:'Salon',facilities:['Electricity','Water','Washroom'],owner:'Demo Owner',ownerId:'demo-owner',ownerName:'Demo Owner',desc:'An affordable small unit for a compact salon or personal-care service.',v:'v6'}];
+function loadObj(key){try{const v=JSON.parse(localStorage.getItem(key));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
 function load(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:fallback}catch(e){return fallback}}
 // All listings are saved together (seed + owner listings), so edits, photos and statuses survive a reload
 let spaces=(()=>{try{const v=JSON.parse(localStorage.getItem('sm_spaces_v2'));if(Array.isArray(v))return v}catch(e){}const s=seed.map(x=>({...x})).concat(load('sm_spaces',[]).filter(x=>x&&x.owner==='You'));try{const av=JSON.parse(localStorage.getItem('sm_avail')||'{}');s.forEach(x=>{if(av[x.id]===false)x.available=false})}catch(e){}return s})();
@@ -40,16 +41,240 @@ function requirements(){return {location:$('location').value,business:$('busines
 function score(s,r){let l=r.location?(s.location===r.location?1:.25):1,b=r.budget?Math.max(0,Math.min(1,1-Math.max(0,s.rent-r.budget)/r.budget)):1,t=r.business?(s.business===r.business?1:.35):1,z=r.size?Math.max(0,1-Math.abs(s.size-r.size)/Math.max(s.size,r.size)):1,f=r.fac.length?r.fac.filter(x=>s.facilities.includes(x)).length/r.fac.length:1;return Math.round((l*.25+b*.25+t*.20+z*.15+f*.15)*100)}
 function render(){req=requirements();let active=hasReq(req),list=spaces.filter(isListed).map(s=>({...s,match:score(s,req),issues:issues(s,req)}));let sort=$('sort').value;if(sort==='rent')list.sort((a,b)=>a.rent-b.rent);else if(sort==='size')list.sort((a,b)=>b.size-a.size);else list.sort((a,b)=>((a.issues.length>0)-(b.issues.length>0))||b.match-a.match);
 const total=list.length,strict=active&&strictOn;if(strict)list=list.filter(s=>!misses(s,req).length);const hidden=total-list.length;renderChips(req);
-$('cards').innerHTML=list.map(s=>`<article class="card" data-id="${s.id}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active?`<b>${s.match}% match</b>`:''}${cmpBtn(s.id)}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · Available now</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}</div>${flagsHtml(s.issues)}<div class="price-row"><div class="price">${money(s.rent)} <small>/ month</small></div><span>View details →</span></div></div></article>`).join('');
+$('cards').innerHTML=list.map((s,i)=>cardHtml(s,active,i)).join('');lastList=list;renderRecent();renderSaved();renderMap();$('locCount').textContent=new Set(spaces.filter(isListed).map(s=>s.location)).size;
 const avail=spaces.filter(isListed).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:strict?(list.length?`${list.length} of ${total} spaces meet every requirement${hidden?`. ${hidden} hidden by exact matching`:''}.`:`No space meets every requirement yet.`):fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;
 if(!list.length){const near=spaces.filter(isListed).map(s=>({s,m:score(s,req)})).sort((a,b)=>b.m-a.m)[0];$('cards').innerHTML=`<div class="empty-res"><div class="er-icon">⌕</div><h3>${strict?'No exact matches':'No spaces available right now'}</h3><p>${strict?`None of the ${total} available spaces meets all ${chipList(req).length} requirements.${near?` The closest is <b>${safe(near.s.name)}</b> at ${near.m}% match.`:''}`:'All listings are booked or paused at the moment. Check back soon.'}</p>${strict?`<div class="er-actions"><button class="primary" type="button" id="erShowAll">Show close matches</button><button class="outline" type="button" data-clear-filter="all">Clear all filters</button></div>`:''}</div>`}renderOwner();renderBookings();pruneCompare()}
-function view(name){if(current&&((name==='owner'&&current.role!=='owner')||(name==='bookings'&&current.role!=='renter')||(name==='admin'&&current.role!=='admin')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent={explore:'Explore spaces',bookings:'My bookings',owner:'Owner dashboard',profile:'My profile',admin:'Admin panel'}[name];if(name==='admin')renderAdmin();if(name==='bookings')markSeen();if(name==='profile')renderProfile();updateTray();window.scrollTo(0,0)}
+function view(name){if(current&&((name==='owner'&&current.role!=='owner')||((name==='bookings'||name==='saved')&&current.role!=='renter')||(name==='admin'&&current.role!=='admin')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent=T({explore:'nav_explore',bookings:'nav_bookings',owner:'nav_owner',profile:'pf_h',admin:'nav_admin',saved:'sv_h'}[name]);curView=name;if(name==='saved')renderSaved();if(name==='admin')renderAdmin();if(name==='bookings')markSeen();if(name==='profile')renderProfile();updateTray();window.scrollTo(0,0)}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.view));
-$('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{render();toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
+$('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{withSkeleton(render);toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
 ['location','business','budget','size'].forEach(id=>$(id).onchange=render);['budget','size'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(render.t);render.t=setTimeout(render,350)}));document.querySelectorAll('.facilities input').forEach(x=>x.onchange=render);
 document.querySelectorAll('.backdrop').forEach(x=>x.onclick=e=>{if(e.target===x)x.classList.remove('show')});
 
 
+
+
+/* ---------- Card template (Explore, Saved, Similar) ---------- */
+function cardHtml(s,active,i=0){const val=priceInfo(s),why=active?whyLine(s,req):'',off=!isListed(s);
+  return `<article class="card${off?' is-off':''}" data-id="${s.id}" style="--i:${Math.min(i,8)}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active&&!off?`<b>${s.match??score(s,req)}% ${T('match')}</b>`:''}${heartBtn(s.id)}${off?'':cmpBtn(s.id)}${off?`<em class="off-tag">${spaceStatus(s)==='Booked'?'Booked':'Not available'}</em>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · ${off?T('unavail'):T('avail_now')}${avgRating(s.id)?` · <span class="rate">★ ${avgRating(s.id).toFixed(1)}</span>`:''}</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}${val&&val.diff<=-10?' &nbsp; <span class="val-tag">💰 Good value</span>':''}</div>${why}${flagsHtml(s.issues||[])}<div class="price-row"><div class="price">${money(s.rent)} <small>${T('per_month')}</small></div><span>${T('view_details')}</span></div></div></article>`}
+
+/* ---------- 13. Why this match ----------
+   Plain-language reasons behind each score: what fits (✓) and what doesn't (✕). */
+function reasons(s,r){const o=[];
+  if(r.location)o.push([s.location===r.location,s.location===r.location?`In ${r.location}`:`In ${s.location}, not ${r.location}`]);
+  if(r.budget){const d=r.budget-s.rent;o.push([d>=0,d>0?`${money(d)} under budget`:d===0?'Exactly on budget':`${money(-d)} over budget`])}
+  if(r.business)o.push([s.business===r.business,s.business===r.business?`Suits a ${r.business.toLowerCase()}`:`Listed for ${s.business.toLowerCase()}`]);
+  if(r.size){const d=s.size-r.size;o.push([d>=0,d>=0?`${s.size} sq ft${d?` (+${d})`:''}`:`${-d} sq ft smaller than needed`])}
+  r.fac.forEach(f=>o.push([s.facilities.includes(f),s.facilities.includes(f)?`Has ${f.toLowerCase()}`:`No ${f.toLowerCase()}`]));
+  return o}
+function whyLine(s,r){const rs=reasons(s,r);if(!rs.length)return '';const pick=[...rs.filter(x=>!x[0]),...rs.filter(x=>x[0])].slice(0,3).sort((a,b)=>b[0]-a[0]);
+  return `<p class="why">${pick.map(([ok,t])=>`<span class="${ok?'y':'n'}">${ok?'✓':'✕'} ${safe(t)}</span>`).join('')}</p>`}
+function whyBlock(s,r){const rs=reasons(s,r);if(!rs.length)return '';const sc=score(s,r);
+  return `<div class="why-box"><div class="wb-head"><b>Why ${sc}% match</b><small>Based on the requirements you entered</small></div><ul>${rs.map(([ok,t])=>`<li class="${ok?'y':'n'}"><i>${ok?'✓':'✕'}</i>${safe(t)}</li>`).join('')}</ul></div>`}
+
+/* ---------- 15. Price insight ----------
+   Rent per sq ft compared with the average of other spaces in the same area
+   (or the whole city if the area has no other listings). */
+function priceInfo(s){const per=s.rent/s.size,peers=spaces.filter(x=>x.id!==s.id&&x.location===s.location);const pool=peers.length?peers:spaces.filter(x=>x.id!==s.id);if(!pool.length)return null;
+  const avg=pool.reduce((a,x)=>a+x.rent/x.size,0)/pool.length;return {per,avg,diff:Math.round((per-avg)/avg*100),area:peers.length?s.location:'Dhaka'}}
+function priceBlock(s){const p=priceInfo(s);if(!p)return '';const d=p.diff,cls=d<=-5?'good':d>=5?'high':'fair';
+  const pos=Math.max(4,Math.min(96,50+d));
+  return `<div class="price-box ${cls}"><div><b>${d<=-5?`${-d}% below`:d>=5?`${d}% above`:'About the same as'} the ${safe(p.area)} average</b><small>${money(Math.round(p.per))} per sq ft · area average ${money(Math.round(p.avg))} per sq ft</small></div><div class="pb-bar" aria-hidden="true"><i style="left:${pos}%"></i></div><div class="pb-scale"><span>Lower</span><span>Average</span><span>Higher</span></div></div>`}
+
+/* ---------- 14. Similar spaces ---------- */
+function similarTo(s){return spaces.filter(x=>x.id!==s.id&&isListed(x)).map(x=>({x,k:(x.business===s.business?3:0)+(x.location===s.location?2:0)+(1-Math.min(1,Math.abs(x.rent-s.rent)/s.rent))*2})).sort((a,b)=>b.k-a.k).slice(0,3).map(o=>o.x)}
+function similarBlock(s){const l=similarTo(s);if(!l.length)return '';
+  return `<div class="sim"><b class="sim-h">Similar spaces</b>${l.map(x=>`<button type="button" class="sim-item" data-open="${x.id}"><span class="sim-th ${x.v||'v6'}${photoCls(x)}"${photoAttr(x)}></span><span class="sim-t"><b>${safe(x.name)}</b><small>${safe(x.location)} · ${x.size} sq ft</small></span><span class="sim-p">${money(x.rent)}</span></button>`).join('')}</div>`}
+
+/* ---------- 1. Saved spaces (♡) ----------
+   Renters save spaces from a card or the details window.
+   Saved per account in sm_saved and listed on the Saved page. */
+let savedMap=loadObj('sm_saved');
+const mySaved=()=>current?(savedMap[current.id]||[]):[];
+const isSaved=id=>mySaved().includes(id);
+function heartBtn(id){if(!current||current.role!=='renter')return '';const on=isSaved(id);return `<button type="button" class="heart${on?' on':''}" data-save="${id}" aria-pressed="${on}" aria-label="${on?'Remove from saved':'Save this space'}" title="${on?'Saved':'Save'}">${on?'♥':'♡'}</button>`}
+function toggleSave(id){if(!current)return;const l=savedMap[current.id]||(savedMap[current.id]=[]),i=l.indexOf(id);if(i>-1)l.splice(i,1);else l.unshift(id);
+  try{localStorage.setItem('sm_saved',JSON.stringify(savedMap))}catch(e){}
+  document.querySelectorAll(`[data-save="${id}"]`).forEach(b=>{const on=i===-1;b.classList.toggle('on',on);b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),300);b.setAttribute('aria-pressed',on);if(b.classList.contains('big'))b.innerHTML=on?'♥ Saved':'♡ Save';else b.textContent=on?'♥':'♡'});
+  renderSaved();toast(i===-1?'Saved. Find it any time under Saved.':'Removed from saved.')}
+function renderSaved(){const c=$('savedCount');if(!c)return;const ids=mySaved(),list=ids.map(id=>spaces.find(s=>s.id===id)).filter(Boolean);c.textContent=list.length;c.hidden=!list.length;
+  if(!$('saved').classList.contains('active'))return;
+  $('savedGrid').innerHTML=list.length?list.map((s,i)=>cardHtml({...s,issues:[]},hasReq(req),i)).join(''):`<div class="empty"><h3>No saved spaces yet</h3><p>Tap ♡ on any space to keep it here and compare later.</p><button class="primary" data-go="explore">Explore spaces →</button></div>`;
+  $('savedSub').textContent=list.length?`${list.length} saved space${list.length>1?'s':''}. ${list.filter(s=>!isListed(s)).length?'Some are no longer available.':'All are still available.'}`:'Spaces you save will appear here.'}
+
+/* ---------- 10. Recently viewed ---------- */
+let recentMap=loadObj('sm_recent');
+function addRecent(id){if(!current)return;const l=(recentMap[current.id]||[]).filter(x=>x!==id);l.unshift(id);recentMap[current.id]=l.slice(0,8);try{localStorage.setItem('sm_recent',JSON.stringify(recentMap))}catch(e){}renderRecent()}
+function renderRecent(){const box=$('recent');if(!box)return;const l=(current&&recentMap[current.id]||[]).map(id=>spaces.find(s=>s.id===id)).filter(s=>s&&isListed(s)).slice(0,6);box.hidden=!l.length;if(!l.length)return;
+  $('recentRow').innerHTML=l.map(s=>`<button type="button" class="rc-item" data-open="${s.id}"><span class="rc-th ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}></span><span><b>${safe(s.name)}</b><small>${money(s.rent)} · ${safe(s.location)}</small></span></button>`).join('')}
+
+/* ---------- 11. Share a listing ---------- */
+const spaceLink=id=>location.href.split('#')[0]+'#/space/'+id;
+function shareBlock(s){return `<div class="share"><button type="button" class="outline sm" data-share-copy="${s.id}">🔗 Copy link</button><a class="outline sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${s.name}, ${s.location}: ${money(s.rent)}/month on SpaceMatch ${spaceLink(s.id)}`)}">WhatsApp</a></div>`}
+function copyText(t){const done=()=>toast('Link copied. Anyone with a SpaceMatch account can open it.');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done)}
+function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('Copy this link: '+t)}a.remove()}
+
+/* ---------- 7. Loading skeleton ---------- */
+function withSkeleton(fn){const c=$('cards');c.innerHTML=Array.from({length:4},()=>'<div class="card sk" aria-hidden="true"><div class="sk-vis"></div><div class="card-body"><i></i><i></i><i></i></div></div>').join('');c.setAttribute('aria-busy','true');setTimeout(()=>{c.removeAttribute('aria-busy');fn()},420)}
+
+document.addEventListener('click',e=>{const sv=e.target.closest('[data-save]');if(sv){e.preventDefault();e.stopPropagation();toggleSave(+sv.dataset.save||sv.dataset.save);return}
+  const op=e.target.closest('[data-open]');if(op){const s=spaces.find(x=>x.id==op.dataset.open);if(s)openDetail(s);return}
+  const sc=e.target.closest('[data-share-copy]');if(sc){copyText(spaceLink(sc.dataset.shareCopy));return}
+  const sg=e.target.closest('#savedGrid .card');if(sg){const s=spaces.find(x=>x.id==sg.dataset.id);if(s)openDetail(s)}},true);
+
+
+/* ---------- 2. Notifications ----------
+   Saved per user in sm_notifs. Created when a request is sent, accepted,
+   declined or cancelled, when a message arrives, when a review is posted
+   and when a report is resolved. Shown under the bell in the header. */
+let notifs=load('sm_notifs',[]);
+const saveNotifs=()=>{try{localStorage.setItem('sm_notifs',JSON.stringify(notifs.slice(-200)))}catch(e){}};
+function notify(userId,icon,text,go){if(!userId)return;notifs.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),userId,icon,text,go,date:Date.now(),read:false});saveNotifs();renderNotifs()}
+function renderNotifs(){const btn=$('bellBtn');if(!btn||!current)return;const mine=notifs.filter(n=>n.userId===current.id).sort((a,b)=>b.date-a.date),un=mine.filter(n=>!n.read).length;
+  const c=$('bellCount');c.textContent=un>9?'9+':un;c.hidden=!un;btn.setAttribute('aria-label',un?`Notifications, ${un} unread`:'Notifications');
+  $('notifList').innerHTML=mine.length?mine.slice(0,20).map(n=>`<button type="button" class="nt-item${n.read?'':' unread'}" data-notif="${n.id}"><span class="nt-ic">${n.icon}</span><span class="nt-t">${safe(n.text)}<small>${timeAgo(n.date)}</small></span></button>`).join(''):'<div class="nt-empty"><span>🔔</span><b>You\'re all caught up</b><small>Updates on requests, messages and reviews appear here.</small></div>';
+  $('notifAll').hidden=!un}
+function openNotifs(open){const p=$('notifPanel');p.hidden=!open;$('bellBtn').setAttribute('aria-expanded',open);if(open)closeMenu()}
+$('bellBtn').onclick=e=>{e.stopPropagation();openNotifs($('notifPanel').hidden)};
+$('notifAll').onclick=e=>{e.stopPropagation();notifs.forEach(n=>{if(current&&n.userId===current.id)n.read=true});saveNotifs();renderNotifs()};
+$('notifList').onclick=e=>{const it=e.target.closest('[data-notif]');if(!it)return;const n=notifs.find(x=>x.id===it.dataset.notif);if(n){n.read=true;saveNotifs();renderNotifs();openNotifs(false);if(n.go)view(n.go)}};
+document.addEventListener('click',e=>{if(!e.target.closest('#notifPanel,#bellBtn')&&$('notifPanel')&&!$('notifPanel').hidden)openNotifs(false)});
+
+/* ---------- 3. Messages (owner ↔ renter) ----------
+   Each booking request has its own conversation (b.msgs).
+   The renter's first message from the request form starts the thread. */
+let chatId=null;
+const thread=b=>{const t=b.msgs?b.msgs.slice():[];if(b.message)t.unshift({from:b.userId,name:b.renterName,text:b.message,date:new Date(b.date).getTime(),first:true});return t};
+function chatBtn(b){const n=(b.msgs||[]).length+(b.message?1:0);return `<button class="outline sm chat-btn" type="button" data-chat="${b.id}">💬 Messages${n?` <b>${n}</b>`:''}</button>`}
+function openChat(id){const b=bookings.find(x=>x.id==id);if(!b)return;chatId=b.id;const s=spaces.find(x=>x.id===b.spaceId),other=current.id===b.userId?(s&&s.ownerName||'the owner'):b.renterName;
+  $('chatTitle').textContent=other;$('chatSub').textContent=`${b.name} · ${b.status}`;renderChat();$('chatModal').classList.add('show');setTimeout(()=>$('chatInput').focus(),60)}
+function renderChat(){const b=bookings.find(x=>x.id===chatId);if(!b)return;const t=thread(b);
+  $('chatLog').innerHTML=t.length?t.map(m=>`<div class="msg${m.from===current.id?' me':''}"><p>${safe(m.text)}</p><small>${m.from===current.id?'You':safe(m.name)} · ${timeAgo(m.date)}${m.first?' · with the request':''}</small></div>`).join(''):'<p class="chat-empty">No messages yet. Say hello and ask anything about the space.</p>';
+  const log=$('chatLog');log.scrollTop=log.scrollHeight}
+$('chatForm').onsubmit=e=>{e.preventDefault();const b=bookings.find(x=>x.id===chatId),inp=$('chatInput'),text=inp.value.trim();if(!b||!text)return;
+  (b.msgs||(b.msgs=[])).push({from:current.id,name:current.name,text:text.slice(0,500),date:Date.now()});
+  const s=spaces.find(x=>x.id===b.spaceId),to=current.id===b.userId?(s&&s.ownerId):b.userId;
+  notify(to,'💬',`${current.name}: “${text.length>60?text.slice(0,57)+'…':text}”`,current.id===b.userId?'owner':'bookings');
+  if(!save()){b.msgs.pop();return toast('Could not send. Browser storage may be full.')}inp.value='';renderChat();render()};
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit()}});
+
+/* ---------- 5. Ratings & reviews ----------
+   Only renters whose request was accepted can review that space, once.
+   No sample reviews are added: listings show reviews only after real use. */
+let reviews=load('sm_reviews',[]);
+const saveReviews=()=>{try{localStorage.setItem('sm_reviews',JSON.stringify(reviews));return true}catch(e){return false}};
+const spaceReviews=id=>reviews.filter(r=>r.spaceId===id).sort((a,b)=>b.date-a.date);
+function avgRating(id){const l=spaceReviews(id);return l.length?l.reduce((a,r)=>a+r.rating,0)/l.length:0}
+const stars=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
+function reviewBtn(b){const r=reviews.find(x=>x.spaceId===b.spaceId&&x.userId===current.id);return r?`<span class="rv-done">★ You rated this ${r.rating}/5</span>`:`<button class="primary sm" type="button" data-review="${b.id}">★ Rate this space</button>`}
+function reviewsBlock(s){const l=spaceReviews(s.id);if(!l.length)return '';const a=avgRating(s.id);
+  return `<div class="rv-box"><div class="rv-head"><b>${a.toFixed(1)}</b><span class="rv-stars" aria-label="${a.toFixed(1)} out of 5">${stars(a)}</span><small>${l.length} review${l.length>1?'s':''} from renters who booked</small></div>${l.slice(0,3).map(r=>`<div class="rv"><div><b>${safe(r.name)}</b><span class="rv-stars sm">${stars(r.rating)}</span><small>${timeAgo(r.date)}</small></div><p>${safe(r.text)}</p></div>`).join('')}</div>`}
+let rvBooking=null,rvStars=0;
+function openReview(id){rvBooking=bookings.find(x=>x.id==id);if(!rvBooking)return;rvStars=0;$('rvSpace').textContent=rvBooking.name;$('rvForm').reset();$('rvErr').hidden=true;paintStars(0);$('reviewModal').classList.add('show')}
+function paintStars(n){document.querySelectorAll('#rvStarBtns button').forEach((b,i)=>{b.classList.toggle('on',i<n);b.setAttribute('aria-checked',String(i+1===rvStars))});$('rvStarLbl').textContent=['Tap a star to rate','Poor','Fair','Good','Very good','Excellent'][n]}
+$('rvStarBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rvStars=+b.dataset.v;paintStars(rvStars);$('rvErr').hidden=true});
+$('rvStarBtns').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b)paintStars(+b.dataset.v)});
+$('rvStarBtns').addEventListener('mouseleave',()=>paintStars(rvStars));
+$('rvForm').onsubmit=e=>{e.preventDefault();const t=$('rvForm').text.value.trim(),err=$('rvErr');
+  if(!rvStars){err.textContent='Choose a star rating.';err.hidden=false;return}
+  if(t.length<10){err.textContent='Write a short review (at least 10 characters).';err.hidden=false;return}
+  const s=spaces.find(x=>x.id===rvBooking.spaceId);reviews.push({id:'v'+Date.now(),spaceId:rvBooking.spaceId,userId:current.id,name:current.name,rating:rvStars,text:t.slice(0,400),date:Date.now()});
+  if(!saveReviews()){reviews.pop();err.textContent='Could not save. Browser storage may be full.';err.hidden=false;return}
+  if(s)notify(s.ownerId,'★',`${current.name} rated ${s.name} ${rvStars}/5.`,'owner');
+  $('reviewModal').classList.remove('show');render();toast('Thanks! Your review is now on the listing.')};
+
+/* ---------- 6. Owner analytics ----------
+   Views are counted when someone other than the owner opens a listing.
+   Saves come from renters' saved lists; requests from bookings. */
+let views=loadObj('sm_views');
+function countView(s){if(!current||s.ownerId===current.id||current.role==='admin')return;views[s.id]=(views[s.id]||0)+1;try{localStorage.setItem('sm_views',JSON.stringify(views))}catch(e){}}
+function renderAnalytics(){const box=$('analytics');if(!box||!current||current.role!=='owner')return;const mine=myListings();
+  const row=s=>{const v=views[s.id]||0,sv=Object.values(savedMap).filter(l=>l.includes(s.id)).length,rq=bookings.filter(b=>b.spaceId===s.id),ac=rq.filter(b=>b.status==='Accepted').length;return {s,v,sv,rq:rq.length,ac,conv:v?Math.round(rq.length/v*100):0}};
+  const rows=mine.map(row),T=k=>rows.reduce((a,r)=>a+r[k],0),decided=bookings.filter(b=>mine.some(s=>s.id===b.spaceId)&&(b.status==='Accepted'||b.status==='Declined')),acc=decided.length?Math.round(decided.filter(b=>b.status==='Accepted').length/decided.length*100):null;
+  const max=Math.max(1,...rows.map(r=>r.v));
+  box.innerHTML=`<div class="an-head"><div><h2>Listing performance</h2><p>How renters are engaging with your spaces.</p></div></div>
+  <div class="an-tiles"><div><small>Total views</small><strong>${T('v')}</strong></div><div><small>Saved by renters</small><strong>${T('sv')}</strong></div><div><small>Requests received</small><strong>${T('rq')}</strong></div><div><small>Acceptance rate</small><strong>${acc===null?'—':acc+'%'}</strong></div></div>
+  ${rows.length?`<div class="an-list">${rows.sort((a,b)=>b.v-a.v).map(r=>`<div class="an-row"><div class="an-name"><b>${safe(r.s.name)}</b><small>${r.sv} saved · ${r.rq} request${r.rq===1?'':'s'}${r.v?` · ${r.conv}% of views requested`:''}</small></div><div class="an-bar" title="${r.v} views"><i style="width:${r.v/max*100}%"></i></div><span class="an-v">${r.v}<small> views</small></span></div>`).join('')}</div>`:'<p class="an-empty">Add a listing to see how renters engage with it.</p>'}`}
+
+/* ---------- 9. Guided tour ----------
+   Shown once per account the first time it opens the app.
+   Replay any time from the account menu → "Take the tour". */
+const TOURS={renter:[['.nl-box','Describe what you need','Type in English, Banglish or Bangla, e.g. “Mirpur e 12 hajar er moddhe dokan”. SpaceMatch fills in the filters for you.'],['#recommend','Or set filters yourself','Pick an area, budget, size and must-have facilities, then get AI recommendations.'],['#cards .card','Compare, save and request','Each card shows the match score and why. Use ♡ to save, ＋ Compare to compare, and open a card to send a request.'],['.nav[data-view="bookings"]','Track your requests','Owner replies, messages and visit plans appear in My bookings. The 🔔 bell tells you when something changes.']],
+  owner:[['#addOpen','Add your space','List a shop, stall or kiosk with photos and facilities. It appears in search right away.'],['.rq-panel','Answer booking requests','Accept or decline requests and message renters. Accepting a request marks the space as booked.'],['#analytics','See what works','Views, saves and requests for each listing help you price and describe spaces better.'],['#bellBtn','Stay up to date','New requests, messages and reviews show up under the bell.']],
+  admin:[['#admStats','Platform at a glance','Open reports, live listings, pending requests and accounts.'],['#admTabs','Moderate','Review reports, hide or restore listings, and suspend accounts that break the rules.']]};
+let tour=null;
+function startTour(force){if(!current)return;const key='sm_toured',done=loadObj(key);if(!force&&done[current.id])return;done[current.id]=1;try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}
+  const steps=(TOURS[current.role]||[]).filter(s=>document.querySelector(s[0]));if(!steps.length)return;tour={steps,i:0};$('tour').hidden=false;showStep()}
+function showStep(){const t=tour,[sel,title,text]=t.steps[t.i],el=document.querySelector(sel);if(!el)return endTour();
+  el.scrollIntoView({block:'center',behavior:'instant'});
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pad=8,sp=$('tourSpot');sp.style.cssText=`top:${r.top-pad}px;left:${r.left-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
+    $('tourStep').textContent=`${t.i+1} of ${t.steps.length}`;$('tourTitle').textContent=title;$('tourText').textContent=text;$('tourBack').hidden=!t.i;$('tourNext').textContent=t.i===t.steps.length-1?'Got it':'Next →';
+    const card=$('tourCard'),cw=Math.min(340,innerWidth-24),below=r.bottom+16+190<innerHeight;card.style.width=cw+'px';card.style.left=Math.max(12,Math.min(innerWidth-cw-12,r.left))+'px';card.style.top=(below?r.bottom+16:Math.max(12,r.top-16-card.offsetHeight))+'px';$('tourNext').focus()})}
+function endTour(){tour=null;$('tour').hidden=true}
+$('tourNext').onclick=()=>{if(tour.i<tour.steps.length-1){tour.i++;showStep()}else endTour()};
+$('tourBack').onclick=()=>{if(tour.i>0){tour.i--;showStep()}};
+$('tourSkip').onclick=endTour;
+addEventListener('resize',()=>{if(tour)showStep()});
+document.addEventListener('keydown',e=>{if(tour&&e.key==='Escape')endTour()});
+$('tourReplay').onclick=()=>{closeMenu();view(homeView());setTimeout(()=>startTour(true),150)};
+
+document.addEventListener('click',e=>{const c=e.target.closest('[data-chat]');if(c){openChat(c.dataset.chat);return}const r=e.target.closest('[data-review]');if(r)openReview(r.dataset.review)});
+
+
+/* ---------- 4. Map view ----------
+   A schematic, theme-aware map of Dhaka drawn in SVG (no map service
+   or API key needed). Each space gets a pin in its area, coloured by
+   match score. Click a pin for a summary; the side list filters by area. */
+let lastList=[],mapMode=false,curView='explore';
+const AREAS={Uttara:[300,95],Mirpur:[195,245],Banani:[372,262],Mohammadpur:[180,395],Dhanmondi:[275,452]};
+const OTHER_AREAS={Gulshan:[430,300],Bashundhara:[478,205],Farmgate:[300,350],Badda:[488,345],Motijheel:[410,505],'Old Dhaka':[320,570],Airport:[350,150]};
+function renderMap(){if(!mapMode)return;const svg=$('mapSvg'),active=hasReq(req),groups={};lastList.forEach(s=>(groups[s.location]=groups[s.location]||[]).push(s));
+  const pin=(s,x,y)=>{const m=s.match??score(s,req),cls=!active?'p0':m>=85?'p3':m>=65?'p2':'p1';return `<g class="pin ${cls}" data-pin="${s.id}" tabindex="0" role="button" aria-label="${safe(s.name)}, ${money(s.rent)} a month" transform="translate(${x} ${y})"><path d="M0 0 C-9 -12 -14 -18 -14 -25 a14 14 0 1 1 28 0 c0 7 -5 13 -14 25z"/><text y="-21" text-anchor="middle">${s.rent>=1000?Math.round(s.rent/1000)+'k':s.rent}</text></g>`};
+  let pins='';Object.entries(groups).forEach(([loc,l])=>{const [cx,cy]=AREAS[loc]||[300,320];l.forEach((s,i)=>{const a=i/l.length*Math.PI*2-Math.PI/2,r=l.length>1?30:0;pins+=pin(s,Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r+12))})});
+  svg.innerHTML=`<defs><pattern id="mgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" class="m-grid"/></pattern></defs>
+  <rect width="600" height="640" class="m-bg"/><rect width="600" height="640" fill="url(#mgrid)"/>
+  <path class="m-land" d="M150 40 C260 20 420 30 520 70 C560 200 560 380 520 470 C480 560 400 600 300 610 C220 612 160 580 140 520 C120 420 110 300 120 200 C125 120 135 70 150 40Z"/>
+  <path class="m-river" d="M105 20 C125 120 95 220 110 320 C122 400 120 470 150 540 C190 600 300 620 420 615 C480 612 540 600 590 590"/>
+  <path class="m-lake" d="M392 248 C410 240 430 252 425 275 C420 300 400 320 395 300 C392 285 380 262 392 248Z"/>
+  <path class="m-road main" d="M300 40 L320 150 L330 260 L300 350 L330 450 L400 510"/><path class="m-road" d="M195 245 L300 350 L410 300 L488 345"/><path class="m-road" d="M180 395 L300 350"/><path class="m-road" d="M275 452 L330 450 L320 570"/><path class="m-road" d="M330 260 L430 300 L478 205"/>
+  <text x="96" y="300" class="m-water-l" transform="rotate(-84 96 300)">Turag</text><text x="230" y="612" class="m-water-l">Buriganga</text>
+  ${Object.entries(OTHER_AREAS).map(([n,[x,y]])=>`<text x="${x}" y="${y}" class="m-area dim" text-anchor="middle">${n}</text>`).join('')}
+  ${Object.entries(AREAS).map(([n,[x,y]])=>`<circle cx="${x}" cy="${y+2}" r="${groups[n]?46:30}" class="m-zone${groups[n]?' on':''}"/><text x="${x}" y="${y+66}" class="m-area" text-anchor="middle">${n}</text>`).join('')}
+  ${pins}`;
+  $('mapAreas').innerHTML=Object.keys(AREAS).map(n=>{const c=(groups[n]||[]).length;return `<button type="button" class="ma-row" data-area="${n}" ${c?'':'disabled'}><span>${n}</span><b>${c}</b></button>`}).join('')+(active?`<div class="ma-legend"><span><i class="p3"></i>85%+</span><span><i class="p2"></i>65–84%</span><span><i class="p1"></i>below 65%</span></div>`:'');
+  $('mapPop').hidden=true}
+function showPop(id){const s=spaces.find(x=>x.id==id),g=document.querySelector(`[data-pin="${id}"]`);if(!s||!g)return;const wrap=$('mapView').querySelector('.map-wrap').getBoundingClientRect(),r=g.getBoundingClientRect(),p=$('mapPop'),m=s.match??score(s,req);
+  p.innerHTML=`<button class="mp-x" type="button" aria-label="Close">×</button>${(s.photos||[]).length?`<span class="mp-th" style="background-image:url(${s.photos[0]})"></span>`:''}<b>${safe(s.name)}</b><small>${safe(s.location)} · ${s.size} sq ft${hasReq(req)?` · ${m}% ${T('match')}`:''}</small><div class="mp-row"><strong>${money(s.rent)}<em>${T('per_month')}</em></strong><button class="primary sm" type="button" data-open="${s.id}">${T('view_details')}</button></div>`;
+  p.hidden=false;const pw=p.offsetWidth,ph=p.offsetHeight;let x=r.left-wrap.left+r.width/2-pw/2,y=r.top-wrap.top-ph-8;if(y<8)y=r.bottom-wrap.top+8;p.style.left=Math.max(8,Math.min(wrap.width-pw-8,x))+'px';p.style.top=y+'px';
+  document.querySelectorAll('.pin.sel').forEach(x=>x.classList.remove('sel'));g.classList.add('sel')}
+function setMode(m){mapMode=m==='map';document.querySelectorAll('.view-toggle [data-mode]').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('mapView').hidden=!mapMode;document.querySelector('#explore .results').hidden=mapMode;renderMap()}
+document.querySelectorAll('.view-toggle [data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('mapSvg').addEventListener('click',e=>{const g=e.target.closest('[data-pin]');if(g)showPop(g.dataset.pin);else $('mapPop').hidden=true});
+$('mapSvg').addEventListener('keydown',e=>{const g=e.target.closest('[data-pin]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showPop(g.dataset.pin)}});
+$('mapPop').addEventListener('click',e=>{if(e.target.closest('.mp-x'))$('mapPop').hidden=true});
+$('mapAreas').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(b){$('location').value=b.dataset.area;render()}});
+
+/* ---------- 8. Language: English / বাংলা ----------
+   Switches the main interface labels (navigation, search, filters,
+   headings, cards, menus). Listing content written by owners stays in
+   the language it was written in. Choice saved in sm_lang. */
+const BN={nav_explore:'স্পেস খুঁজুন',nav_bookings:'আমার বুকিং',nav_saved:'সংরক্ষিত',nav_owner:'মালিকের ড্যাশবোর্ড',nav_admin:'অ্যাডমিন প্যানেল',workspace:'ওয়ার্কস্পেস',tip_t:'✦ স্মার্ট ম্যাচিং',tip_p:'আপনার কী দরকার বলুন। SpaceMatch উপযুক্ততা অনুযায়ী স্পেস সাজিয়ে দেয়।',
+  hero_k:'✦ স্পেস খোঁজার স্মার্ট উপায়',hero_h:'সঠিক জায়গাটি খুঁজুন।<br><em>জায়গা করে দিন</em> আপনার আইডিয়ার জন্য।',hero_p:'আপনার এলাকা, বাজেট, ব্যবসা আর প্রয়োজন অনুযায়ী বাণিজ্যিক ও অস্থায়ী স্পেস খুঁজে নিন।',hero_btn:'আমার স্পেস খুঁজুন →',
+  st_avail:'খালি স্পেস',st_loc:'এলাকা',st_ai:'স্মার্ট সুপারিশ',s_k:'আপনার জন্য খোঁজ',s_h:'কেমন স্পেস দরকার?',s_req:'০১ &nbsp; আপনার চাহিদা',nl_ph:'নিজের ভাষায় লিখুন, যেমন: মিরপুরে ১২ হাজারের মধ্যে দোকান, পানি লাগবে',search:'খুঁজুন',try:'উদাহরণ:',or_manual:'অথবা নিজে ফিল্টার বেছে নিন',
+  f_loc:'পছন্দের এলাকা',f_bus:'ব্যবসার ধরন',f_rent:'সর্বোচ্চ মাসিক ভাড়া (৳)',f_size:'প্রয়োজনীয় আয়তন (বর্গফুট)',f_fac:'অবশ্যই যা লাগবে',f_go:'✦ AI সুপারিশ দেখুন',r_k:'আপনার প্রয়োজন অনুযায়ী',r_h:'প্রস্তাবিত স্পেস',exact:'শুধু পুরোপুরি মিল',sort:'সাজান',so_match:'সেরা মিল',so_rent:'কম ভাড়া',so_size:'বড় আয়তন',list:'তালিকা',map:'ম্যাপ',recent:'সম্প্রতি দেখা',
+  rw:'ভাড়াটিয়ার ওয়ার্কস্পেস',bk_h:'আমার বুকিং অনুরোধ',bk_p:'প্রতিটি অনুরোধ আর মালিকের উত্তর এখানে দেখুন।',ow:'মালিকের ওয়ার্কস্পেস',ow_p:'বুকিং অনুরোধ দেখুন আর লিস্টিং পরিচালনা করুন।',sv_h:'সংরক্ষিত স্পেস',adm_k:'প্রশাসন',adm_p:'রিপোর্ট দেখুন, লিস্টিং মডারেট করুন আর অ্যাকাউন্ট পরিচালনা করুন।',acc:'অ্যাকাউন্ট',pf_h:'আমার প্রোফাইল',pf_p:'ব্যক্তিগত তথ্য আর পাসওয়ার্ড পরিবর্তন করুন।',
+  m_tour:'ট্যুর দেখুন',m_home:'হোম পেজ',m_reset:'ডেমো ডেটা রিসেট',m_out:'লগ আউট',nt_h:'নোটিফিকেশন',nt_all:'সব পড়া হয়েছে',how:'ম্যাচিং কীভাবে কাজ করে',demo:'● ডেমো পরিবেশ',m_areas:'এলাকা',m_note:'স্কিম্যাটিক ম্যাপ। পিন স্পেসের এলাকা দেখায়, সঠিক ঠিকানা নয়।',
+  view_details:'বিস্তারিত →',per_month:'/ মাস',match:'মিল',avail_now:'এখন খালি',unavail:'এখন খালি নেই'};
+const EN={view_details:'View details →',per_month:'/ month',match:'match',avail_now:'Available now',unavail:'Currently unavailable',nav_explore:'Explore spaces',nav_bookings:'My bookings',nav_owner:'Owner dashboard',nav_admin:'Admin panel',pf_h:'My profile',sv_h:'Saved spaces'};
+let lang=localStorage.getItem('sm_lang')==='bn'?'bn':'en';
+function T(k){return lang==='bn'&&BN[k]?BN[k]:(EN[k]||k)}
+function applyLang(){root.lang=lang==='bn'?'bn':'en';root.dataset.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{if(el.dataset.en===undefined)el.dataset.en=el.innerHTML;el.innerHTML=lang==='bn'&&BN[el.dataset.i18n]?BN[el.dataset.i18n]:el.dataset.en});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{if(el.dataset.en===undefined)el.dataset.en=el.innerHTML;el.innerHTML=lang==='bn'?BN[el.dataset.i18nHtml]:el.dataset.en});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{if(el.dataset.enPh===undefined)el.dataset.enPh=el.placeholder;el.placeholder=lang==='bn'?BN[el.dataset.i18nPh]:el.dataset.enPh});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  if(current){$('crumb').textContent=T({explore:'nav_explore',bookings:'nav_bookings',owner:'nav_owner',profile:'pf_h',admin:'nav_admin',saved:'sv_h'}[curView]||'nav_explore');render()}}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('sm_lang',lang)}catch(e){}applyLang();toast(lang==='bn'?'ভাষা: বাংলা। লিস্টিংয়ের বিবরণ মালিকের লেখা ভাষায় থাকবে।':'Language: English')});
 
 /* ---------- 2a. Exact-match filter ----------
    Off (default): every space is shown, ranked by match score,
@@ -109,7 +334,7 @@ function runSmartSearch(q){q=q.trim();const box=$('nlResult');if(!q){box.hidden=
   if(p.budget){$('budget').value=p.budget;got.push('Up to '+money(p.budget))}
   if(p.size){$('size').value=p.size;got.push(p.size+'+ sq ft')}
   p.fac.forEach(f=>got.push(f));
-  render();
+  withSkeleton(render);
   const area=p.unknownArea?`<p class="nl-warn">There are no listings in ${p.unknownArea} yet, so all areas are shown.</p>`:'';
   box.hidden=false;box.classList.toggle('none',!got.length);
   box.innerHTML=got.length?`<span class="nl-ok">✓ Understood</span>${got.map(g=>`<span class="nl-tag">${safe(g)}</span>`).join('')}${area}`
@@ -195,9 +420,9 @@ function reportCard(r){const s=spaces.find(x=>x.id===r.spaceId),same=reports.fil
   ${open?`<div class="rq-actions">${s?`<button class="outline sm" type="button" data-adm-view="${s.id}">View listing</button>`:''}<button class="outline sm" type="button" data-adm-dismiss="${r.id}">Dismiss</button>${s&&!s.adminHidden?`<button class="primary sm danger-btn" type="button" data-adm-hide="${s.id}" data-rep="${r.id}">Hide listing</button>`:''}</div>`:`<p class="ar-res">✓ ${RES_TXT[r.status]||'Resolved'}${r.resolvedAt?` · ${timeAgo(r.resolvedAt)}`:''}</p>`}</article>`}
 function resolveReports(spaceId,status){reports.forEach(r=>{if(r.spaceId===spaceId&&r.status==='Open'){r.status=status;r.resolvedAt=Date.now();r.resolvedBy=current.name}})}
 function adminHide(id){const s=spaces.find(x=>x.id==id);if(!s)return;const n=openReports(s.id);
-  askConfirm({kicker:'HIDE LISTING',title:`Hide ${s.name}?`,text:`It will be removed from search and the owner will be told it was hidden after review.${n?` ${n} open report${n>1?'s':''} on it will be marked as resolved.`:''}`,ok:'Hide listing',danger:true},()=>{s.adminHidden=true;s.paused=true;resolveReports(s.id,'Actioned');save();saveReports();render();renderAdmin();toast(`${s.name} is hidden from search.`)})}
+  askConfirm({kicker:'HIDE LISTING',title:`Hide ${s.name}?`,text:`It will be removed from search and the owner will be told it was hidden after review.${n?` ${n} open report${n>1?'s':''} on it will be marked as resolved.`:''}`,ok:'Hide listing',danger:true},()=>{s.adminHidden=true;s.paused=true;reports.filter(r=>r.spaceId===s.id&&r.status==='Open').forEach(r=>notify(r.reporterId,'🛡',`Thanks for your report on ${s.name}. We've removed it from search.`,'explore'));resolveReports(s.id,'Actioned');notify(s.ownerId,'⚠',`${s.name} was hidden after a report review.`,'owner');save();saveReports();render();renderAdmin();toast(`${s.name} is hidden from search.`)})}
 function adminRestore(id){const s=spaces.find(x=>x.id==id);if(!s)return;s.adminHidden=false;s.paused=false;save();render();renderAdmin();toast(`${s.name} is live again.`)}
-function adminDismiss(rid){const r=reports.find(x=>x.id===rid);if(!r)return;r.status='Dismissed';r.resolvedAt=Date.now();r.resolvedBy=current.name;saveReports();render();renderAdmin();toast(`${r.ref} dismissed.`)}
+function adminDismiss(rid){const r=reports.find(x=>x.id===rid);if(!r)return;r.status='Dismissed';r.resolvedAt=Date.now();r.resolvedBy=current.name;notify(r.reporterId,'🛡',`We reviewed your report on ${r.spaceName}. No action was needed.`,'explore');saveReports();render();renderAdmin();toast(`${r.ref} dismissed.`)}
 function adminSuspend(uid,on){const u=users.find(x=>x.id===uid);if(!u||u.role==='admin')return;
   const doIt=()=>{u.suspended=on;saveUsers();render();renderAdmin();toast(on?`${u.name}'s account is suspended.`:`${u.name}'s account is active again.`)};
   if(!on)return doIt();
@@ -292,7 +517,7 @@ bookings.push(
 save();try{localStorage.setItem('sm_seeded','1')}catch(e){}})();
 
 /* Space details + request form */
-function openDetail(s){activeId=s.id;const sc=score(s,req),pending=current&&myBookings().find(b=>b.spaceId===s.id&&b.status==='Pending');let action='';
+function openDetail(s){activeId=s.id;addRecent(s.id);countView(s);const sc=score(s,req),pending=current&&myBookings().find(b=>b.spaceId===s.id&&b.status==='Pending');let action='';
 if(current&&current.role==='admin')action=`<div class="req-note"><span>🛡</span><div>You're viewing this listing as an administrator.<br><button class="link" type="button" data-go="admin" data-close="detailModal">Open admin panel →</button></div></div>`;
 else if(current&&current.role==='owner')action=s.ownerId===current.id?`<div class="req-note"><span>🏠</span><div>This is one of your listings.<br><button class="link" type="button" data-edit="${s.id}" data-close="detailModal">Edit listing →</button></div></div>`:`<p class="req-note">Booking requests are sent from renter accounts.</p>`;
 else if(pending)action=`<div class="req-note ok"><span>✓</span><div>You requested this space ${timeAgo(pending.date)}. The owner hasn't replied yet.<br><button class="link" type="button" data-go="bookings" data-close="detailModal">View in My bookings →</button></div></div>`;
@@ -301,15 +526,17 @@ else action=`<button class="primary" id="bookNow" type="button">Request this spa
   <div class="req-form-head"><b>Send a booking request</b><small>The owner reviews it and replies in My bookings.</small></div>
   <div class="two"><label>Preferred start date<input type="date" name="start" min="${todayISO()}" required></label>
   <label>Rental duration<select name="duration"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label></div>
+  <div class="two visit"><label><span>Visit before renting <em class="opt">optional</em></span><input type="date" name="visit" min="${todayISO()}"></label>
+  <label>Visit time<select name="slot"><option value="Morning (10am–12pm)">Morning (10am–12pm)</option><option value="Afternoon (2pm–4pm)">Afternoon (2pm–4pm)</option><option value="Evening (5pm–7pm)">Evening (5pm–7pm)</option></select></label></div>
   <label><span>Message to the owner <em class="opt">optional</em></span><textarea name="message" rows="3" maxlength="400" placeholder="Tell the owner about your business, e.g. a small tea and snack stall."></textarea></label>
   <p class="req-err" role="alert" hidden></p>
   <div class="req-sum"><span>Monthly rent</span><b>${money(s.rent)}</b><span>Estimated total</span><b class="req-total">${money(s.rent*3)}</b></div>
   <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
 </form>`;
 const ph=s.photos||[],gallery=ph.length?`<div class="gal"><div class="gal-main" id="galMain" style="background-image:url(${ph[0]})"></div>${ph.length>1?`<div class="gal-thumbs">${ph.map((p,i)=>`<button type="button" class="gal-t${i?'':' on'}" data-gal="${i}" style="background-image:url(${p})" aria-label="Show photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div>`;
-$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${isListed(s)?`<div class="cmp-detail">${cmpBtn(s.id,true)}</div>`:''}${action}${reportRow(s)}`;
+$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${hasReq(req)?whyBlock(s,req):''}${priceBlock(s)}<div class="cmp-detail">${isListed(s)?cmpBtn(s.id,true):''}${current&&current.role==='renter'?heartBtn(s.id).replace('class="heart','class="heart big').replace(/>[♡♥]</,isSaved(s.id)?'>♥ Saved<':'>♡ Save<'):''}${shareBlock(s)}</div>${action}${reviewsBlock(s)}${similarBlock(s)}${reportRow(s)}`;
 $('detailModal').classList.add('show')}
-$('cards').onclick=e=>{if(e.target.closest('[data-cmp]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
+$('cards').onclick=e=>{if(e.target.closest('[data-cmp],[data-save]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
 $('detail').addEventListener('click',e=>{
   if(e.target.id==='bookNow'){const f=$('reqForm');e.target.hidden=true;f.hidden=false;if(!f.start.value)f.start.value=inDaysISO(7);f.scrollIntoView({block:'nearest',behavior:'smooth'})}
   if(e.target.id==='reqBack'){$('reqForm').hidden=true;$('bookNow').hidden=false}
@@ -319,7 +546,7 @@ $('detail').addEventListener('change',e=>{if(e.target.name==='duration'){const s
 $('detail').addEventListener('submit',e=>{if(e.target.id!=='reqForm')return;e.preventDefault();const f=e.target,err=f.querySelector('.req-err'),s=spaces.find(x=>x.id===activeId);
   if(!f.start.value||f.start.value<todayISO()){err.textContent='Please choose a start date from today onward.';err.hidden=false;f.start.focus();return}
   if(s.available===false){err.textContent='Sorry, this space was just booked by someone else.';err.hidden=false;return}
-  bookings.push({id:Date.now(),spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.rent,start:f.start.value,duration:+f.duration.value,message:f.message.value.trim(),status:'Pending',date:new Date().toISOString()});
+  bookings.push({id:Date.now(),spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.rent,start:f.start.value,duration:+f.duration.value,message:f.message.value.trim(),visit:f.visit.value?{date:f.visit.value,slot:f.slot.value}:null,status:'Pending',date:new Date().toISOString()});notify(s.ownerId,'📩',`${current.name} requested ${s.name}.`,'owner');
   save();$('detailModal').classList.remove('show');render();toast("Request sent to the owner. You'll see their reply in My bookings.")});
 
 /* Confirm dialog (used for accept, decline, cancel, reset) */
@@ -329,15 +556,15 @@ $('cfOk').onclick=()=>{const cb=confirmCb,note=$('cfNote').value.trim();confirmC
 /* Owner actions */
 function acceptRequest(id){const b=bookings.find(x=>x.id===id),s=spaces.find(x=>x.id===b.spaceId),others=bookings.filter(x=>x.spaceId===b.spaceId&&x.id!==id&&x.status==='Pending');
   askConfirm({kicker:'ACCEPT REQUEST',title:`Accept ${b.renterName||'this renter'}'s request?`,text:`${s?s.name:b.name} will be marked as booked and removed from search.${others.length?` ${others.length} other pending request${others.length>1?'s':''} for this space will be declined automatically.`:''}`,ok:'Accept request',note:true},note=>{
-    const now=new Date().toISOString();b.status='Accepted';b.decidedAt=now;b.note=note;b.unseen=true;if(s)s.available=false;
-    others.forEach(o=>{o.status='Declined';o.decidedAt=now;o.note='This space has been booked by another renter.';o.unseen=true});
+    const now=new Date().toISOString();b.status='Accepted';b.decidedAt=now;b.note=note;b.unseen=true;if(s)s.available=false;notify(b.userId,'🎉',`Your request for ${b.name} was accepted.`,'bookings');
+    others.forEach(o=>{o.status='Declined';o.decidedAt=now;o.note='This space has been booked by another renter.';o.unseen=true;notify(o.userId,'✕',`${o.name} was booked by another renter.`,'bookings')});
     save();render();toast(`Request accepted. ${s?s.name:b.name} is now booked.`)})}
 function declineRequest(id){const b=bookings.find(x=>x.id===id);
   askConfirm({kicker:'DECLINE REQUEST',title:`Decline ${b.renterName||'this renter'}'s request?`,text:'The renter will see that their request was declined. You can add a short reason.',ok:'Decline request',danger:true,note:true},note=>{
-    b.status='Declined';b.decidedAt=new Date().toISOString();b.note=note;b.unseen=true;save();render();toast('Request declined.')})}
+    b.status='Declined';b.decidedAt=new Date().toISOString();b.note=note;b.unseen=true;notify(b.userId,'✕',`Your request for ${b.name} was declined.`,'bookings');save();render();toast('Request declined.')})}
 function relist(id){const s=spaces.find(x=>x.id===id);askConfirm({kicker:'MAKE AVAILABLE',title:`Make ${s.name} available again?`,text:'It will show up in search results again so new renters can request it.',ok:'Make available'},()=>{s.available=true;save();render();toast(`${s.name} is available again.`)})}
 /* Renter action */
-function cancelRequest(id){const b=bookings.find(x=>x.id===id);askConfirm({kicker:'CANCEL REQUEST',title:'Cancel this request?',text:`Your request for ${b.name} will be withdrawn. You can send a new one later.`,ok:'Cancel request',danger:true},()=>{b.status='Cancelled';b.decidedAt=new Date().toISOString();save();render();toast('Request cancelled.')})}
+function cancelRequest(id){const b=bookings.find(x=>x.id===id);askConfirm({kicker:'CANCEL REQUEST',title:'Cancel this request?',text:`Your request for ${b.name} will be withdrawn. You can send a new one later.`,ok:'Cancel request',danger:true},()=>{b.status='Cancelled';b.decidedAt=new Date().toISOString();const sp=spaces.find(x=>x.id===b.spaceId);if(sp)notify(sp.ownerId,'↩',`${b.renterName} cancelled their request for ${b.name}.`,'owner');save();render();toast('Request cancelled.')})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-accept],[data-decline],[data-cancel],[data-relist]');if(!t)return;
   if(t.dataset.accept)acceptRequest(+t.dataset.accept);else if(t.dataset.decline)declineRequest(+t.dataset.decline);else if(t.dataset.cancel)cancelRequest(+t.dataset.cancel);else relist(+t.dataset.relist)});
 $('reqFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;reqFilter=b.dataset.f;renderOwner()});
@@ -350,10 +577,10 @@ function bookingCard(b){const reply=b.status==='Accepted'?`<div class="bk-reply 
   :b.status==='Cancelled'?`<div class="bk-reply">You cancelled this request.</div>`:'';
   return `<article class="bk${b.unseen?' is-new':''}">
   <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${money(b.rent)}/month</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
-  <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span><span>Requested ${timeAgo(b.date)}</span></div>
+  <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span>👀 Visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Requested ${timeAgo(b.date)}</span></div>
   ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
   ${stepsHtml(b)}${reply}
-  ${b.status==='Pending'?`<div class="bk-actions"><span class="bk-wait">Waiting for the owner to reply</span><button class="outline sm" type="button" data-cancel="${b.id}">Cancel request</button></div>`:''}
+  ${b.status==='Pending'?`<div class="bk-actions"><span class="bk-wait">Waiting for the owner to reply</span>${chatBtn(b)}<button class="outline sm" type="button" data-cancel="${b.id}">Cancel request</button></div>`:`<div class="bk-actions">${b.status==='Accepted'?reviewBtn(b):''}${b.status!=='Cancelled'?chatBtn(b):''}</div>`}
 </article>`}
 function renderBookings(){const mine=myBookings().slice().sort(newestFirst),updates=mine.filter(b=>b.unseen).length,c=$('bookingCount');
   c.textContent=updates||mine.length;c.classList.toggle('alert',updates>0);c.title=updates?updates+' new update'+(updates>1?'s':''):'';
@@ -369,13 +596,13 @@ function requestCard(b){const s=spaces.find(x=>x.id===b.spaceId);
   <div class="rq-body">
     <div class="rq-top"><div><b>${safe(b.renterName||'Renter')}</b><small>${safe(b.renterEmail||'')}</small></div>${statusPill(b.status)}</div>
     <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${money(b.rent)}/month</p>
-    <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span><span>Received ${timeAgo(b.date)}</span></div>
+    <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span class="visit-tag">👀 Wants to visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Received ${timeAgo(b.date)}</span></div>
     ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
-    ${b.status==='Pending'?`<div class="rq-actions"><button class="primary sm" type="button" data-accept="${b.id}">Accept</button><button class="outline sm" type="button" data-decline="${b.id}">Decline</button></div>`
-      :`<p class="rq-done">${b.status==='Accepted'?'✓ Accepted':b.status==='Declined'?'Declined':'Cancelled by the renter'} ${b.decidedAt?timeAgo(b.decidedAt):''}${b.note?` · “${safe(b.note)}”`:''}</p>`}
+    ${b.status==='Pending'?`<div class="rq-actions"><button class="primary sm" type="button" data-accept="${b.id}">Accept</button><button class="outline sm" type="button" data-decline="${b.id}">Decline</button>${chatBtn(b)}</div>`
+      :`${b.status==='Accepted'?`<div class="rq-actions">${chatBtn(b)}</div>`:''}<p class="rq-done">${b.status==='Accepted'?'✓ Accepted':b.status==='Declined'?'Declined':'Cancelled by the renter'} ${b.decidedAt?timeAgo(b.decidedAt):''}${b.note?` · “${safe(b.note)}”`:''}</p>`}
   </div>
 </article>`}
-function renderOwner(){const mine=myListings(),reqs=requestsForMe().slice().sort(newestFirst),cnt=k=>reqs.filter(b=>b.status===k).length,pend=cnt('Pending');
+function renderOwner(){renderAnalytics();const mine=myListings(),reqs=requestsForMe().slice().sort(newestFirst),cnt=k=>reqs.filter(b=>b.status===k).length,pend=cnt('Pending');
   $('mineCount').textContent=mine.length;$('pendingCount').textContent=pend;$('bookedCount').textContent=mine.filter(s=>s.available===false).length;
   const nb=$('ownerNavCount');nb.textContent=pend;nb.hidden=!pend;
   $('fPending').textContent=pend;$('fAccepted').textContent=cnt('Accepted');$('fDeclined').textContent=cnt('Declined');$('fAll').textContent=reqs.length;
@@ -452,10 +679,10 @@ function initials(n){return String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2
 function firstName(){return current?current.name.split(' ')[0]:''}
 try{const sid=localStorage.getItem('sm_session');current=users.find(u=>u.id===sid)||null}catch(e){}if(current&&current.suspended){current=null;try{localStorage.removeItem('sm_session')}catch(e){}}
 function setSession(u){current=u;try{u?localStorage.setItem('sm_session',u.id):localStorage.removeItem('sm_session')}catch(e){}applyUser()}
-function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',admin=current.role==='admin',roleTxt=admin?'Administrator':owner?'Space owner account':'Renter account';$('sideAvatar').textContent=ini;$('hdrAvatar').textContent=ini;$('lpAvatar').textContent=ini;$('lpAvatar').title='Signed in as '+current.name;$('sideName').textContent=current.name;$('sideRole').textContent=admin?'Administrator':owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt}
+function applyUser(){root.setAttribute('data-auth',current?'in':'out');if(current)root.setAttribute('data-role',current.role);else root.removeAttribute('data-role');if(!current)return;const ini=initials(current.name),owner=current.role==='owner',admin=current.role==='admin',roleTxt=admin?'Administrator':owner?'Space owner account':'Renter account';$('sideAvatar').textContent=ini;$('hdrAvatar').textContent=ini;$('lpAvatar').textContent=ini;$('lpAvatar').title='Signed in as '+current.name;$('sideName').textContent=current.name;$('sideRole').textContent=admin?'Administrator':owner?'Space owner':'Renter account';$('menuName').textContent=current.name;$('menuEmail').textContent=current.email;$('menuRole').textContent=roleTxt;renderNotifs()}
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authError(msg,field){const el=$('authError');document.querySelectorAll('.auth-form [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(!msg){el.hidden=true;return}el.textContent=msg;el.hidden=false;if(field){field.setAttribute('aria-invalid','true');field.focus()}}
-function afterLogin(isNew){$('loginForm').reset();$('signupForm').reset();authError('');go('#/app');view(homeView());render();toast(isNew?`Welcome to SpaceMatch, ${firstName()}!`:`Welcome back, ${firstName()}!`)}
+function afterLogin(isNew){$('loginForm').reset();$('signupForm').reset();authError('');go('#/app');view(homeView());render();let pend=null;try{pend=sessionStorage.getItem('sm_pending');sessionStorage.removeItem('sm_pending')}catch(e){}const ps=pend&&spaces.find(x=>x.id==pend);if(ps)setTimeout(()=>openDetail(ps),300);else setTimeout(()=>startTour(),700);toast(isNew?`Welcome to SpaceMatch, ${firstName()}!`:`Welcome back, ${firstName()}!`)}
 $('loginForm').onsubmit=e=>{e.preventDefault();const f=e.target,email=f.email.value.trim().toLowerCase(),pw=f.password.value;if(!emailOk(email))return authError('Enter a valid email address.',f.email);if(!pw)return authError('Enter your password.',f.password);const u=users.find(x=>x.email===email);if(!u||u.pw!==hashPw(pw))return authError('Email or password is incorrect.',f.password);if(u.suspended)return authError('This account has been suspended. Contact support@spacematch.app for help.');setSession(u);afterLogin(false)};
 $('signupForm').onsubmit=e=>{e.preventDefault();const f=e.target,name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),pw=f.password.value,role=f.role.value;if(name.length<2)return authError('Enter your full name.',f.name);if(!emailOk(email))return authError('Enter a valid email address.',f.email);if(pw.length<6)return authError('Password must be at least 6 characters.',f.password);if(users.some(x=>x.email===email))return authError('An account with this email already exists. Log in instead.',f.email);const u={id:'u'+Date.now(),name,email,pw:hashPw(pw),role,created:new Date().toISOString()};users.push(u);saveUsers();setSession(u);afterLogin(true)};
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{const role=b.dataset.demo,email=`demo.${role}@spacematch.app`;let u=users.find(x=>x.email===email);if(u&&u.suspended){u.suspended=false;saveUsers()}if(!u){u={id:'demo-'+role,name:{owner:'Demo Owner',renter:'Demo Renter',admin:'Demo Admin'}[role],email,pw:hashPw('demo123'),role,created:new Date().toISOString()};users.push(u);saveUsers()}setSession(u);afterLogin(false)});
@@ -519,7 +746,7 @@ pwF.onsubmit=e=>{e.preventDefault();const f=pwF,box=$('pfPwErr');box.hidden=true
    Browser back/forward works between them. */
 function setAuthMode(mode){const card=$('authCard'),signup=mode==='signup';card.dataset.mode=mode;$('loginForm').hidden=signup;$('signupForm').hidden=!signup;$('tabLogin').setAttribute('aria-selected',String(!signup));$('tabSignup').setAttribute('aria-selected',String(signup));$('authTitle').textContent=signup?'Create your account':'Welcome back';$('authSub').textContent=signup?'Start finding, or listing, the right space in seconds.':'Log in to continue to SpaceMatch.';$('authSwitch').innerHTML=signup?'Already have an account? <button class="link" type="button" data-route="#/login">Log in</button>':'New to SpaceMatch? <button class="link" type="button" data-route="#/signup">Create an account</button>';authError('');document.title=(signup?'Sign up':'Log in')+' | SpaceMatch'}
 function showScreen(name){const prev=root.getAttribute('data-screen');root.setAttribute('data-screen',name);updateTray();if(prev!==name)window.scrollTo(0,0);if(name==='landing'){document.title='SpaceMatch | The right space, the right match';const l=$('landing');if(prev!==name||!l.classList.contains('play')){l.classList.remove('play');void l.offsetWidth;l.classList.add('play')}}if(name==='app')document.title='SpaceMatch | Marketplace';if(name==='auth')setTimeout(()=>{const f=$(($('authCard').dataset.mode==='signup')?'signupForm':'loginForm');if(f&&!('ontouchstart' in window))f.querySelector('input').focus({preventScroll:true})},50)}
-function route(){let h=location.hash||'';if(h.indexOf('#/')!==0)h=current?'#/app':'#/';if(h==='#/login'||h==='#/signup'){if(current)return go('#/app',true);setAuthMode(h==='#/signup'?'signup':'login');return showScreen('auth')}if(h==='#/app'){if(!current)return go('#/login',true);return showScreen('app')}showScreen('landing')}
+function route(){let h=location.hash||'';const sm=h.match(/^#\/space\/(\d+)$/);if(sm){if(!current){try{sessionStorage.setItem('sm_pending',sm[1])}catch(e){}return go('#/login',true)}history.replaceState(null,'','#/app');showScreen('app');view('explore');const s=spaces.find(x=>x.id==sm[1]);if(s)setTimeout(()=>openDetail(s),50);else toast('That listing is no longer available.');return}if(h.indexOf('#/')!==0)h=current?'#/app':'#/';if(h==='#/login'||h==='#/signup'){if(current)return go('#/app',true);setAuthMode(h==='#/signup'?'signup':'login');return showScreen('auth')}if(h==='#/app'){if(!current)return go('#/login',true);return showScreen('app')}showScreen('landing')}
 function go(h,replace){if(replace){history.replaceState(null,'',h);route()}else if(location.hash===h)route();else location.hash=h}
 window.addEventListener('hashchange',route);
 // One click handler for every link-like button
@@ -594,5 +821,5 @@ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.fo
 applyUser();
 render();
 runDemo();
-if(current)view(homeView());
+applyLang();if(current)view(homeView());
 route();
