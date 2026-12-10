@@ -454,6 +454,7 @@
       <div class="demo-btns">
         <button class="lp-btn lp-btn-glass" type="button" data-demo="renter">Demo renter</button>
         <button class="lp-btn lp-btn-glass" type="button" data-demo="owner">Demo owner</button>
+        <button class="lp-btn lp-btn-glass" type="button" data-demo="admin">Demo admin</button>
       </div>
 
       <p class="auth-switch" id="authSwitch"></p>
@@ -470,6 +471,7 @@
   <button class="nav active" data-view="explore">⌕ &nbsp; Explore spaces</button>
   <button class="nav" data-view="bookings">▣ &nbsp; My bookings <b id="bookingCount">0</b></button>
   <button class="nav" data-view="owner">⌂ &nbsp; Owner dashboard <b id="ownerNavCount" class="alert" hidden>0</b></button>
+  <button class="nav" data-view="admin">⛨ &nbsp; Admin panel <b id="adminNavCount" class="alert" hidden>0</b></button>
   <div class="side-bottom"><div class="tip"><b>✦ Smart matching</b><p>Tell us what you need. SpaceMatch ranks spaces by fit.</p></div><div class="user"><button class="user-link" type="button" data-go="profile" title="My profile"><span id="sideAvatar">DU</span><div><b id="sideName">Demo User</b><small id="sideRole">Renter account</small></div></button><button class="icon-btn" id="sideLogout" type="button" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 </aside>
 <main>
@@ -537,6 +539,14 @@
     <div id="reqList"></div>
   </div>
   <div class="panel"><h2>Your space listings</h2><div class="report-notice" id="reportNotice" hidden></div><div id="ownerList"></div></div>
+</section>
+<section class="view" id="admin">
+  <div class="page-head"><div><small>ADMINISTRATION</small><h1>Admin panel</h1><p>Review reported listings, moderate spaces and manage accounts.</p></div></div>
+  <div class="owner-stats adm-stats" id="admStats"></div>
+  <div class="seg adm-tabs" id="admTabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-at="reports" aria-selected="true">Reports <b id="admTabRep">0</b></button><button type="button" role="tab" data-at="listings" aria-selected="false">Listings <b id="admTabList">0</b></button><button type="button" role="tab" data-at="users" aria-selected="false">Users <b id="admTabUsers">0</b></button></div>
+  <div class="panel rq-panel adm-pane" data-pane="reports"><div class="rq-head"><h2>Reported listings</h2><div class="seg" id="admRepFilter" role="tablist" aria-label="Filter reports"><button type="button" role="tab" data-rf="Open" aria-selected="true">Open <b id="rfOpen">0</b></button><button type="button" role="tab" data-rf="Resolved" aria-selected="false">Resolved <b id="rfDone">0</b></button><button type="button" role="tab" data-rf="all" aria-selected="false">All <b id="rfAll">0</b></button></div></div><div id="admReports"></div></div>
+  <div class="panel adm-pane" data-pane="listings" hidden><h2>All listings</h2><p class="adm-sub">Hidden listings don't appear in search. Owners see that their listing was hidden after review.</p><div id="admListings"></div></div>
+  <div class="panel adm-pane" data-pane="users" hidden><h2>Accounts</h2><p class="adm-sub">Suspended users can't log in, and their listings are removed from search.</p><div id="admUsers"></div></div>
 </section>
 <section class="view" id="profile">
   <div class="page-head"><div><small>ACCOUNT</small><h1>My profile</h1><p>Manage your personal details and password.</p></div></div>
