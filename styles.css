@@ -7298,3 +7298,246 @@ body.has-tray main {
     text-align: left;
   }
 }
+
+/* =========================================================
+   21. REPORT LISTING — link in details, report window,
+   owner "under review" notice
+   ========================================================= */
+.report-row {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.report-link {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.report-link:hover {
+  color: var(--err);
+  text-decoration: underline;
+}
+
+.report-row.done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.report-row.done span {
+  color: var(--warn);
+}
+
+.modal-report {
+  width: min(540px, 100%);
+}
+
+.rp-space {
+  margin: 4px 0 16px !important;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink) !important;
+}
+
+.rp-reasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.rp-opt {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  margin: 0 !important;
+}
+
+.rp-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rp-opt > span {
+  display: block;
+  height: 100%;
+  padding: 11px 12px 11px 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rp-opt > span::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--faint);
+  transition: border 0.15s;
+}
+
+.rp-opt:hover > span {
+  border-color: var(--accent-border);
+}
+
+.rp-opt input:checked + span {
+  border-color: var(--err-line);
+  background: var(--err-soft);
+}
+
+.rp-opt input:checked + span::before {
+  border: 4.5px solid var(--err);
+}
+
+.rp-opt input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rp-opt b {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.rp-opt small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  color: var(--muted) !important;
+  text-transform: none !important;
+}
+
+.rp-details {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.rp-details .req-tag {
+  display: none;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--err);
+  margin-left: 6px;
+}
+
+.rp-details.need .opt {
+  display: none;
+}
+
+.rp-details.need .req-tag {
+  display: inline;
+}
+
+.rp-count {
+  justify-self: end;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  color: var(--faint) !important;
+}
+
+.rp-privacy {
+  margin: 10px 0 0 !important;
+  font-size: 12.5px !important;
+  color: var(--muted) !important;
+}
+
+.rp-done {
+  text-align: center;
+  padding: 18px 6px 4px;
+}
+
+.rp-done[hidden] {
+  display: none;
+}
+
+.rp-check {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ok);
+  background: var(--ok-soft);
+  animation: pop 0.25s ease-out;
+}
+
+.rp-done p {
+  max-width: 380px;
+  margin: 8px auto 22px !important;
+}
+
+.rp-done .primary {
+  margin: 0 auto;
+  min-width: 140px;
+}
+
+/* Owner side */
+.st-review {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.report-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+}
+
+.report-notice[hidden] {
+  display: none;
+}
+
+.report-notice > span {
+  font-size: 18px;
+  color: var(--warn);
+}
+
+.report-notice b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.report-notice small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .rp-reasons {
+    grid-template-columns: 1fr;
+  }
+}
+
+.st-review::before {
+  display: none !important;
+}
