@@ -565,11 +565,13 @@
   <div class="pf-grid">
     <aside class="pf-card">
       <div class="pf-cover" aria-hidden="true"></div>
-      <span class="pf-av" id="pfAvatar">DU</span>
+      <div class="pf-av-wrap"><span class="pf-av" id="pfAvatar">DU</span><label class="pf-cam" title="Change photo"><input type="file" id="pfPhotoInput" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Upload profile photo</span></label></div>
+      <div class="pf-photo-acts"><label class="link" for="pfPhotoInput">Change photo</label><button class="link" type="button" id="pfPhotoRm" hidden>Remove</button></div>
       <h2 id="pfName">Demo User</h2>
       <p id="pfEmail"></p>
       <span class="role-pill" id="pfRole">Renter account</span>
       <div class="pf-stats" id="pfStats"></div>
+      <button class="outline sm pf-public" type="button" id="pfViewPublic" data-user="">👁 View public profile</button>
       <dl class="pf-meta">
         <div><dt>Member since</dt><dd id="pfSince">—</dd></div>
         <div><dt>Phone</dt><dd id="pfPhoneShow">Not added</dd></div>
@@ -586,6 +588,7 @@
         </div>
         <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
         <label class="field"><span>Business name <em class="opt">optional</em></span><input name="business" maxlength="60" placeholder="e.g. Rahman Tea Corner"></label>
+        <label class="field"><span>About you <em class="opt">optional</em></span><textarea name="bio" rows="3" maxlength="200" placeholder="A line or two others see on your public profile, e.g. Running a tea stall in Uttara since 2019."></textarea><small class="rp-count" id="pfBioCount">0 / 200</small></label>
         <p class="req-err" id="pfDetailsErr" role="alert" hidden></p>
         <div class="pf-actions"><button class="outline" type="reset">Discard</button><button class="primary" type="submit" id="pfDetailsSave" disabled>Save changes</button></div>
       </form>
@@ -623,6 +626,7 @@
 <div class="backdrop" id="chatModal"><div class="modal modal-chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle"><button class="x" data-close="chatModal" aria-label="Close">×</button><small>MESSAGES</small><h2 id="chatTitle">Conversation</h2><p class="chat-sub" id="chatSub"></p><div class="chat-log" id="chatLog" aria-live="polite"></div><form class="chat-form" id="chatForm"><textarea id="chatInput" rows="1" maxlength="500" placeholder="Write a message…" aria-label="Message"></textarea><button class="primary" type="submit">Send</button></form><p class="chat-note">Keep payments on record. Never send money before visiting the space.</p></div></div>
 <div class="backdrop" id="reviewModal"><div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="rvTitle"><button class="x" data-close="reviewModal" aria-label="Close">×</button><form id="rvForm" novalidate><small>RATE YOUR SPACE</small><h2 id="rvTitle">How was it?</h2><p id="rvSpace" class="rp-space"></p><div class="rv-pick"><div id="rvStarBtns" role="radiogroup" aria-label="Rating"><button type="button" role="radio" data-v="1" aria-label="1 star">★</button><button type="button" role="radio" data-v="2" aria-label="2 stars">★</button><button type="button" role="radio" data-v="3" aria-label="3 stars">★</button><button type="button" role="radio" data-v="4" aria-label="4 stars">★</button><button type="button" role="radio" data-v="5" aria-label="5 stars">★</button></div><small id="rvStarLbl">Tap a star to rate</small></div><label><span>Your review</span><textarea name="text" rows="4" maxlength="400" placeholder="What was the space like? Was the owner helpful? Was it as described?"></textarea></label><p class="req-err" id="rvErr" role="alert" hidden></p><div class="req-actions"><button class="outline" type="button" data-close="reviewModal">Cancel</button><button class="primary" type="submit">Post review</button></div></form></div></div>
 <div class="tour" id="tour" hidden><div class="tour-spot" id="tourSpot"></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle"><small id="tourStep">1 of 4</small><h3 id="tourTitle"></h3><p id="tourText"></p><div class="tour-acts"><button class="link" type="button" id="tourSkip">Skip tour</button><span><button class="outline sm" type="button" id="tourBack">Back</button><button class="primary sm" type="button" id="tourNext">Next →</button></span></div></div></div>
+<div class="backdrop" id="userModal"><div class="modal modal-user" role="dialog" aria-modal="true" aria-labelledby="upName"><button class="x" data-close="userModal" aria-label="Close">×</button><div id="upBody"></div></div></div>
 <div class="backdrop" id="addModal"><div class="modal modal-lg"><button class="x" data-close="addModal" aria-label="Close">×</button><small>OWNER TOOLS</small><h2 id="lfTitle">Add a new space</h2><p id="lfSub">Fill in the details renters care about most. You can edit them any time.</p>
 <form id="addForm" novalidate>
 <label>Space name<input name="name" maxlength="60" placeholder="e.g. Uttara Corner Shop" required></label>
