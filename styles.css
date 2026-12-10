@@ -8110,10 +8110,8 @@ html[data-role="admin"] .nav[data-view="owner"] {
   background-position: center;
 }
 
-.sim-th::before,
-.sim-th::after,
-.rc-th::before,
-.rc-th::after {
+.sim-th.has-photo::before,
+.rc-th.has-photo::before {
   display: none;
 }
 
@@ -9181,4 +9179,41 @@ html[data-lang="bn"] body {
 .lp-bv-rows em {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+/* Similar spaces: keep rows inside the details window */
+.sim-item {
+  margin: 0 !important;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.sim-th.ot-th,
+.rc-th.ot-th {
+  width: 46px;
+  height: 42px;
+}
+
+.sim-p {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.sim-h {
+  margin-left: 0 !important;
+}
+
+/* Phones: keep the compare tray and toast above the bottom tab bar */
+@media (max-width: 700px) {
+  .cmp-tray {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-tray #toast {
+    bottom: calc(230px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-tray main {
+    padding-bottom: 240px;
+  }
 }
