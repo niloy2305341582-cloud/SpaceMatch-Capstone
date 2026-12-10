@@ -43,7 +43,7 @@ function render(){req=requirements();let active=hasReq(req),list=spaces.filter(i
 const total=list.length,strict=active&&strictOn;if(strict)list=list.filter(s=>!misses(s,req).length);const hidden=total-list.length;renderChips(req);
 $('cards').innerHTML=list.map((s,i)=>cardHtml(s,active,i)).join('');lastList=list;renderRecent();renderSaved();renderMap();$('locCount').textContent=new Set(spaces.filter(isListed).map(s=>s.location)).size;
 const avail=spaces.filter(isListed).length;$('spaceCount').textContent=avail;let fit=list.filter(s=>!s.issues.length).length;$('resultSummary').textContent=!active?`${list.length} available spaces. Add your requirements above to see how well each one matches.`:strict?(list.length?`${list.length} of ${total} spaces meet every requirement${hidden?`. ${hidden} hidden by exact matching`:''}.`:`No space meets every requirement yet.`):fit===list.length?`${list.length} available spaces ranked by compatibility with your requirements.`:`${fit} of ${list.length} spaces fit your budget and must-have facilities. The others are marked below.`;
-if(!list.length){const near=spaces.filter(isListed).map(s=>({s,m:score(s,req)})).sort((a,b)=>b.m-a.m)[0];$('cards').innerHTML=`<div class="empty-res"><div class="er-icon">⌕</div><h3>${strict?'No exact matches':'No spaces available right now'}</h3><p>${strict?`None of the ${total} available spaces meets all ${chipList(req).length} requirements.${near?` The closest is <b>${safe(near.s.name)}</b> at ${near.m}% match.`:''}`:'All listings are booked or paused at the moment. Check back soon.'}</p>${strict?`<div class="er-actions"><button class="primary" type="button" id="erShowAll">Show close matches</button><button class="outline" type="button" data-clear-filter="all">Clear all filters</button></div>`:''}</div>`}renderOwner();renderBookings();pruneCompare()}
+if(!list.length){const near=spaces.filter(isListed).map(s=>({s,m:score(s,req)})).sort((a,b)=>b.m-a.m)[0];$('cards').innerHTML=`<div class="empty-res"><div class="er-icon">⌕</div><h3>${strict?'No exact matches':'No spaces available right now'}</h3><p>${strict?`None of the ${total} available spaces meets all ${chipList(req).length} requirements.${near?` The closest is <b>${safe(near.s.name)}</b> at ${near.m}% match.`:''}`:'All listings are booked or paused at the moment. Check back soon.'}</p>${strict?`<div class="er-actions"><button class="primary" type="button" id="erShowAll">Show close matches</button><button class="outline" type="button" data-clear-filter="all">Clear all filters</button></div>`:''}</div>`}renderOwner();renderBookings();pruneCompare();checkWaitlist();checkAlerts();renderSearchChip()}
 function view(name){if(current&&((name==='owner'&&current.role!=='owner')||((name==='bookings'||name==='saved')&&current.role!=='renter')||(name==='admin'&&current.role!=='admin')))name='explore';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===name));$('crumb').textContent=T({explore:'nav_explore',bookings:'nav_bookings',owner:'nav_owner',profile:'pf_h',admin:'nav_admin',saved:'sv_h'}[name]);curView=name;if(name==='saved')renderSaved();if(name==='admin')renderAdmin();if(name==='bookings')markSeen();if(name==='profile')renderProfile();updateTray();window.scrollTo(0,0)}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('jump').onclick=()=>$('search').scrollIntoView({behavior:'smooth'});$('recommend').onclick=()=>{withSkeleton(render);toast(hasReq(req)?'Recommendations ranked using your selected preferences.':'Choose at least one requirement to see match scores.')};$('sort').onchange=render;
@@ -55,7 +55,7 @@ document.querySelectorAll('.backdrop').forEach(x=>x.onclick=e=>{if(e.target===x)
 
 /* ---------- Card template (Explore, Saved, Similar) ---------- */
 function cardHtml(s,active,i=0){const val=priceInfo(s),why=active?whyLine(s,req):'',off=!isListed(s);
-  return `<article class="card${off?' is-off':''}" data-id="${s.id}" style="--i:${Math.min(i,8)}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active&&!off?`<b>${s.match??score(s,req)}% ${T('match')}</b>`:''}${heartBtn(s.id)}${off?'':cmpBtn(s.id)}${off?`<em class="off-tag">${spaceStatus(s)==='Booked'?'Booked':'Not available'}</em>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · ${off?T('unavail'):T('avail_now')}${avgRating(s.id)?` · <span class="rate">★ ${avgRating(s.id).toFixed(1)}</span>`:''}</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}${val&&val.diff<=-10?' &nbsp; <span class="val-tag">💰 Good value</span>':''}</div>${why}${flagsHtml(s.issues||[])}<div class="price-row"><div class="price">${money(s.rent)} <small>${T('per_month')}</small></div><span>${T('view_details')}</span></div></div></article>`}
+  return `<article class="card${off?' is-off':''}" data-id="${s.id}" style="--i:${Math.min(i,8)}"><div class="visual ${s.v||'v6'}${photoCls(s)}"${photoAttr(s)}><span>${safe(s.business)}</span>${active&&!off?`<b>${s.match??score(s,req)}% ${T('match')}</b>`:''}${heartBtn(s.id)}${off?'':cmpBtn(s.id)}${off?`<em class="off-tag">${spaceStatus(s)==='Booked'?'Booked':'Not available'}</em>`:''}</div><div class="card-body"><h3>${safe(s.name)}</h3><p class="loc">⌖ ${safe(s.location)} · ${off?T('unavail'):T('avail_now')}${isVerified(s.ownerId)?' · <span class="vtick" title="Verified owner">✓ Verified owner</span>':''}${avgRating(s.id)?` · <span class="rate">★ ${avgRating(s.id).toFixed(1)}</span>`:''}</p><div class="meta">▦ ${s.size} sq ft &nbsp; · &nbsp; ⚡ ${s.facilities.includes('Electricity')?'Electricity available':'Other facilities'}${val&&val.diff<=-10?' &nbsp; <span class="val-tag">💰 Good value</span>':''}</div>${why}${flagsHtml(s.issues||[])}<div class="price-row"><div class="price">${money(s.rent)} <small>${T('per_month')}</small></div><span>${T('view_details')}</span></div></div></article>`}
 
 /* ---------- 13. Why this match ----------
    Plain-language reasons behind each score: what fits (✓) and what doesn't (✕). */
@@ -98,7 +98,7 @@ function toggleSave(id){if(!current)return;const l=savedMap[current.id]||(savedM
   renderSaved();toast(i===-1?'Saved. Find it any time under Saved.':'Removed from saved.')}
 function renderSaved(){const c=$('savedCount');if(!c)return;const ids=mySaved(),list=ids.map(id=>spaces.find(s=>s.id===id)).filter(Boolean);c.textContent=list.length;c.hidden=!list.length;
   if(!$('saved').classList.contains('active'))return;
-  $('savedGrid').innerHTML=list.length?list.map((s,i)=>cardHtml({...s,issues:[]},hasReq(req),i)).join(''):`<div class="empty"><h3>No saved spaces yet</h3><p>Tap ♡ on any space to keep it here and compare later.</p><button class="primary" data-go="explore">Explore spaces →</button></div>`;
+  $('savedSearches').innerHTML=savedSearchesHtml();$('savedGrid').innerHTML=list.length?list.map((s,i)=>cardHtml({...s,issues:[]},hasReq(req),i)).join(''):`<div class="empty"><h3>No saved spaces yet</h3><p>Tap ♡ on any space to keep it here and compare later.</p><button class="primary" data-go="explore">Explore spaces →</button></div>`;
   $('savedSub').textContent=list.length?`${list.length} saved space${list.length>1?'s':''}. ${list.filter(s=>!isListed(s)).length?'Some are no longer available.':'All are still available.'}`:'Spaces you save will appear here.'}
 
 /* ---------- 10. Recently viewed ---------- */
@@ -300,7 +300,7 @@ function openUser(id,fallbackName){let u=userById(id);const known=!!u;
   const reqs=bookings.filter(b=>mine.some(s=>s.id===b.spaceId)),decided=reqs.filter(b=>b.status==='Accepted'||b.status==='Declined'),resp=reqs.length?Math.round(decided.length/reqs.length*100):null;
   const rb=bookings.filter(b=>b.userId===u.id),written=reviews.filter(r=>r.userId===u.id);
   const stats=owner?[[live.length,'Live listings'],[avg?avg.toFixed(1)+' ★':'—','Rating'],[resp===null?'—':resp+'%','Replied']]:u.role==='admin'?[['🛡','Team'],['—',''],['—','']]:[[rb.length,'Requests'],[rb.filter(b=>b.status==='Accepted').length,'Bookings'],[written.length,'Reviews']];
-  $('upBody').innerHTML=`<div class="up-cover" aria-hidden="true"></div>${avHtml(u,'up-av')}<h2 id="upName">${safe(u.name)}${me?' <em class="you">You</em>':''}</h2>
+  $('upBody').innerHTML=`<div class="up-cover" aria-hidden="true"></div>${avHtml(u,'up-av')}<h2 id="upName">${safe(u.name)}${me?' <em class="you">You</em>':''}</h2>${isVerified(u.id)||trusted(u)?`<div class="up-badges">${isVerified(u.id)?'<span class="vbadge">✓ Verified owner</span>':''}${trusted(u)?'<span class="tbadge">★ Complete profile</span>':''}</div>`:''}
   <p class="up-role">${u.role==='admin'?'SpaceMatch team':owner?'Space owner':'Renter'}${u.business?` · ${safe(u.business)}`:''}${u.suspended?' · <span class="st st-hidden">Suspended</span>':''}</p>
   ${u.bio?`<p class="up-bio">${safe(u.bio)}</p>`:!known?'<p class="up-bio muted">This person hasn\'t set up a full profile yet.</p>':''}
   ${u.role!=='admin'?`<div class="pf-stats up-stats">${stats.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>`:''}
@@ -311,6 +311,99 @@ function openUser(id,fallbackName){let u=userById(id);const known=!!u;
   ${me?'<button class="outline up-edit" type="button" data-go="profile" data-close="userModal">Edit my profile</button>':''}`;
   $('userModal').classList.add('show')}
 document.addEventListener('click',e=>{const l=e.target.closest('[data-user]');if(!l||!l.dataset.user)return;e.preventDefault();e.stopPropagation();openUser(l.dataset.user,l.dataset.uname)},true);
+
+
+/* ---------- 3. Make an offer (price negotiation) ----------
+   A renter can offer a lower rent with the request or later from
+   My bookings. The other side accepts, declines or counters; each
+   offer is kept in b.offers. An accepted offer becomes the booking rent. */
+function offerBlock(b,side){const o=b.offers||[];if(!o.length)return '';const last=o[o.length-1],st=b.offerState,mineTurn=st==='open'&&last.by!==side&&b.status==='Pending',list=b.listRent||b.rent;
+  const hist=o.map(x=>`<li class="${x.by}"><b>${x.by===side?'You':x.by==='owner'?'Owner':'Renter'}</b> offered ${money(x.amount)}<small>${timeAgo(x.date)}</small></li>`).join('');
+  const head=st==='agreed'?`<b class="ok">✓ Price agreed: ${money(b.rent)}/month</b><small>Listed at ${money(list)} · you save ${money(list-b.rent)} a month</small>`
+    :st==='declined'?`<b>Offer declined</b><small>The listed rent of ${money(list)} applies.</small>`
+    :mineTurn?`<b>${last.by==='owner'?'The owner':'The renter'} offered ${money(last.amount)}/month</b><small>Listed at ${money(list)} · ${Math.round((1-last.amount/list)*100)}% below</small>`
+    :`<b>Your offer: ${money(last.amount)}/month</b><small>Waiting for ${side==='renter'?'the owner':'the renter'} to respond · listed at ${money(list)}</small>`;
+  return `<div class="offer-box ${st}"><div class="ob-head"><span class="ob-ic">💸</span><div>${head}</div></div>${o.length>1?`<ul class="ob-hist">${hist}</ul>`:''}${mineTurn?`<div class="ob-acts"><button class="primary sm" type="button" data-offer-accept="${b.id}">Accept ${money(last.amount)}</button><button class="outline sm" type="button" data-offer-counter="${b.id}">Counter-offer</button><button class="link" type="button" data-offer-decline="${b.id}">Decline</button></div>`:''}</div>`}
+const sideOf=b=>current&&current.id===b.userId?'renter':'owner';
+const otherId=b=>{const s=spaces.find(x=>x.id===b.spaceId);return sideOf(b)==='renter'?(s&&s.ownerId):b.userId};
+let offerFor=null,offerMode='new';
+function openOffer(id,mode){const b=bookings.find(x=>x.id==id);if(!b)return;offerFor=b;offerMode=mode;const o=b.offers||[],last=o[o.length-1],list=b.listRent||b.rent;
+  $('ofTitle').textContent=mode==='counter'?'Make a counter-offer':'Make an offer';$('ofSpace').textContent=`${b.name} · listed at ${money(list)}/month`;
+  $('ofHint').textContent=mode==='counter'?(sideOf(b)==='owner'?`Between ${money(last.amount+500)} and ${money(list-500)}.`:`Between ${money(Math.ceil(list*.5))} and ${money(last.amount-500)}.`):`At least ${money(Math.ceil(list*.5))} and below ${money(list)}.`;
+  $('ofForm').reset();$('ofErr').hidden=true;$('offerModal').classList.add('show');setTimeout(()=>$('ofForm').amount.focus(),60)}
+$('ofForm').onsubmit=e=>{e.preventDefault();const b=offerFor,a=Math.round(+$('ofForm').amount.value),err=$('ofErr'),list=b.listRent||b.rent,o=b.offers||(b.offers=[]),last=o[o.length-1],side=sideOf(b);
+  let lo=Math.ceil(list*.5),hi=list-1;if(offerMode==='counter'){if(side==='owner'){lo=last.amount+1;hi=list-1}else{hi=last.amount-1}}
+  if(!a||a<lo||a>hi){err.textContent=`Enter an amount between ${money(lo)} and ${money(hi)}.`;err.hidden=false;return}
+  b.listRent=list;o.push({by:side,amount:a,date:Date.now()});b.offerState='open';
+  notify(otherId(b),'💸',`${current.name} ${offerMode==='counter'?'countered with':'offered'} ${money(a)}/month for ${b.name}.`,side==='renter'?'owner':'bookings');
+  save();$('offerModal').classList.remove('show');render();toast(offerMode==='counter'?'Counter-offer sent.':'Offer sent to the owner.')};
+function acceptOffer(id){const b=bookings.find(x=>x.id==id),last=b.offers[b.offers.length-1];b.listRent=b.listRent||b.rent;b.rent=last.amount;b.offerState='agreed';
+  notify(otherId(b),'🤝',`${current.name} accepted ${money(last.amount)}/month for ${b.name}.`,sideOf(b)==='renter'?'owner':'bookings');save();render();toast(`Price agreed at ${money(last.amount)}/month.`)}
+function declineOffer(id){const b=bookings.find(x=>x.id==id);b.offerState='declined';notify(otherId(b),'✕',`${current.name} declined the offer for ${b.name}. The listed rent applies.`,sideOf(b)==='renter'?'owner':'bookings');save();render();toast('Offer declined.')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-offer-new],[data-offer-counter],[data-offer-accept],[data-offer-decline]');if(!t)return;const d=t.dataset;
+  if(d.offerNew)openOffer(d.offerNew,'new');else if(d.offerCounter)openOffer(d.offerCounter,'counter');else if(d.offerAccept)acceptOffer(d.offerAccept);else if(d.offerDecline)declineOffer(d.offerDecline)});
+
+/* ---------- 4. Waitlist & saved-search alerts ----------
+   Waitlist: renters ask to be told when a booked or paused space opens up.
+   Saved searches: renters save their requirements; when a new listing
+   meets all of them, they get a notification. Checked after every update. */
+let waitlist=loadObj('sm_waitlist'),searches=loadObj('sm_searches');
+const saveWL=()=>{try{localStorage.setItem('sm_waitlist',JSON.stringify(waitlist))}catch(e){}};
+const saveSS=()=>{try{localStorage.setItem('sm_searches',JSON.stringify(searches))}catch(e){}};
+const onWaitlist=id=>current&&(waitlist[id]||[]).includes(current.id);
+function toggleWaitlist(id){const l=waitlist[id]||(waitlist[id]=[]),i=l.indexOf(current.id);if(i>-1)l.splice(i,1);else l.push(current.id);if(!l.length)delete waitlist[id];saveWL();
+  const s=spaces.find(x=>x.id==id);if(s&&$('detailModal').classList.contains('show'))openDetail(s);toast(i>-1?'You left the waitlist.':'You\'re on the waitlist. We\'ll notify you when it\'s available.')}
+function checkWaitlist(){let ch=false;Object.keys(waitlist).forEach(id=>{const s=spaces.find(x=>x.id==id);if(!s){delete waitlist[id];ch=true;return}if(isListed(s)){waitlist[id].forEach(u=>notify(u,'⏳',`Good news: ${s.name} is available again.`,'explore'));delete waitlist[id];ch=true}});if(ch)saveWL()}
+const reqLabel=r=>[r.location,r.business,r.budget?'up to '+money(r.budget):'',r.size?r.size+'+ sq ft':'',...r.fac].filter(Boolean).join(' · ');
+const matchesAll=s=>r=>isListed(s)&&!misses(s,r).length;
+function saveSearch(){const r=requirements();if(!hasReq(r))return toast('Add at least one requirement first.');const l=searches[current.id]||(searches[current.id]=[]);
+  if(l.some(x=>reqLabel(x.req)===reqLabel(r)))return toast('You already saved this search.');if(l.length>=5)return toast('You can save up to 5 searches. Remove one from the Saved page.');
+  l.push({id:'s'+Date.now(),req:r,date:Date.now(),seen:spaces.filter(s=>matchesAll(s)(r)).map(s=>s.id)});saveSS();renderSearchChip();renderSaved();toast('Search saved. We\'ll notify you when a new space matches.')}
+function checkAlerts(){let ch=false;Object.entries(searches).forEach(([uid,l])=>l.forEach(x=>{spaces.filter(s=>matchesAll(s)(x.req)&&!x.seen.includes(s.id)).forEach(s=>{x.seen.push(s.id);ch=true;notify(uid,'🔎',`New match for “${reqLabel(x.req)}”: ${s.name}, ${money(s.rent)}/month.`,'explore')})}));if(ch)saveSS()}
+function renderSearchChip(){const b=$('saveSearchBtn');if(!b)return;const show=current&&current.role==='renter'&&hasReq(requirements());b.hidden=!show;if(!show)return;const done=(searches[current.id]||[]).some(x=>reqLabel(x.req)===reqLabel(requirements()));b.disabled=done;b.textContent=done?'✓ Search saved':'🔔 Save this search'}
+function applySearch(x){const r=x.req;$('location').value=r.location||'';$('business').value=r.business||'';$('budget').value=r.budget||'';$('size').value=r.size||'';document.querySelectorAll('.facilities input').forEach(c=>c.checked=r.fac.includes(c.value));view('explore');render();setTimeout(()=>document.querySelector('.results-head').scrollIntoView({behavior:'smooth'}),100)}
+function savedSearchesHtml(){const l=current&&searches[current.id]||[];if(!l.length)return '';return `<div class="ss-box"><div class="ss-head"><b>Saved searches</b><small>We'll notify you when a new space matches all of these.</small></div>${l.map(x=>{const n=spaces.filter(s=>matchesAll(s)(x.req)).length;return `<div class="ss-row"><button type="button" class="ss-apply" data-ss-apply="${x.id}"><span>🔎 ${safe(reqLabel(x.req))}</span><small>${n} matching now</small></button><button type="button" class="ss-del" data-ss-del="${x.id}" aria-label="Delete saved search">×</button></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-waitlist]');if(w){toggleWaitlist(w.dataset.waitlist);return}
+  if(e.target.closest('#saveSearchBtn')){saveSearch();return}
+  const a=e.target.closest('[data-ss-apply]');if(a){const x=(searches[current.id]||[]).find(y=>y.id===a.dataset.ssApply);if(x)applySearch(x);return}
+  const d=e.target.closest('[data-ss-del]');if(d){searches[current.id]=(searches[current.id]||[]).filter(y=>y.id!==d.dataset.ssDel);saveSS();renderSaved();renderSearchChip();toast('Saved search removed.')}});
+
+/* ---------- 7. Verified owners ----------
+   Owners submit their trade licence number and the last 4 digits of
+   their NID from My profile. An admin approves or rejects it under
+   Admin → Verification. Approved owners get a ✓ Verified badge. */
+const isVerified=id=>{const u=userById(id);return !!(u&&u.verify&&u.verify.status==='verified')};
+function renderVerify(){const box=$('pfVerify');if(!current||current.role!=='owner'){box.hidden=true;return}box.hidden=false;const v=current.verify||{};
+  box.innerHTML=v.status==='verified'?`<div class="vf-state ok"><span>✓</span><div><b>You're a verified owner</b><small>Your listings show a ✓ Verified badge. Approved ${timeAgo(v.decidedAt)}.</small></div></div>`
+   :v.status==='pending'?`<div class="vf-state wait"><span>⏳</span><div><b>Verification under review</b><small>Submitted ${timeAgo(v.date)}. We usually review within 1–2 business days.</small></div></div>`
+   :`${v.status==='rejected'?`<div class="vf-state bad"><span>✕</span><div><b>Verification not approved</b><small>${safe(v.reason||'Please check your details and try again.')}</small></div></div>`:''}
+   <form class="vf-form" id="vfForm" novalidate><div class="pf-form-head"><h2>Get verified</h2><p>Verified owners get a ✓ badge on every listing, so renters trust them faster.</p></div>
+   <div class="two"><label class="field">Trade licence number<input name="lic" maxlength="30" placeholder="e.g. TRAD/DNCC/012345/2025" required></label><label class="field">NID last 4 digits<input name="nid" maxlength="4" inputmode="numeric" placeholder="e.g. 4821" required></label></div>
+   <label class="vf-check"><input type="checkbox" name="ok"> I confirm these details belong to me and my business.</label>
+   <p class="req-err" id="vfErr" role="alert" hidden></p><p class="vf-note">🔒 We only keep the licence number and the last 4 NID digits for this check.</p>
+   <div class="pf-actions"><button class="primary" type="submit">Submit for verification</button></div></form>`;
+  const f=$('vfForm');if(f)f.onsubmit=e=>{e.preventDefault();const err=$('vfErr'),lic=f.lic.value.trim(),nid=bnDigits(f.nid.value.trim());
+    if(lic.length<6)return formErr(err,'Enter your trade licence number.',f.lic,f);if(!/^\d{4}$/.test(nid))return formErr(err,'Enter the last 4 digits of your NID.',f.nid,f);if(!f.ok.checked)return formErr(err,'Please confirm the details are yours.',null,f);
+    current.verify={status:'pending',lic,nid,date:Date.now()};saveUsers();users.filter(u=>u.role==='admin').forEach(a=>notify(a.id,'🪪',`${current.name} requested owner verification.`,'admin'));renderProfile();toast('Submitted. We\'ll let you know once it\'s reviewed.')}}
+function decideVerify(uid,ok){const u=userById(uid);if(!u||!u.verify)return;
+  const done=reason=>{u.verify.status=ok?'verified':'rejected';u.verify.decidedAt=Date.now();u.verify.reason=reason||'';saveUsers();notify(u.id,ok?'✓':'✕',ok?'You\'re now a verified owner. Your listings show a ✓ Verified badge.':`Your verification wasn't approved: ${reason}`,'profile');render();renderAdmin();toast(ok?`${u.name} is verified.`:'Verification rejected.')};
+  if(ok)return done();askConfirm({kicker:'REJECT VERIFICATION',title:`Reject ${u.name}'s verification?`,text:'They will be told the licence details could not be confirmed and can submit again.',ok:'Reject',danger:true},()=>done('The licence details could not be confirmed. Please check and submit again.'))}
+function verifyPaneHtml(){const l=users.filter(u=>u.verify).sort((a,b)=>(a.verify.status==='pending'?0:1)-(b.verify.status==='pending'?0:1)||b.verify.date-a.verify.date);
+  return l.length?l.map(u=>`<article class="rq-card adm-rep ${u.verify.status==='pending'?'is-open':'is-done'}"><div class="ar-top">${avHtml(u,'mini-av')}<b><button type="button" class="name-link" data-user="${u.id}">${safe(u.name)}</button></b>${u.verify.status==='pending'?'<span class="st st-review">Pending</span>':u.verify.status==='verified'?'<span class="st st-accepted">Verified</span>':'<span class="st st-hidden">Rejected</span>'}<small>${timeAgo(u.verify.date)}</small></div>
+    <p class="ar-by">Trade licence <b>${safe(u.verify.lic)}</b> · NID ending <b>${safe(u.verify.nid)}</b> · ${spaces.filter(s=>s.ownerId===u.id).length} listings · ${safe(u.email)}</p>
+    ${u.verify.status==='pending'?`<div class="rq-actions"><button class="primary sm" type="button" data-vf-ok="${u.id}">Approve</button><button class="outline sm danger-o" type="button" data-vf-no="${u.id}">Reject</button></div>`:''}</article>`).join('')
+    :'<div class="rq-empty"><span>🪪</span><b>No verification requests</b><small>Owners can request verification from their profile.</small></div>'}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-vf-ok]'),r=e.target.closest('[data-vf-no]');if(a)decideVerify(a.dataset.vfOk,true);if(r)decideVerify(r.dataset.vfNo,false)});
+
+/* ---------- 8. Profile completeness ---------- */
+function completeness(u){const items=[['photo','Add a profile photo',!!u.avatar],['phone','Add your phone number',!!u.phone],['bio','Write a short “About you”',!!(u.bio&&u.bio.length>=10)],['business','Add your business name',!!u.business]];
+  if(u.role==='owner')items.push(['verify','Get verified',!!(u.verify&&u.verify.status==='verified')]);const done=items.filter(x=>x[2]).length;return {items,pct:Math.round(done/items.length*100)}}
+const trusted=u=>u&&u.role!=='admin'&&completeness(u).pct===100;
+function renderCompleteness(){const box=$('pfComplete');if(!current||current.role==='admin'){box.hidden=true;return}const {items,pct}=completeness(current);box.hidden=false;
+  box.innerHTML=`<div class="pc-head"><b>${pct===100?'★ Profile complete':'Profile strength'}</b><span>${pct}%</span></div><div class="pc-bar"><i style="width:${pct}%"></i></div>${pct<100?`<ul class="pc-list">${items.filter(x=>!x[2]).map(([k,t])=>`<li><button type="button" class="link" data-pc="${k}">＋ ${t}</button></li>`).join('')}</ul><small class="pc-tip">Complete profiles get a ★ badge and more replies.</small>`:'<small class="pc-tip">Your public profile shows a ★ Complete profile badge.</small>'}`}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pc]');if(!p)return;const k=p.dataset.pc;
+  if(k==='photo')$('pfPhotoInput').click();else if(k==='verify'){const f=$('vfForm');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.lic.focus(),300)}else $('pfVerify').scrollIntoView({behavior:'smooth'})}
+  else{const fld=$('pfDetails')[k];fld.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>fld.focus(),300)}});
 
 /* ---------- 2a. Exact-match filter ----------
    Off (default): every space is shown, ranked by match score,
@@ -434,7 +527,7 @@ function renderAdmin(){if(!current||current.role!=='admin')return;
   const open=reports.filter(r=>r.status==='Open'),live=spaces.filter(isListed).length,pend=bookings.filter(b=>b.status==='Pending').length;
   $('admStats').innerHTML=[[open.length,'Open reports',open.length?'warn':''],[`${live}<em>/${spaces.length}</em>`,'Listings live',''],[pend,'Pending requests',''],[users.length,'Accounts','']].map(([n,l,c])=>`<div class="${c}"><strong>${n}</strong><small>${l}</small></div>`).join('');
   const nb=$('adminNavCount');nb.textContent=open.length;nb.hidden=!open.length;
-  $('admTabRep').textContent=open.length;$('admTabList').textContent=spaces.length;$('admTabUsers').textContent=users.length;
+  $('admTabRep').textContent=open.length;$('admTabVer').textContent=users.filter(u=>u.verify&&u.verify.status==='pending').length;$('admVerify').innerHTML=verifyPaneHtml();$('admTabList').textContent=spaces.length;$('admTabUsers').textContent=users.length;
   document.querySelectorAll('#admTabs [data-at]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.at===adminTab)));
   document.querySelectorAll('.adm-pane').forEach(p=>p.hidden=p.dataset.pane!==adminTab);
   // Reports
@@ -556,12 +649,14 @@ save();try{localStorage.setItem('sm_seeded','1')}catch(e){}})();
 function openDetail(s){activeId=s.id;addRecent(s.id);countView(s);const sc=score(s,req),pending=current&&myBookings().find(b=>b.spaceId===s.id&&b.status==='Pending');let action='';
 if(current&&current.role==='admin')action=`<div class="req-note"><span>🛡</span><div>You're viewing this listing as an administrator.<br><button class="link" type="button" data-go="admin" data-close="detailModal">Open admin panel →</button></div></div>`;
 else if(current&&current.role==='owner')action=s.ownerId===current.id?`<div class="req-note"><span>🏠</span><div>This is one of your listings.<br><button class="link" type="button" data-edit="${s.id}" data-close="detailModal">Edit listing →</button></div></div>`:`<p class="req-note">Booking requests are sent from renter accounts.</p>`;
+else if(current&&current.role==='renter'&&!isListed(s)){const on=onWaitlist(s.id);action=`<div class="req-note wl"><span>⏳</span><div><b>${spaceStatus(s)==='Booked'?'This space is booked right now.':'This space isn\'t available right now.'}</b><br>${on?'You\'ll get a notification as soon as it\'s available again.':'Join the waitlist and we\'ll notify you when it opens up.'}<br><button class="${on?'outline':'primary'} sm wl-btn" type="button" data-waitlist="${s.id}">${on?'✓ On the waitlist · Leave':'🔔 Notify me when available'}</button></div></div>`}
 else if(pending)action=`<div class="req-note ok"><span>✓</span><div>You requested this space ${timeAgo(pending.date)}. The owner hasn't replied yet.<br><button class="link" type="button" data-go="bookings" data-close="detailModal">View in My bookings →</button></div></div>`;
 else action=`<button class="primary" id="bookNow" type="button">Request this space →</button>
 <form id="reqForm" class="req-form" novalidate hidden>
   <div class="req-form-head"><b>Send a booking request</b><small>The owner reviews it and replies in My bookings.</small></div>
   <div class="two"><label>Preferred start date<input type="date" name="start" min="${todayISO()}" required></label>
   <label>Rental duration<select name="duration"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label></div>
+  <label class="offer-field"><span>Make an offer <em class="opt">optional</em></span><div class="offer-in"><span>৳</span><input type="number" name="offer" min="0" step="500" inputmode="numeric" placeholder="${s.rent.toLocaleString('en-US')}"><small>Listed at ${money(s.rent)}. Leave empty to request at the listed rent.</small></div></label>
   <div class="two visit"><label><span>Visit before renting <em class="opt">optional</em></span><input type="date" name="visit" min="${todayISO()}"></label>
   <label>Visit time<select name="slot"><option value="Morning (10am–12pm)">Morning (10am–12pm)</option><option value="Afternoon (2pm–4pm)">Afternoon (2pm–4pm)</option><option value="Evening (5pm–7pm)">Evening (5pm–7pm)</option></select></label></div>
   <label><span>Message to the owner <em class="opt">optional</em></span><textarea name="message" rows="3" maxlength="400" placeholder="Tell the owner about your business, e.g. a small tea and snack stall."></textarea></label>
@@ -570,7 +665,7 @@ else action=`<button class="primary" id="bookNow" type="button">Request this spa
   <div class="req-actions"><button class="outline" type="button" id="reqBack">Back</button><button class="primary" type="submit">Send request</button></div>
 </form>`;
 const ph=s.photos||[],gallery=ph.length?`<div class="gal"><div class="gal-main" id="galMain" style="background-image:url(${ph[0]})"></div>${ph.length>1?`<div class="gal-thumbs">${ph.map((p,i)=>`<button type="button" class="gal-t${i?'':' on'}" data-gal="${i}" style="background-image:url(${p})" aria-label="Show photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:`<div class="visual ${s.v||'v6'}" style="height:155px;border-radius:9px"></div>`;
-$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${s.ownerId?`<button type="button" class="name-link owner-chip" data-user="${s.ownerId}">${avHtml(userById(s.ownerId)||{name:s.ownerName||s.owner},'mini-av')}${safe(s.ownerName||s.owner)}</button>`:safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${hasReq(req)?whyBlock(s,req):''}${priceBlock(s)}<div class="cmp-detail">${isListed(s)?cmpBtn(s.id,true):''}${current&&current.role==='renter'?heartBtn(s.id).replace('class="heart','class="heart big').replace(/>[♡♥]</,isSaved(s.id)?'>♥ Saved<':'>♡ Save<'):''}${shareBlock(s)}</div>${action}${reviewsBlock(s)}${similarBlock(s)}${reportRow(s)}`;
+$('detail').innerHTML=`${gallery}<small>SPACE DETAILS</small><h2>${safe(s.name)}</h2><p>⌖ ${safe(s.location)} · Listed by ${s.ownerId?`<button type="button" class="name-link owner-chip" data-user="${s.ownerId}">${avHtml(userById(s.ownerId)||{name:s.ownerName||s.owner},'mini-av')}${safe(s.ownerName||s.owner)}</button>${isVerified(s.ownerId)?' <span class="vbadge" title="Owner identity checked by SpaceMatch">✓ Verified</span>':''}`:safe(s.ownerName||s.owner)}</p><div class="detail-stats"><div><small>Monthly rent</small><b>${money(s.rent)}</b></div><div><small>Space size</small><b>${s.size} sq ft</b></div><div><small>Compatibility</small><b>${hasReq(req)?sc+'%':'—'}</b></div></div><p>${safe(s.desc||'Commercial space available for rent.')}</p><div class="tags">${s.facilities.map(x=>`<span>✓ ${safe(x)}</span>`).join('')}</div>${flagsHtml(issues(s,req))}${hasReq(req)?whyBlock(s,req):''}${priceBlock(s)}<div class="cmp-detail">${isListed(s)?cmpBtn(s.id,true):''}${current&&current.role==='renter'?heartBtn(s.id).replace('class="heart','class="heart big').replace(/>[♡♥]</,isSaved(s.id)?'>♥ Saved<':'>♡ Save<'):''}${shareBlock(s)}</div>${action}${reviewsBlock(s)}${similarBlock(s)}${reportRow(s)}`;
 $('detailModal').classList.add('show')}
 $('cards').onclick=e=>{if(e.target.closest('[data-cmp],[data-save]'))return;const c=e.target.closest('[data-id]');if(c)openDetail(spaces.find(x=>x.id==c.dataset.id))};
 $('detail').addEventListener('click',e=>{
@@ -580,9 +675,9 @@ $('detail').addEventListener('click',e=>{
 });
 $('detail').addEventListener('change',e=>{if(e.target.name==='duration'){const s=spaces.find(x=>x.id===activeId);$('detail').querySelector('.req-total').textContent=money(s.rent*+e.target.value)}});
 $('detail').addEventListener('submit',e=>{if(e.target.id!=='reqForm')return;e.preventDefault();const f=e.target,err=f.querySelector('.req-err'),s=spaces.find(x=>x.id===activeId);
-  if(!f.start.value||f.start.value<todayISO()){err.textContent='Please choose a start date from today onward.';err.hidden=false;f.start.focus();return}if(f.visit&&f.visit.value&&(f.visit.value<todayISO()||f.visit.value>f.start.value)){err.textContent='Plan the visit between today and your start date.';err.hidden=false;f.visit.focus();return}
+  if(!f.start.value||f.start.value<todayISO()){err.textContent='Please choose a start date from today onward.';err.hidden=false;f.start.focus();return}if(f.offer&&f.offer.value){const o=+f.offer.value;if(!(o>=Math.ceil(s.rent*.5)&&o<s.rent)){err.textContent=`An offer must be below ${money(s.rent)} and at least ${money(Math.ceil(s.rent*.5))}.`;err.hidden=false;f.offer.focus();return}}if(f.visit&&f.visit.value&&(f.visit.value<todayISO()||f.visit.value>f.start.value)){err.textContent='Plan the visit between today and your start date.';err.hidden=false;f.visit.focus();return}
   if(s.available===false){err.textContent='Sorry, this space was just booked by someone else.';err.hidden=false;return}
-  bookings.push({id:Date.now(),spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.rent,start:f.start.value,duration:+f.duration.value,message:f.message.value.trim(),visit:f.visit.value?{date:f.visit.value,slot:f.slot.value}:null,status:'Pending',date:new Date().toISOString()});notify(s.ownerId,'📩',`${current.name} requested ${s.name}.`,'owner');
+  bookings.push({id:Date.now(),spaceId:s.id,userId:current.id,renterName:current.name,renterEmail:current.email,name:s.name,location:s.location,rent:s.rent,start:f.start.value,duration:+f.duration.value,message:f.message.value.trim(),visit:f.visit.value?{date:f.visit.value,slot:f.slot.value}:null,listRent:s.rent,offers:f.offer&&f.offer.value?[{by:'renter',amount:+f.offer.value,date:Date.now()}]:[],offerState:f.offer&&f.offer.value?'open':null,status:'Pending',date:new Date().toISOString()});notify(s.ownerId,'📩',`${current.name} requested ${s.name}.`,'owner');
   save();$('detailModal').classList.remove('show');render();toast("Request sent to the owner. You'll see their reply in My bookings.")});
 
 /* Confirm dialog (used for accept, decline, cancel, reset) */
@@ -614,9 +709,9 @@ function bookingCard(b){const reply=b.status==='Accepted'?`<div class="bk-reply 
   return `<article class="bk${b.unseen?' is-new':''}">
   <div class="bk-top"><div><b>${safe(b.name)}</b><small>${safe(b.location)} · ${money(b.rent)}/month${(()=>{const sp=spaces.find(x=>x.id===b.spaceId);return sp&&sp.ownerId?` · Owner: <button type="button" class="name-link" data-user="${sp.ownerId}">${safe(sp.ownerName||'Owner')}</button>`:''})()}</small></div>${b.unseen?'<span class="bk-newtag">New update</span>':''}${statusPill(b.status)}</div>
   <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span>👀 Visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Requested ${timeAgo(b.date)}</span></div>
-  ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
+  ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}${offerBlock(b,'renter')}
   ${stepsHtml(b)}${reply}
-  ${b.status==='Pending'?`<div class="bk-actions"><span class="bk-wait">Waiting for the owner to reply</span>${chatBtn(b)}<button class="outline sm" type="button" data-cancel="${b.id}">Cancel request</button></div>`:`<div class="bk-actions">${b.status==='Accepted'?reviewBtn(b):''}${b.status!=='Cancelled'?chatBtn(b):''}</div>`}
+  ${b.status==='Pending'?`<div class="bk-actions"><span class="bk-wait">Waiting for the owner to reply</span>${!b.offerState||b.offerState==='declined'?`<button class="outline sm" type="button" data-offer-new="${b.id}">💸 Make an offer</button>`:''}${chatBtn(b)}<button class="outline sm" type="button" data-cancel="${b.id}">Cancel request</button></div>`:`<div class="bk-actions">${b.status==='Accepted'?reviewBtn(b):''}${b.status!=='Cancelled'?chatBtn(b):''}</div>`}
 </article>`}
 function renderBookings(){const mine=myBookings().slice().sort(newestFirst),updates=mine.filter(b=>b.unseen).length,c=$('bookingCount');
   c.textContent=updates||mine.length;c.classList.toggle('alert',updates>0);c.title=updates?updates+' new update'+(updates>1?'s':''):'';
@@ -631,9 +726,9 @@ function requestCard(b){const s=spaces.find(x=>x.id===b.spaceId);
   ${avHtml(userById(b.userId)||{name:b.renterName||'Renter'},'rq-av')}
   <div class="rq-body">
     <div class="rq-top"><div><button type="button" class="name-link" data-user="${b.userId}" data-uname="${safe(b.renterName||'Renter')}"><b>${safe(b.renterName||'Renter')}</b></button><small>${safe(b.renterEmail||'')}</small></div>${statusPill(b.status)}</div>
-    <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${money(b.rent)}/month</p>
+    <p class="rq-space">Wants <b>${safe(s?s.name:b.name)}</b> · ${safe(b.location)} · ${money(b.rent)}/month${b.listRent&&b.rent<b.listRent?` <span class="agreed">agreed, listed ${money(b.listRent)}</span>`:''}</p>
     <div class="bk-meta"><span>📅 Starts ${fmtDate(b.start)}</span><span>⏱ ${months(b.duration)}</span>${b.visit?`<span class="visit-tag">👀 Wants to visit ${fmtDate(b.visit.date)}, ${safe(b.visit.slot)}</span>`:''}<span>Received ${timeAgo(b.date)}</span></div>
-    ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}
+    ${b.message?`<p class="bk-msg">“${safe(b.message)}”</p>`:''}${offerBlock(b,'owner')}
     ${b.status==='Pending'?`<div class="rq-actions"><button class="primary sm" type="button" data-accept="${b.id}">Accept</button><button class="outline sm" type="button" data-decline="${b.id}">Decline</button>${chatBtn(b)}</div>`
       :`${b.status==='Accepted'?`<div class="rq-actions">${chatBtn(b)}</div>`:''}<p class="rq-done">${b.status==='Accepted'?'✓ Accepted':b.status==='Declined'?'Declined':'Cancelled by the renter'} ${b.decidedAt?timeAgo(b.decidedAt):''}${b.note?` · “${safe(b.note)}”`:''}</p>`}
   </div>
@@ -739,7 +834,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();documen
 const phoneOk=p=>/^(?:\+?88)?01[3-9]\d{8}$/.test(p.replace(/[\s-]/g,''));
 const pfF=$('pfDetails'),pwF=$('pfPassword');
 function renderProfile(){if(!current)return;const u=current,owner=u.role==='owner';
-  paintAv($('pfAvatar'),u);$('pfPhotoRm').hidden=!u.avatar;pfF.bio.value=u.bio||'';$('pfBioCount').textContent=`${(u.bio||'').length} / 200`;$('pfViewPublic').dataset.user=u.id;$('pfName').textContent=u.name;$('pfEmail').textContent=u.email;
+  paintAv($('pfAvatar'),u);$('pfPhotoRm').hidden=!u.avatar;pfF.bio.value=u.bio||'';$('pfBioCount').textContent=`${(u.bio||'').length} / 200`;$('pfViewPublic').dataset.user=u.id;renderCompleteness();renderVerify();$('pfName').textContent=u.name;$('pfEmail').textContent=u.email;
   $('pfRole').textContent=u.role==='admin'?'Administrator':owner?'Space owner account':'Renter account';
   $('pfSince').textContent=u.created?fmtDate(u.created):'—';$('pfPhoneShow').textContent=u.phone||'Not added';$('pfBizShow').textContent=u.business||'Not added';
   let stats;
